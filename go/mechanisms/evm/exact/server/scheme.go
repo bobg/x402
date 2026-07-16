@@ -87,7 +87,7 @@ func (s *ExactEvmScheme) RegisterMoneyParser(parser x402.MoneyParser) *ExactEvmS
 //	AssetAmount with amount, asset, and optional extra fields
 func (s *ExactEvmScheme) ParsePrice(price x402.Price, network x402.Network) (x402.AssetAmount, error) {
 	// If already an AssetAmount (map with "amount" and "asset"), return it directly
-	if priceMap, ok := price.(map[string]interface{}); ok {
+	if priceMap, ok := price.(map[string]any); ok {
 		if amountVal, hasAmount := priceMap["amount"]; hasAmount {
 			amountStr, ok := amountVal.(string)
 			if !ok {
@@ -105,9 +105,9 @@ func (s *ExactEvmScheme) ParsePrice(price x402.Price, network x402.Network) (x40
 				return x402.AssetAmount{}, errors.New(ErrAssetAddressRequired)
 			}
 
-			extra := make(map[string]interface{})
+			extra := make(map[string]any)
 			if extraVal, hasExtra := priceMap["extra"]; hasExtra {
-				if extraMap, ok := extraVal.(map[string]interface{}); ok {
+				if extraMap, ok := extraVal.(map[string]any); ok {
 					extra = extraMap
 				}
 			}
@@ -190,7 +190,7 @@ func (s *ExactEvmScheme) defaultMoneyConversion(amount float64, network x402.Net
 	// EIP-3009 tokens always need name/version for their transferWithAuthorization domain.
 	// Permit2 tokens only need them if the token supports EIP-2612 (for gasless permit signing).
 	// Omitting name/version for permit2 tokens signals the client to skip EIP-2612 and use ERC-20 approval gas sponsoring instead.
-	extra := map[string]interface{}{}
+	extra := map[string]any{}
 	includeEip712Domain := config.DefaultAsset.AssetTransferMethod == "" || config.DefaultAsset.SupportsEip2612
 	if includeEip712Domain {
 		extra["name"] = config.DefaultAsset.Name
@@ -268,7 +268,7 @@ func (s *ExactEvmScheme) EnhancePaymentRequirements(
 
 	// Add EIP-3009 specific fields to Extra if not present
 	if requirements.Extra == nil {
-		requirements.Extra = make(map[string]interface{})
+		requirements.Extra = make(map[string]any)
 	}
 
 	// EIP-3009 tokens always need name/version; permit2 tokens only if they support EIP-2612

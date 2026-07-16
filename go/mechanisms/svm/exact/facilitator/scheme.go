@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"strconv"
 
 	solana "github.com/gagliardetto/solana-go"
@@ -51,13 +52,13 @@ func (f *ExactSvmScheme) CaipFamily() string {
 // GetExtra returns mechanism-specific extra data for the supported kinds endpoint.
 // For SVM, this includes a randomly selected fee payer address.
 // Random selection distributes load across multiple signers.
-func (f *ExactSvmScheme) GetExtra(network x402.Network) map[string]interface{} {
+func (f *ExactSvmScheme) GetExtra(network x402.Network) map[string]any {
 	addresses := f.signer.GetAddresses(context.Background(), string(network))
 
 	// Randomly select from available addresses to distribute load
 	randomIndex := rand.IntN(len(addresses))
 
-	return map[string]interface{}{
+	return map[string]any{
 		"feePayer": addresses[randomIndex].String(),
 	}
 }
@@ -108,13 +109,7 @@ func (f *ExactSvmScheme) Verify(
 		signerAddressStrs[i] = addr.String()
 	}
 
-	feePayerManaged := false
-	for _, addr := range signerAddressStrs {
-		if addr == feePayerStr {
-			feePayerManaged = true
-			break
-		}
-	}
+	feePayerManaged := slices.Contains(signerAddressStrs, feePayerStr)
 	if !feePayerManaged {
 		return nil, x402.NewVerifyError(ErrFeePayerNotManaged, "", fmt.Sprintf("feePayer not managed: %s", feePayerStr))
 	}
@@ -430,10 +425,8 @@ func (f *ExactSvmScheme) verifyTransferInstruction(
 	// SECURITY: Verify that the facilitator's signers are not transferring their own funds
 	// Prevent facilitator from signing away their own tokens
 	authorityAddr := accounts[3].PublicKey.String() // TransferChecked: [source, mint, destination, authority, ...]
-	for _, signerAddr := range signerAddresses {
-		if authorityAddr == signerAddr {
-			return errors.New(ErrFeePayerTransferringFunds)
-		}
+	if slices.Contains(signerAddresses, authorityAddr) {
+		return errors.New(ErrFeePayerTransferringFunds)
 	}
 
 	// Verify mint address

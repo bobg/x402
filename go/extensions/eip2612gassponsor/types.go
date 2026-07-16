@@ -41,6 +41,6 @@ type ServerInfo struct {
 // Extension represents the full extension object as it appears in
 // PaymentRequired.extensions and PaymentPayload.extensions.
 type Extension struct {
-	Info   interface{}            `json:"info"`
-	Schema map[string]interface{} `json:"schema"`
+	Info   any            `json:"info"`
+	Schema map[string]any `json:"schema"`
 }

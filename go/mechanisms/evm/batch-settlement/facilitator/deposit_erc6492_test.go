@@ -159,7 +159,7 @@ func TestSettleDeposit_CounterfactualDeployedProceedsWithoutResimulation(t *test
 			return &evm.TransactionReceipt{Status: evm.TxStatusSuccess, TxHash: txHash}, nil
 		},
 		// Guard: the helper must not run a post-deploy deposit() simulation.
-		readContract: func(fn string, _ ...interface{}) (interface{}, error) {
+		readContract: func(fn string, _ ...any) (any, error) {
 			if fn == "deposit" {
 				t.Fatalf("helper must not run a post-deploy deposit() simulation")
 			}

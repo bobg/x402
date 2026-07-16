@@ -81,7 +81,7 @@ func BuildUptoPermit2SettleArgs(permit2Payload *evm.UptoPermit2Payload, settleme
 	return args, nil
 }
 
-func (a *UptoPermit2SettleArgs) permitStruct() interface{} {
+func (a *UptoPermit2SettleArgs) permitStruct() any {
 	return struct {
 		Permitted struct {
 			Token  common.Address
@@ -102,7 +102,7 @@ func (a *UptoPermit2SettleArgs) permitStruct() interface{} {
 	}
 }
 
-func (a *UptoPermit2SettleArgs) witnessStruct() interface{} {
+func (a *UptoPermit2SettleArgs) witnessStruct() any {
 	return struct {
 		To          common.Address
 		Facilitator common.Address
@@ -218,7 +218,7 @@ func uptoPermit2Multicall3(
 			Address:      tokenAddress,
 			ABI:          evm.ERC20BalanceOfABI,
 			FunctionName: "balanceOf",
-			Args:         []interface{}{common.HexToAddress(payer)},
+			Args:         []any{common.HexToAddress(payer)},
 		},
 		thirdCall,
 	})
@@ -244,7 +244,7 @@ func DiagnoseUptoPermit2SimulationFailure(
 		Address:      tokenAddress,
 		ABI:          evm.ERC20AllowanceABI,
 		FunctionName: "allowance",
-		Args:         []interface{}{common.HexToAddress(payer), common.HexToAddress(evm.PERMIT2Address)},
+		Args:         []any{common.HexToAddress(payer), common.HexToAddress(evm.PERMIT2Address)},
 	})
 	if results == nil {
 		return &x402.VerifyResponse{IsValid: false, InvalidReason: ErrPermit2SimulationFailed, Payer: payer}
@@ -285,7 +285,7 @@ func CheckUptoPermit2Prerequisites(
 		Address:      evm.MULTICALL3Address,
 		ABI:          evm.Multicall3GetEthBalanceABI,
 		FunctionName: "getEthBalance",
-		Args:         []interface{}{common.HexToAddress(payer)},
+		Args:         []any{common.HexToAddress(payer)},
 	})
 	if results == nil {
 		return &x402.VerifyResponse{IsValid: true, Payer: payer} // fail-open on multicall error
@@ -326,7 +326,7 @@ func (e *parseError) Error() string {
 	return "invalid " + e.field
 }
 
-func asBigInt(value interface{}) *big.Int {
+func asBigInt(value any) *big.Int {
 	switch v := value.(type) {
 	case *big.Int:
 		return v

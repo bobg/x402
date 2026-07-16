@@ -182,13 +182,13 @@ func DiagnosePermit2SimulationFailure(
 			Address:      tokenAddress,
 			ABI:          evm.ERC20BalanceOfABI,
 			FunctionName: "balanceOf",
-			Args:         []interface{}{common.HexToAddress(payer)},
+			Args:         []any{common.HexToAddress(payer)},
 		},
 		{
 			Address:      tokenAddress,
 			ABI:          evm.ERC20AllowanceABI,
 			FunctionName: "allowance",
-			Args:         []interface{}{common.HexToAddress(payer), common.HexToAddress(evm.PERMIT2Address)},
+			Args:         []any{common.HexToAddress(payer), common.HexToAddress(evm.PERMIT2Address)},
 		},
 	})
 	if err != nil || len(results) < 3 {
@@ -237,7 +237,7 @@ func CheckPermit2Prerequisites(
 			Address:      tokenAddress,
 			ABI:          evm.ERC20BalanceOfABI,
 			FunctionName: "balanceOf",
-			Args:         []interface{}{common.HexToAddress(payer)},
+			Args:         []any{common.HexToAddress(payer)},
 		},
 	})
 	if err != nil || len(results) < 2 {
@@ -260,7 +260,7 @@ func CheckPermit2Prerequisites(
 }
 
 // permitStruct returns the ABI-compatible tuple for the permit parameter.
-func (a *Permit2SettleArgs) permitStruct() interface{} {
+func (a *Permit2SettleArgs) permitStruct() any {
 	return struct {
 		Permitted struct {
 			Token  common.Address
@@ -282,7 +282,7 @@ func (a *Permit2SettleArgs) permitStruct() interface{} {
 }
 
 // witnessStruct returns the ABI-compatible tuple for the witness parameter.
-func (a *Permit2SettleArgs) witnessStruct() interface{} {
+func (a *Permit2SettleArgs) witnessStruct() any {
 	return struct {
 		To         common.Address
 		ValidAfter *big.Int

@@ -109,7 +109,7 @@ func (s *ClientSigner) SignTypedData(
 	domain x402evm.TypedDataDomain,
 	types map[string][]x402evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	// Convert x402 types to go-ethereum apitypes
 	typedData := apitypes.TypedData{
@@ -273,8 +273,8 @@ func (s *ClientSigner) ReadContract(
 	contractAddress string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	if s.ethClient == nil {
 		return nil, fmt.Errorf("ReadContract requires an ethclient; use NewClientSignerFromPrivateKeyWithClient")
 	}

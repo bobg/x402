@@ -203,7 +203,7 @@ func TestHTTPServerAuthOnlyRouteReturnsSIWXChallenge(t *testing.T) {
 		"GET /profile": {
 			Accepts:     x402http.PaymentOptions{},
 			Description: "Profile",
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				ExtensionKey: DeclareExtension(DeclareOptions{Networks: []string{"eip155:8453"}})[ExtensionKey],
 			},
 		},

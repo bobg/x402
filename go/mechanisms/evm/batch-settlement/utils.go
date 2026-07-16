@@ -14,7 +14,7 @@ import (
 // via EIP-712 hashTypedData. The networkOrChainID argument may be either a
 // CAIP-2 network identifier (e.g. "eip155:84532") or a numeric chain id as
 // a *big.Int.
-func ComputeChannelId(config ChannelConfig, networkOrChainID interface{}) (string, error) {
+func ComputeChannelId(config ChannelConfig, networkOrChainID any) (string, error) {
 	chainID, err := resolveChainID(networkOrChainID)
 	if err != nil {
 		return "", err
@@ -25,7 +25,7 @@ func ComputeChannelId(config ChannelConfig, networkOrChainID interface{}) (strin
 		return "", fmt.Errorf("invalid salt: %w", err)
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"payer":              common.HexToAddress(config.Payer).Hex(),
 		"payerAuthorizer":    common.HexToAddress(config.PayerAuthorizer).Hex(),
 		"receiver":           common.HexToAddress(config.Receiver).Hex(),
@@ -50,7 +50,7 @@ func ComputeChannelId(config ChannelConfig, networkOrChainID interface{}) (strin
 // resolveChainID accepts either a CAIP-2 network string (e.g. "eip155:84532"),
 // a numeric chain id (*big.Int, int, int64, uint64), or anything that
 // converts via fmt.Sprint to a CAIP-2 string.
-func resolveChainID(networkOrChainID interface{}) (*big.Int, error) {
+func resolveChainID(networkOrChainID any) (*big.Int, error) {
 	switch v := networkOrChainID.(type) {
 	case nil:
 		return nil, fmt.Errorf("networkOrChainID is required")

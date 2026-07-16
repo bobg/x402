@@ -153,7 +153,7 @@ func TestClientSigner_SignTypedData(t *testing.T) {
 		},
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"from":        "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
 		"to":          "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
 		"value":       big.NewInt(1000000),
@@ -210,7 +210,7 @@ func TestClientSigner_SignTypedData_WithEIP712DomainInTypes(t *testing.T) {
 		},
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"value": big.NewInt(1000000),
 	}
 
@@ -262,15 +262,15 @@ func TestClientSigner_SignTypedData_Permit2NoVersionDomain(t *testing.T) {
 	}
 	channelId := make([]byte, 32)
 	channelId[31] = 0x01
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 			"amount": big.NewInt(1_000_000),
 		},
 		"spender":  "0x0000000000000000000000000000000000000001",
 		"nonce":    big.NewInt(1),
 		"deadline": big.NewInt(1_000_000_000_000),
-		"witness": map[string]interface{}{
+		"witness": map[string]any{
 			"channelId": channelId,
 		},
 	}
@@ -285,7 +285,7 @@ func TestClientSigner_SignTypedData_Permit2NoVersionDomain(t *testing.T) {
 }
 
 // testRecovery verifies that a signature can be recovered to the expected address
-func testRecovery(t *testing.T, signature []byte, _ string, _ x402evm.TypedDataDomain, _ map[string][]x402evm.TypedDataField, _ map[string]interface{}) {
+func testRecovery(t *testing.T, signature []byte, _ string, _ x402evm.TypedDataDomain, _ map[string][]x402evm.TypedDataField, _ map[string]any) {
 	// This would require implementing the full recovery logic
 	// For now, we just check the signature format
 	// The actual recovery is tested in the mechanisms/evm package

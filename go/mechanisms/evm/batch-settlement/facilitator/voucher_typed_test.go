@@ -62,7 +62,7 @@ func TestVerifyBatchedVoucherTypedData_RoutesToPayerWhenAuthorizerZero(t *testin
 	// GetCode returns nil (EOA) → ECDSA path → 2-byte sig → fails → ok=false, err=nil.
 	// Assertion: signer.VerifyTypedData is NOT called (strict primitive routes independently).
 	signer := &fakeFacilitatorSigner{
-		readContract: func(fn string, _ ...interface{}) (interface{}, error) {
+		readContract: func(fn string, _ ...any) (any, error) {
 			if fn == "isValidSignature" {
 				return [4]byte{0x16, 0x26, 0xba, 0x7e}, nil
 			}
@@ -85,7 +85,7 @@ func TestVerifyBatchedVoucherTypedData_RoutesToPayerWhenAuthorizerZero(t *testin
 func TestVerifyBatchedVoucherTypedData_RoutesToPayerWhenAuthorizerEmpty(t *testing.T) {
 	// Same as RoutesToPayerWhenAuthorizerZero but with empty string payerAuthorizer.
 	signer := &fakeFacilitatorSigner{
-		readContract: func(fn string, _ ...interface{}) (interface{}, error) {
+		readContract: func(fn string, _ ...any) (any, error) {
 			if fn == "isValidSignature" {
 				return [4]byte{0x16, 0x26, 0xba, 0x7e}, nil
 			}

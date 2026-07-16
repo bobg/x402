@@ -87,7 +87,7 @@ func rebaseResourcePath(resourceURL string, configuredOrigin *url.URL) (string, 
 	return rebased.String(), nil
 }
 
-func (e *ServerExtension) EnrichDeclaration(declaration interface{}, transportContext interface{}) interface{} {
+func (e *ServerExtension) EnrichDeclaration(declaration any, transportContext any) any {
 	ext, ok := declaration.(Extension)
 	if !ok {
 		return declaration

@@ -195,16 +195,16 @@ func TestCreateHeaderAcceptsJSONDecodedDeclaration(t *testing.T) {
 		},
 	}
 
-	declaration := map[string]interface{}{
-		"info": map[string]interface{}{
+	declaration := map[string]any{
+		"info": map[string]any{
 			"domain":   "api.example.com",
 			"uri":      "https://api.example.com/profile",
 			"version":  Version,
 			"nonce":    "nonceabc2",
 			"issuedAt": "2026-06-05T00:00:00Z",
 		},
-		"supportedChains": []interface{}{
-			map[string]interface{}{"chainId": "eip155:8453", "type": SignatureTypeEIP191},
+		"supportedChains": []any{
+			map[string]any{"chainId": "eip155:8453", "type": SignatureTypeEIP191},
 		},
 		"schema": Schema(),
 	}
@@ -274,7 +274,7 @@ func TestCreateClientHookReturnsSIWXHeader(t *testing.T) {
 	hook := CreateClientHook(signer)
 	result, err := hook(context.Background(), types.PaymentRequired{
 		X402Version: 2,
-		Extensions: map[string]interface{}{
+		Extensions: map[string]any{
 			ExtensionKey: Extension{
 				Info: Info{
 					Domain:   "api.example.com",
@@ -317,7 +317,7 @@ func TestCreateClientHookWithSignersReturnsSolanaHeader(t *testing.T) {
 	hook := CreateClientHookWithSigners(NewSolanaSIWXSigner(signer))
 	result, err := hook(context.Background(), types.PaymentRequired{
 		X402Version: 2,
-		Extensions: map[string]interface{}{
+		Extensions: map[string]any{
 			ExtensionKey: Extension{
 				Info: Info{
 					Domain:   "api.example.com",

@@ -2,6 +2,7 @@ package v1
 
 import (
 	"encoding/json"
+	"maps"
 	"strings"
 
 	"github.com/x402-foundation/x402/go/v2/extensions/types"
@@ -9,8 +10,8 @@ import (
 
 // V1OutputSchema represents the v1 outputSchema structure
 type V1OutputSchema struct {
-	Input  map[string]interface{} `json:"input"`
-	Output interface{}            `json:"output,omitempty"`
+	Input  map[string]any `json:"input"`
+	Output any            `json:"output,omitempty"`
 }
 
 // ExtractDiscoveryInfoV1 extracts discovery info from v1 PaymentRequirements and transforms to v2 format
@@ -47,12 +48,12 @@ type V1OutputSchema struct {
 //	if info != nil {
 //	    fmt.Printf("Endpoint method: %v\n", info.Input)
 //	}
-func ExtractDiscoveryInfoV1(paymentRequirements interface{}) (*types.DiscoveryInfo, error) {
+func ExtractDiscoveryInfoV1(paymentRequirements any) (*types.DiscoveryInfo, error) {
 	// Convert to map for easier access
-	var reqMap map[string]interface{}
+	var reqMap map[string]any
 
 	switch req := paymentRequirements.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		reqMap = req
 	default:
 		// Try to marshal and unmarshal
@@ -71,7 +72,7 @@ func ExtractDiscoveryInfoV1(paymentRequirements interface{}) (*types.DiscoveryIn
 		return nil, nil
 	}
 
-	outputSchemaMap, ok := outputSchemaRaw.(map[string]interface{})
+	outputSchemaMap, ok := outputSchemaRaw.(map[string]any)
 	if !ok {
 		return nil, nil
 	}
@@ -82,7 +83,7 @@ func ExtractDiscoveryInfoV1(paymentRequirements interface{}) (*types.DiscoveryIn
 		return nil, nil
 	}
 
-	v1Input, ok := v1InputRaw.(map[string]interface{})
+	v1Input, ok := v1InputRaw.(map[string]any)
 	if !ok {
 		return nil, nil
 	}
@@ -121,21 +122,21 @@ func ExtractDiscoveryInfoV1(paymentRequirements interface{}) (*types.DiscoveryIn
 	// Extract headers if present
 	var headers map[string]string
 	if headerFieldsRaw, ok := v1Input["headerFields"]; ok {
-		if headerFieldsMap, ok := headerFieldsRaw.(map[string]interface{}); ok {
+		if headerFieldsMap, ok := headerFieldsRaw.(map[string]any); ok {
 			headers = make(map[string]string)
 			for k := range headerFieldsMap {
 				headers[k] = "" // V1 has complex header schema, we just extract keys
 			}
 		}
 	} else if headerFieldsRaw, ok := v1Input["header_fields"]; ok {
-		if headerFieldsMap, ok := headerFieldsRaw.(map[string]interface{}); ok {
+		if headerFieldsMap, ok := headerFieldsRaw.(map[string]any); ok {
 			headers = make(map[string]string)
 			for k := range headerFieldsMap {
 				headers[k] = ""
 			}
 		}
 	} else if headersRaw, ok := v1Input["headers"]; ok {
-		if headersMap, ok := headersRaw.(map[string]interface{}); ok {
+		if headersMap, ok := headersRaw.(map[string]any); ok {
 			headers = make(map[string]string)
 			for k, v := range headersMap {
 				if vStr, ok := v.(string); ok {
@@ -199,36 +200,36 @@ func ExtractDiscoveryInfoV1(paymentRequirements interface{}) (*types.DiscoveryIn
 }
 
 // extractQueryParams extracts query parameters from v1 input
-func extractQueryParams(v1Input map[string]interface{}) map[string]interface{} {
+func extractQueryParams(v1Input map[string]any) map[string]any {
 	// Check various common field names used in v1 (both camelCase and snake_case)
-	if queryParams, ok := v1Input["queryParams"].(map[string]interface{}); ok {
+	if queryParams, ok := v1Input["queryParams"].(map[string]any); ok {
 		return queryParams
 	}
-	if queryParams, ok := v1Input["query_params"].(map[string]interface{}); ok {
+	if queryParams, ok := v1Input["query_params"].(map[string]any); ok {
 		return queryParams
 	}
-	if query, ok := v1Input["query"].(map[string]interface{}); ok {
+	if query, ok := v1Input["query"].(map[string]any); ok {
 		return query
 	}
-	if params, ok := v1Input["params"].(map[string]interface{}); ok {
+	if params, ok := v1Input["params"].(map[string]any); ok {
 		return params
 	}
 	return nil
 }
 
 // extractPathParams extracts path parameters from v1 input.
-func extractPathParams(v1Input map[string]interface{}) map[string]interface{} {
-	if pathParams, ok := v1Input["pathParams"].(map[string]interface{}); ok {
+func extractPathParams(v1Input map[string]any) map[string]any {
+	if pathParams, ok := v1Input["pathParams"].(map[string]any); ok {
 		return pathParams
 	}
-	if pathParams, ok := v1Input["path_params"].(map[string]interface{}); ok {
+	if pathParams, ok := v1Input["path_params"].(map[string]any); ok {
 		return pathParams
 	}
 	return nil
 }
 
 // extractBodyInfo extracts body information from v1 input
-func extractBodyInfo(v1Input map[string]interface{}) (interface{}, types.BodyType) {
+func extractBodyInfo(v1Input map[string]any) (any, types.BodyType) {
 	// Determine body type (check both camelCase and snake_case)
 	bodyType := types.BodyTypeJSON
 
@@ -239,7 +240,7 @@ func extractBodyInfo(v1Input map[string]interface{}) (interface{}, types.BodyTyp
 	}
 
 	// Extract body content from various possible fields
-	var body interface{} = map[string]interface{}{}
+	var body any = map[string]any{}
 
 	if bodyFields, ok := v1Input["bodyFields"]; ok {
 		body = bodyFields
@@ -284,7 +285,7 @@ func normalizeBodyType(typeStr string) types.BodyType {
 //	    info, _ := v1.ExtractDiscoveryInfoV1(requirements)
 //	    // Catalog info in Bazaar
 //	}
-func IsDiscoverableV1(paymentRequirements interface{}) bool {
+func IsDiscoverableV1(paymentRequirements any) bool {
 	info, _ := ExtractDiscoveryInfoV1(paymentRequirements)
 	return info != nil
 }
@@ -304,12 +305,12 @@ func IsDiscoverableV1(paymentRequirements interface{}) bool {
 //
 //	metadata := v1.ExtractResourceMetadataV1(requirements)
 //	fmt.Printf("Resource URL: %s\n", metadata["url"])
-func ExtractResourceMetadataV1(paymentRequirements interface{}) map[string]string {
+func ExtractResourceMetadataV1(paymentRequirements any) map[string]string {
 	// Convert to map
-	var reqMap map[string]interface{}
+	var reqMap map[string]any
 
 	switch req := paymentRequirements.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		reqMap = req
 	default:
 		data, err := json.Marshal(paymentRequirements)
@@ -347,11 +348,11 @@ func BuildBazaarExtensionFromDiscoveryInfo(discoveryInfo types.DiscoveryInfo) ty
 		Schema: types.JSONSchema{
 			"$schema": "https://json-schema.org/draft/2020-12/schema",
 			"type":    "object",
-			"properties": map[string]interface{}{
-				"input":  map[string]interface{}{"type": "object"},
-				"output": map[string]interface{}{"type": "object"},
+			"properties": map[string]any{
+				"input":  map[string]any{"type": "object"},
+				"output": map[string]any{"type": "object"},
 			},
-			"required": []interface{}{"input"},
+			"required": []any{"input"},
 		},
 	}
 }
@@ -371,9 +372,7 @@ func BuildV1CatalogExtensions(
 	}
 
 	extensions := map[string]any{}
-	for k, v := range existingExtensions {
-		extensions[k] = v
-	}
+	maps.Copy(extensions, existingExtensions)
 	delete(extensions, "outputSchema")
 	extensions[types.BAZAAR.Key()] = BuildBazaarExtensionFromDiscoveryInfo(discoveryInfo)
 	return extensions

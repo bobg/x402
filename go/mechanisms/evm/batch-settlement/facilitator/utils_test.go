@@ -61,7 +61,7 @@ func reqs(payTo, asset string) types.PaymentRequirements {
 		PayTo:   payTo,
 		Asset:   asset,
 		Network: "eip155:8453",
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"receiverAuthorizer": "0x4444444444444444444444444444444444444444",
 		},
 	}
@@ -133,7 +133,7 @@ func TestValidateChannelConfig_ExtraReceiverAuthorizerMismatch(t *testing.T) {
 	cfg := validConfig()
 	id, _ := batchsettlement.ComputeChannelId(cfg, "eip155:8453")
 	r := reqs(cfg.Receiver, cfg.Token)
-	r.Extra = map[string]interface{}{
+	r.Extra = map[string]any{
 		"receiverAuthorizer": "0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
 	}
 	err := ValidateChannelConfig(cfg, id, r)
@@ -147,7 +147,7 @@ func TestValidateChannelConfig_ExtraWithdrawDelayMismatch(t *testing.T) {
 	cfg := validConfig()
 	id, _ := batchsettlement.ComputeChannelId(cfg, "eip155:8453")
 	r := reqs(cfg.Receiver, cfg.Token)
-	r.Extra = map[string]interface{}{
+	r.Extra = map[string]any{
 		"receiverAuthorizer": cfg.ReceiverAuthorizer,
 		"withdrawDelay":      float64(2000),
 	}
@@ -162,7 +162,7 @@ func TestValidateChannelConfig_ExtraMatching(t *testing.T) {
 	cfg := validConfig()
 	id, _ := batchsettlement.ComputeChannelId(cfg, "eip155:8453")
 	r := reqs(cfg.Receiver, cfg.Token)
-	r.Extra = map[string]interface{}{
+	r.Extra = map[string]any{
 		"receiverAuthorizer": cfg.ReceiverAuthorizer,
 		"withdrawDelay":      float64(cfg.WithdrawDelay),
 	}
@@ -178,14 +178,14 @@ func TestValidateChannelConfig_ExtraMatching(t *testing.T) {
 func TestValidateChannelConfig_ExtraWithdrawDelayNumberShapes(t *testing.T) {
 	cfg := validConfig()
 	id, _ := batchsettlement.ComputeChannelId(cfg, "eip155:8453")
-	for label, value := range map[string]interface{}{
+	for label, value := range map[string]any{
 		"int":     int(cfg.WithdrawDelay),
 		"int64":   int64(cfg.WithdrawDelay),
 		"float64": float64(cfg.WithdrawDelay),
 	} {
 		t.Run(label, func(t *testing.T) {
 			r := reqs(cfg.Receiver, cfg.Token)
-			r.Extra = map[string]interface{}{
+			r.Extra = map[string]any{
 				"receiverAuthorizer": cfg.ReceiverAuthorizer,
 				"withdrawDelay":      value,
 			}
@@ -206,7 +206,7 @@ func TestValidateChannelConfig_ExtraTypeTolerance(t *testing.T) {
 
 	// Non-numeric withdrawDelay is ignored; receiverAuthorizer is valid.
 	r := reqs(cfg.Receiver, cfg.Token)
-	r.Extra = map[string]interface{}{
+	r.Extra = map[string]any{
 		"receiverAuthorizer": cfg.ReceiverAuthorizer,
 		"withdrawDelay":      "not-a-number",
 	}
@@ -215,7 +215,7 @@ func TestValidateChannelConfig_ExtraTypeTolerance(t *testing.T) {
 	}
 
 	// Non-string receiverAuthorizer is rejected (the field is mandatory).
-	r.Extra = map[string]interface{}{"receiverAuthorizer": 42}
+	r.Extra = map[string]any{"receiverAuthorizer": 42}
 	err := ValidateChannelConfig(cfg, id, r)
 	var ve *x402.VerifyError
 	if !errors.As(err, &ve) || ve.InvalidReason != ErrReceiverAuthorizerMismatch {
@@ -279,7 +279,7 @@ func TestBuildSettleExtra_NestedShapeNoChargedCumulative(t *testing.T) {
 	}
 	out := BuildSettleExtra("0xabc", state)
 
-	cs, ok := out["channelState"].(map[string]interface{})
+	cs, ok := out["channelState"].(map[string]any)
 	if !ok {
 		t.Fatalf("settle extra must wrap fields under `channelState`, got %+v", out)
 	}

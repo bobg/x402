@@ -87,7 +87,7 @@ func RefundChannel(ctx context.Context, scheme RefundContext, url string, option
 // cooperative refund. Deletes the session when the post-refund balance is zero
 // (full refund), otherwise updates balance/chargedCumulativeAmount/totalClaimed
 // from the server snapshot (partial refund — channel stays open).
-func UpdateSessionAfterRefund(storage ClientChannelStorage, channelKey string, settleExtra map[string]interface{}) error {
+func UpdateSessionAfterRefund(storage ClientChannelStorage, channelKey string, settleExtra map[string]any) error {
 	parsed, _ := batchsettlement.PaymentResponseExtraFromMap(settleExtra)
 
 	balanceStr := ""
@@ -260,7 +260,7 @@ func executeRefund(
 		// UpdateSessionAfterRefund (deletes on full drain). The channelId is read
 		// from the nested `channelState` shape.
 		if settle != nil && settle.Extra != nil {
-			if cs, ok := settle.Extra["channelState"].(map[string]interface{}); ok {
+			if cs, ok := settle.Extra["channelState"].(map[string]any); ok {
 				if channelId, ok := cs["channelId"].(string); ok && channelId != "" {
 					_ = UpdateSessionAfterRefund(scheme.Storage(), batchsettlement.NormalizeChannelId(channelId), settle.Extra)
 				}
@@ -375,7 +375,7 @@ func normalizeRefundAmount(amount string) (string, error) {
 // encodePaymentSignatureHeader marshals a payment payload + accepted requirements
 // into the base64 PAYMENT-SIGNATURE header value.
 func encodePaymentSignatureHeader(payload *types.PaymentPayload, accepted types.PaymentRequirements) (string, error) {
-	envelope := map[string]interface{}{
+	envelope := map[string]any{
 		"x402Version": payload.X402Version,
 		"accepted":    accepted,
 		"payload":     payload.Payload,

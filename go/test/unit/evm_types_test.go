@@ -9,9 +9,9 @@ import (
 // TestEIP3009PayloadParsing tests EIP-3009 payload parsing and serialization
 func TestEIP3009PayloadParsing(t *testing.T) {
 	t.Run("PayloadFromMap parses correctly", func(t *testing.T) {
-		payloadMap := map[string]interface{}{
+		payloadMap := map[string]any{
 			"signature": "0xabcdef1234567890",
-			"authorization": map[string]interface{}{
+			"authorization": map[string]any{
 				"from":        "0x1234567890123456789012345678901234567890",
 				"to":          "0x9876543210987654321098765432109876543210",
 				"value":       "1000000",
@@ -44,8 +44,8 @@ func TestEIP3009PayloadParsing(t *testing.T) {
 	})
 
 	t.Run("PayloadFromMap handles missing signature", func(t *testing.T) {
-		payloadMap := map[string]interface{}{
-			"authorization": map[string]interface{}{
+		payloadMap := map[string]any{
+			"authorization": map[string]any{
 				"from":        "0x1234567890123456789012345678901234567890",
 				"to":          "0x9876543210987654321098765432109876543210",
 				"value":       "1000000",
@@ -118,18 +118,18 @@ func TestEIP3009PayloadParsing(t *testing.T) {
 // TestPermit2PayloadParsing tests Permit2 payload parsing and serialization
 func TestPermit2PayloadParsing(t *testing.T) {
 	t.Run("Permit2PayloadFromMap parses correctly", func(t *testing.T) {
-		payloadMap := map[string]interface{}{
+		payloadMap := map[string]any{
 			"signature": "0xabcdef",
-			"permit2Authorization": map[string]interface{}{
+			"permit2Authorization": map[string]any{
 				"from":     "0x1234567890123456789012345678901234567890",
 				"spender":  evm.X402ExactPermit2ProxyAddress,
 				"nonce":    "12345",
 				"deadline": "9999999999",
-				"permitted": map[string]interface{}{
+				"permitted": map[string]any{
 					"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 					"amount": "1000000",
 				},
-				"witness": map[string]interface{}{
+				"witness": map[string]any{
 					"to":         "0x9876543210987654321098765432109876543210",
 					"validAfter": "0",
 				},
@@ -163,7 +163,7 @@ func TestPermit2PayloadParsing(t *testing.T) {
 	})
 
 	t.Run("Permit2PayloadFromMap rejects missing permit2Authorization", func(t *testing.T) {
-		payloadMap := map[string]interface{}{
+		payloadMap := map[string]any{
 			"signature": "0xabcdef",
 			// permit2Authorization is missing
 		}
@@ -177,21 +177,21 @@ func TestPermit2PayloadParsing(t *testing.T) {
 	t.Run("Permit2PayloadFromMap rejects missing required fields", func(t *testing.T) {
 		testCases := []struct {
 			name       string
-			payloadMap map[string]interface{}
+			payloadMap map[string]any
 		}{
 			{
 				name: "missing from",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -200,17 +200,17 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing spender",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -219,17 +219,17 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing nonce",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -238,17 +238,17 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing deadline",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":    "0x1234567890123456789012345678901234567890",
 						"spender": evm.X402ExactPermit2ProxyAddress,
 						"nonce":   "12345",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -257,14 +257,14 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing permitted",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -273,14 +273,14 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing witness",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
@@ -289,17 +289,17 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing permitted.token",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -308,18 +308,18 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing witness.to",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"validAfter": "0",
 						},
 					},
@@ -403,9 +403,9 @@ func TestPermit2PayloadParsing(t *testing.T) {
 // TestPayloadTypeGuards tests payload type detection functions
 func TestPayloadTypeGuards(t *testing.T) {
 	t.Run("IsPermit2Payload returns true for Permit2 payloads", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"signature": "0x1234",
-			"permit2Authorization": map[string]interface{}{
+			"permit2Authorization": map[string]any{
 				"from": "0x1234567890123456789012345678901234567890",
 			},
 		}
@@ -415,9 +415,9 @@ func TestPayloadTypeGuards(t *testing.T) {
 	})
 
 	t.Run("IsPermit2Payload returns false for EIP-3009 payloads", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"signature": "0x1234",
-			"authorization": map[string]interface{}{
+			"authorization": map[string]any{
 				"from": "0x1234567890123456789012345678901234567890",
 			},
 		}
@@ -427,16 +427,16 @@ func TestPayloadTypeGuards(t *testing.T) {
 	})
 
 	t.Run("IsPermit2Payload returns false for empty payload", func(t *testing.T) {
-		payload := map[string]interface{}{}
+		payload := map[string]any{}
 		if evm.IsPermit2Payload(payload) {
 			t.Error("Expected IsPermit2Payload to return false for empty payload")
 		}
 	})
 
 	t.Run("IsEIP3009Payload returns true for EIP-3009 payloads", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"signature": "0x1234",
-			"authorization": map[string]interface{}{
+			"authorization": map[string]any{
 				"from": "0x1234567890123456789012345678901234567890",
 			},
 		}
@@ -446,9 +446,9 @@ func TestPayloadTypeGuards(t *testing.T) {
 	})
 
 	t.Run("IsEIP3009Payload returns false for Permit2 payloads", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"signature": "0x1234",
-			"permit2Authorization": map[string]interface{}{
+			"permit2Authorization": map[string]any{
 				"from": "0x1234567890123456789012345678901234567890",
 			},
 		}
@@ -458,18 +458,18 @@ func TestPayloadTypeGuards(t *testing.T) {
 	})
 
 	t.Run("IsEIP3009Payload returns false for empty payload", func(t *testing.T) {
-		payload := map[string]interface{}{}
+		payload := map[string]any{}
 		if evm.IsEIP3009Payload(payload) {
 			t.Error("Expected IsEIP3009Payload to return false for empty payload")
 		}
 	})
 
 	t.Run("Payloads are mutually exclusive", func(t *testing.T) {
-		permit2Payload := map[string]interface{}{
-			"permit2Authorization": map[string]interface{}{},
+		permit2Payload := map[string]any{
+			"permit2Authorization": map[string]any{},
 		}
-		eip3009Payload := map[string]interface{}{
-			"authorization": map[string]interface{}{},
+		eip3009Payload := map[string]any{
+			"authorization": map[string]any{},
 		}
 
 		// Permit2 payload

@@ -161,7 +161,7 @@ func TestHTTPFacilitatorClientVerify(t *testing.T) {
 		}
 
 		// Check request body
-		var requestBody map[string]interface{}
+		var requestBody map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&requestBody); err != nil {
 			t.Fatalf("Failed to decode request: %v", err)
 		}
@@ -196,7 +196,7 @@ func TestHTTPFacilitatorClientVerify(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 	}
 
 	// Marshal to bytes for client call
@@ -239,7 +239,7 @@ func TestHTTPFacilitatorClientVerifyInvalidResponse(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 	}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -296,7 +296,7 @@ func TestHTTPFacilitatorClientSettle(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for client call
@@ -339,7 +339,7 @@ func TestHTTPFacilitatorClientSettleInvalidResponse(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 	}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -481,7 +481,7 @@ func TestHTTPFacilitatorClientWithAuth(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for client calls
@@ -532,7 +532,7 @@ func TestHTTPFacilitatorClientErrorHandling(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for client calls
@@ -601,7 +601,7 @@ func TestHTTPFacilitatorClient400WithValidResponse(t *testing.T) {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -741,7 +741,7 @@ func TestMultiFacilitatorClient(t *testing.T) {
 	payload1 := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements1,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for client call
@@ -768,7 +768,7 @@ func TestMultiFacilitatorClient(t *testing.T) {
 	payload2 := x402.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements2,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for client call

@@ -74,7 +74,7 @@ type UnpaidResponse struct {
 	ContentType string
 
 	// Body is the response body to include in the 402 response.
-	Body interface{}
+	Body any
 }
 
 // UnpaidResponseBodyFunc generates a custom response for unpaid API requests.
@@ -96,12 +96,12 @@ type UnpaidResponseBodyFunc func(ctx context.Context, reqCtx HTTPRequestContext)
 // PaymentOption represents a single payment option for a route
 // Represents one way a client can pay for access to the resource
 type PaymentOption struct {
-	Scheme            string                 `json:"scheme"`
-	PayTo             interface{}            `json:"payTo"` // string or DynamicPayToFunc
-	Price             interface{}            `json:"price"` // x402.Price or DynamicPriceFunc
-	Network           x402.Network           `json:"network"`
-	MaxTimeoutSeconds int                    `json:"maxTimeoutSeconds,omitempty"`
-	Extra             map[string]interface{} `json:"extra,omitempty"`
+	Scheme            string         `json:"scheme"`
+	PayTo             any            `json:"payTo"` // string or DynamicPayToFunc
+	Price             any            `json:"price"` // x402.Price or DynamicPriceFunc
+	Network           x402.Network   `json:"network"`
+	MaxTimeoutSeconds int            `json:"maxTimeoutSeconds,omitempty"`
+	Extra             map[string]any `json:"extra,omitempty"`
 }
 
 // PaymentOptions is a slice of PaymentOption for convenience
@@ -113,14 +113,14 @@ type RouteConfig struct {
 	Accepts PaymentOptions `json:"accepts"`
 
 	// HTTP-specific metadata
-	Resource          string                 `json:"resource,omitempty"`
-	Description       string                 `json:"description,omitempty"`
-	MimeType          string                 `json:"mimeType,omitempty"`
-	ServiceName       string                 `json:"serviceName,omitempty"`
-	Tags              []string               `json:"tags,omitempty"`
-	IconUrl           string                 `json:"iconUrl,omitempty"`
-	CustomPaywallHTML string                 `json:"customPaywallHtml,omitempty"`
-	Extensions        map[string]interface{} `json:"extensions,omitempty"`
+	Resource          string         `json:"resource,omitempty"`
+	Description       string         `json:"description,omitempty"`
+	MimeType          string         `json:"mimeType,omitempty"`
+	ServiceName       string         `json:"serviceName,omitempty"`
+	Tags              []string       `json:"tags,omitempty"`
+	IconUrl           string         `json:"iconUrl,omitempty"`
+	CustomPaywallHTML string         `json:"customPaywallHtml,omitempty"`
+	Extensions        map[string]any `json:"extensions,omitempty"`
 
 	// UnpaidResponseBody is an optional callback to generate a custom response for unpaid API requests.
 	// For browser requests (Accept: text/html), the paywall HTML takes precedence.
@@ -182,7 +182,7 @@ type HTTPTransportContext struct {
 type HTTPResponseInstructions struct {
 	Status  int               `json:"status"`
 	Headers map[string]string `json:"headers"`
-	Body    interface{}       `json:"body,omitempty"`
+	Body    any               `json:"body,omitempty"`
 	IsHTML  bool              `json:"isHtml,omitempty"`
 }
 
@@ -196,7 +196,7 @@ type HTTPProcessResult struct {
 	// Carried through verify → settle so per-extension hooks gate on declared
 	// keys both in the verify and settle phases. Mirrors TS
 	// `paymentRequiredResponse.extensions` flowing into both calls.
-	DeclaredExtensions map[string]interface{}
+	DeclaredExtensions map[string]any
 	// SkipHandler is set when an AfterVerifyHook signals that the resource handler
 	// should be bypassed and settlement performed inline.
 	SkipHandler *x402.SkipHandlerDirective
@@ -567,7 +567,7 @@ func (s *x402HTTPResourceServer) ProcessHTTPRequest(ctx context.Context, reqCtx 
 
 	for i := range requirements {
 		if requirements[i].Extra == nil {
-			requirements[i].Extra = make(map[string]interface{})
+			requirements[i].Extra = make(map[string]any)
 		}
 	}
 
@@ -783,7 +783,7 @@ func (s *x402HTTPResourceServer) ProcessSettlement(
 	requirements types.PaymentRequirements,
 	overrides *x402.SettlementOverrides,
 	transportContext *HTTPTransportContext,
-	declaredExtensions map[string]interface{},
+	declaredExtensions map[string]any,
 ) *ProcessSettleResult {
 	resolved := overrides
 	if resolved == nil && transportContext != nil && transportContext.ResponseHeaders != nil {
@@ -849,7 +849,7 @@ func (s *x402HTTPResourceServer) buildSettlementFailureResult(errorReason string
 			Response: &HTTPResponseInstructions{
 				Status:  402,
 				Headers: map[string]string{},
-				Body:    map[string]interface{}{},
+				Body:    map[string]any{},
 			},
 		}
 	}
@@ -861,7 +861,7 @@ func (s *x402HTTPResourceServer) buildSettlementFailureResult(errorReason string
 		Response: &HTTPResponseInstructions{
 			Status:  402,
 			Headers: headers,
-			Body:    map[string]interface{}{},
+			Body:    map[string]any{},
 		},
 	}
 }
@@ -966,7 +966,7 @@ func (s *x402HTTPResourceServer) createHTTPResponseV2(paymentRequired types.Paym
 
 	// Use custom unpaid response if provided, otherwise default to JSON with no body
 	contentType := "application/json"
-	var body interface{}
+	var body any
 
 	if unpaidResponse != nil {
 		contentType = unpaidResponse.ContentType

@@ -5,7 +5,7 @@ import (
 )
 
 func TestExtractInfo(t *testing.T) {
-	validInfo := map[string]interface{}{
+	validInfo := map[string]any{
 		"from":              "0x1234567890123456789012345678901234567890",
 		"asset":             "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
 		"spender":           "0x000000000022D473030F116dDEE9F6B43aC78BA3",
@@ -15,10 +15,10 @@ func TestExtractInfo(t *testing.T) {
 	}
 
 	t.Run("valid full info", func(t *testing.T) {
-		extensions := map[string]interface{}{
-			"erc20ApprovalGasSponsoring": map[string]interface{}{
+		extensions := map[string]any{
+			"erc20ApprovalGasSponsoring": map[string]any{
 				"info":   validInfo,
-				"schema": map[string]interface{}{},
+				"schema": map[string]any{},
 			},
 		}
 		info, err := ExtractInfo(extensions)
@@ -47,8 +47,8 @@ func TestExtractInfo(t *testing.T) {
 	})
 
 	t.Run("missing key", func(t *testing.T) {
-		extensions := map[string]interface{}{
-			"someOtherExtension": map[string]interface{}{},
+		extensions := map[string]any{
+			"someOtherExtension": map[string]any{},
 		}
 		info, err := ExtractInfo(extensions)
 		if err != nil {
@@ -60,7 +60,7 @@ func TestExtractInfo(t *testing.T) {
 	})
 
 	t.Run("incomplete fields - missing signedTransaction", func(t *testing.T) {
-		incompleteInfo := map[string]interface{}{
+		incompleteInfo := map[string]any{
 			"from":    "0x1234567890123456789012345678901234567890",
 			"asset":   "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
 			"spender": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
@@ -68,10 +68,10 @@ func TestExtractInfo(t *testing.T) {
 			"version": "1",
 			// signedTransaction is missing
 		}
-		extensions := map[string]interface{}{
-			"erc20ApprovalGasSponsoring": map[string]interface{}{
+		extensions := map[string]any{
+			"erc20ApprovalGasSponsoring": map[string]any{
 				"info":   incompleteInfo,
-				"schema": map[string]interface{}{},
+				"schema": map[string]any{},
 			},
 		}
 		info, err := ExtractInfo(extensions)

@@ -80,7 +80,7 @@ func TestIntegration_FreeToolWithoutPayment(t *testing.T) {
 	paymentClient := x402.Newx402Client()
 	client := NewX402MCPClient(caller, paymentClient, Options{})
 
-	result, err := client.CallTool(context.Background(), "ping", map[string]interface{}{})
+	result, err := client.CallTool(context.Background(), "ping", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -130,7 +130,7 @@ func TestIntegration_PaidToolAutoPayment(t *testing.T) {
 		AutoPayment: BoolPtr(true),
 	})
 
-	result, err := client.CallTool(context.Background(), "get_weather", map[string]interface{}{"city": "SF"})
+	result, err := client.CallTool(context.Background(), "get_weather", map[string]any{"city": "SF"})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -151,7 +151,7 @@ func TestIntegration_PaidToolAutoPayment(t *testing.T) {
 		t.Fatal("Expected content")
 	}
 
-	var weather map[string]interface{}
+	var weather map[string]any
 	if err := json.Unmarshal([]byte(result.Content[0].Text), &weather); err != nil {
 		t.Fatalf("Failed to parse weather content: %v", err)
 	}
@@ -201,7 +201,7 @@ func TestIntegration_ApprovalHookCalledBeforePayment(t *testing.T) {
 		},
 	})
 
-	result, err := client.CallTool(context.Background(), "get_weather", map[string]interface{}{})
+	result, err := client.CallTool(context.Background(), "get_weather", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -249,7 +249,7 @@ func TestIntegration_PaymentDeniedViaHook(t *testing.T) {
 		},
 	})
 
-	_, err := client.CallTool(context.Background(), "get_weather", map[string]interface{}{})
+	_, err := client.CallTool(context.Background(), "get_weather", map[string]any{})
 	if err == nil {
 		t.Fatal("Expected error when payment denied")
 	}
@@ -300,7 +300,7 @@ func TestIntegration_PaymentVerificationFailure(t *testing.T) {
 		AutoPayment: BoolPtr(true),
 	})
 
-	result, err := client.CallTool(context.Background(), "get_weather", map[string]interface{}{})
+	result, err := client.CallTool(context.Background(), "get_weather", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}

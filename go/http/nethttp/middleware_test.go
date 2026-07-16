@@ -1367,20 +1367,20 @@ func TestValidateBazaarExtensions_ValidExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
-				"bazaar": map[string]interface{}{
-					"info": map[string]interface{}{
-						"input": map[string]interface{}{
+			Extensions: map[string]any{
+				"bazaar": map[string]any{
+					"info": map[string]any{
+						"input": map[string]any{
 							"type":   "http",
 							"method": "GET",
 						},
 					},
-					"schema": map[string]interface{}{
+					"schema": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"input": map[string]interface{}{"type": "object"},
+						"properties": map[string]any{
+							"input": map[string]any{"type": "object"},
 						},
-						"required": []interface{}{"input"},
+						"required": []any{"input"},
 					},
 				},
 			},
@@ -1402,22 +1402,22 @@ func TestValidateBazaarExtensions_InvalidExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
-				"bazaar": map[string]interface{}{
-					"info": map[string]interface{}{
-						"input": map[string]interface{}{
+			Extensions: map[string]any{
+				"bazaar": map[string]any{
+					"info": map[string]any{
+						"input": map[string]any{
 							"type":   "http",
 							"method": "GET",
 						},
 					},
-					"schema": map[string]interface{}{
+					"schema": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"input": map[string]interface{}{"type": "object"},
-							"jobs":  map[string]interface{}{"type": "array"},
-							"count": map[string]interface{}{"type": "integer"},
+						"properties": map[string]any{
+							"input": map[string]any{"type": "object"},
+							"jobs":  map[string]any{"type": "array"},
+							"count": map[string]any{"type": "integer"},
 						},
-						"required": []interface{}{"input", "jobs", "count"},
+						"required": []any{"input", "jobs", "count"},
 					},
 				},
 			},
@@ -1442,7 +1442,7 @@ func TestValidateBazaarExtensions_MalformedExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": "not-an-object",
 			},
 		},

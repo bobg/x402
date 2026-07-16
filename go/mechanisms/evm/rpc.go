@@ -81,8 +81,8 @@ func (r *rpcCapabilities) ReadContract(
 	contractAddress string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse ABI: %w", err)
@@ -152,7 +152,7 @@ func (r *rpcCapabilities) EstimateFeesPerGas(ctx context.Context) (*big.Int, *bi
 // resolvedReadSigner wraps a base signer with an RPC-backed ReadContract implementation.
 type resolvedReadSigner struct {
 	base   ClientEvmSigner
-	reader func(ctx context.Context, address string, abi []byte, functionName string, args ...interface{}) (interface{}, error)
+	reader func(ctx context.Context, address string, abi []byte, functionName string, args ...any) (any, error)
 }
 
 func (s *resolvedReadSigner) Address() string { return s.base.Address() }
@@ -162,7 +162,7 @@ func (s *resolvedReadSigner) SignTypedData(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	return s.base.SignTypedData(ctx, domain, types, primaryType, message)
 }
@@ -172,8 +172,8 @@ func (s *resolvedReadSigner) ReadContract(
 	address string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	return s.reader(ctx, address, abiBytes, functionName, args...)
 }
 
@@ -192,7 +192,7 @@ func (s *resolvedTxSigner) SignTypedData(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	return s.base.SignTypedData(ctx, domain, types, primaryType, message)
 }

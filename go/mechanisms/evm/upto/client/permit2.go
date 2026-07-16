@@ -109,8 +109,8 @@ func signUptoPermit2Authorization(
 		return nil, fmt.Errorf("invalid validAfter: %s", authorization.Witness.ValidAfter)
 	}
 
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  authorization.Permitted.Token,
 			"amount": amount,
 		},

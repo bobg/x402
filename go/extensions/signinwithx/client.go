@@ -62,12 +62,12 @@ func (e *ClientExtension) PaymentRequiredHook() x402http.PaymentRequiredHook {
 var _ x402.ClientExtension = (*ClientExtension)(nil)
 
 // CreatePayload creates and signs a SIWX payload from a server declaration.
-func CreatePayload(ctx context.Context, declaration interface{}, signer EVMSigner) (Payload, error) {
+func CreatePayload(ctx context.Context, declaration any, signer EVMSigner) (Payload, error) {
 	return CreatePayloadWithSigners(ctx, declaration, NewEVMSIWXSigner(signer))
 }
 
 // CreatePayloadWithSigners creates and signs a SIWX payload using the first compatible signer.
-func CreatePayloadWithSigners(ctx context.Context, declaration interface{}, signers ...Signer) (Payload, error) {
+func CreatePayloadWithSigners(ctx context.Context, declaration any, signers ...Signer) (Payload, error) {
 	signers = compactSigners(signers)
 	if len(signers) == 0 {
 		return Payload{}, fmt.Errorf("SIWX signer is required")
@@ -107,7 +107,7 @@ func CreatePayloadWithSigners(ctx context.Context, declaration interface{}, sign
 }
 
 // CreateHeader creates a SIGN-IN-WITH-X header value from a server declaration.
-func CreateHeader(ctx context.Context, declaration interface{}, signer EVMSigner) (string, error) {
+func CreateHeader(ctx context.Context, declaration any, signer EVMSigner) (string, error) {
 	payload, err := CreatePayload(ctx, declaration, signer)
 	if err != nil {
 		return "", err
@@ -116,7 +116,7 @@ func CreateHeader(ctx context.Context, declaration interface{}, signer EVMSigner
 }
 
 // CreateHeaderWithSigners creates a SIGN-IN-WITH-X header value with ordered signers.
-func CreateHeaderWithSigners(ctx context.Context, declaration interface{}, signers ...Signer) (string, error) {
+func CreateHeaderWithSigners(ctx context.Context, declaration any, signers ...Signer) (string, error) {
 	payload, err := CreatePayloadWithSigners(ctx, declaration, signers...)
 	if err != nil {
 		return "", err
@@ -154,7 +154,7 @@ func noPaymentRequiredHookResult() (*x402http.PaymentRequiredHookResult, error) 
 	return nil, nil
 }
 
-func extensionFromInterface(declaration interface{}) (Extension, error) {
+func extensionFromInterface(declaration any) (Extension, error) {
 	switch ext := declaration.(type) {
 	case Extension:
 		return ext, nil

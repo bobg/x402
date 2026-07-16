@@ -353,7 +353,7 @@ func (c *BatchSettlementEvmScheme) OnPaymentResponse(
 // It merges present fields into the existing session.
 // Refund-specific reconciliation is handled at the refund call site via
 // UpdateSessionAfterRefund.
-func (c *BatchSettlementEvmScheme) ProcessSettleResponse(settle map[string]interface{}) error {
+func (c *BatchSettlementEvmScheme) ProcessSettleResponse(settle map[string]any) error {
 	if settle == nil {
 		return nil
 	}
@@ -435,7 +435,7 @@ func (c *BatchSettlementEvmScheme) RecoverSession(ctx context.Context, requireme
 	// Parse result: [balance (uint128), totalClaimed (uint128)]
 	balanceStr := "0"
 	totalClaimedStr := "0"
-	if results, ok := result.([]interface{}); ok && len(results) >= 2 {
+	if results, ok := result.([]any); ok && len(results) >= 2 {
 		if bal, ok := results[0].(*big.Int); ok {
 			balanceStr = bal.String()
 		}
@@ -502,15 +502,15 @@ func (c *BatchSettlementEvmScheme) ProcessCorrectivePaymentRequired(
 // readChannelStateFromExtra extracts the corrective-402 recovery fields from
 // accept.Extra: extra.channelState.chargedCumulativeAmount
 // + extra.voucherState.{signedMaxClaimable,signature}.
-func readChannelStateFromExtra(ex map[string]interface{}) (charged, signed, sig string, ok bool) {
+func readChannelStateFromExtra(ex map[string]any) (charged, signed, sig string, ok bool) {
 	if ex == nil {
 		return "", "", "", false
 	}
-	cs, isMap := ex["channelState"].(map[string]interface{})
+	cs, isMap := ex["channelState"].(map[string]any)
 	if !isMap {
 		return "", "", "", false
 	}
-	vs, isMap := ex["voucherState"].(map[string]interface{})
+	vs, isMap := ex["voucherState"].(map[string]any)
 	if !isMap {
 		return "", "", "", false
 	}
@@ -577,7 +577,7 @@ func (c *BatchSettlementEvmScheme) recoverFromSignature(
 	}
 
 	var chBalance, chTotalClaimed *big.Int
-	if results, ok := result.([]interface{}); ok && len(results) >= 2 {
+	if results, ok := result.([]any); ok && len(results) >= 2 {
 		chBalance, _ = results[0].(*big.Int)
 		chTotalClaimed, _ = results[1].(*big.Int)
 	}
@@ -631,7 +631,7 @@ func (c *BatchSettlementEvmScheme) recoverFromSignature(
 			domain,
 			batchsettlement.VoucherTypes,
 			"Voucher",
-			map[string]interface{}{
+			map[string]any{
 				"channelId":          channelIdRawBytes,
 				"maxClaimableAmount": signed,
 			},

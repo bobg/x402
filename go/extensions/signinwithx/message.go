@@ -51,7 +51,7 @@ func createSIWEMessage(payload Payload) (*siwe.Message, error) {
 		return nil, fmt.Errorf("invalid EVM chainId format: %s. Chain ID exceeds platform int range", payload.ChainID)
 	}
 
-	options := map[string]interface{}{
+	options := map[string]any{
 		"version":  payload.Version,
 		"chainId":  int(chainID),
 		"issuedAt": payload.IssuedAt,

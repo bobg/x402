@@ -461,7 +461,7 @@ func handlePaymentVerified(c echo.Context, next echo.HandlerFunc, server *x402ht
 		case settleResult.Response != nil:
 			return handlePaymentError(c, settleResult.Response)
 		default:
-			return c.JSON(http.StatusPaymentRequired, map[string]interface{}{})
+			return c.JSON(http.StatusPaymentRequired, map[string]any{})
 		}
 		return nil
 	}
@@ -552,12 +552,12 @@ func validateBazaarExtensionsFromServer(server *x402http.HTTPServer) {
 	}
 }
 
-func validateSingleBazaarExtension(pattern string, extensions map[string]interface{}) {
+func validateSingleBazaarExtension(pattern string, extensions map[string]any) {
 	extVal, ok := extensions[extypes.BAZAAR.Key()]
 	if !ok || extVal == nil {
 		return
 	}
-	extMap, isMap := extVal.(map[string]interface{})
+	extMap, isMap := extVal.(map[string]any)
 	if !isMap || extMap["info"] == nil || extMap["schema"] == nil {
 		fmt.Printf("x402 Warning: Route %q declares a bazaar extension but it is malformed "+
 			"(expected an object with \"info\" and \"schema\" fields)\n", pattern)

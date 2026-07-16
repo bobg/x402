@@ -228,7 +228,7 @@ type BatchSettlementEnrichedRefundPayload struct {
 // ============================================================================
 
 // IsDepositPayload checks if a raw payload map is a batched deposit payload.
-func IsDepositPayload(data map[string]interface{}) bool {
+func IsDepositPayload(data map[string]any) bool {
 	typ, _ := data["type"].(string)
 	_, hasConfig := data["channelConfig"]
 	_, hasVoucher := data["voucher"]
@@ -237,7 +237,7 @@ func IsDepositPayload(data map[string]interface{}) bool {
 }
 
 // IsVoucherPayload checks if a raw payload map is a batched voucher-only payload.
-func IsVoucherPayload(data map[string]interface{}) bool {
+func IsVoucherPayload(data map[string]any) bool {
 	typ, _ := data["type"].(string)
 	_, hasConfig := data["channelConfig"]
 	_, hasVoucher := data["voucher"]
@@ -245,7 +245,7 @@ func IsVoucherPayload(data map[string]interface{}) bool {
 }
 
 // IsRefundPayload checks if a raw payload map is a client-side refund payload.
-func IsRefundPayload(data map[string]interface{}) bool {
+func IsRefundPayload(data map[string]any) bool {
 	typ, _ := data["type"].(string)
 	_, hasConfig := data["channelConfig"]
 	_, hasVoucher := data["voucher"]
@@ -254,14 +254,14 @@ func IsRefundPayload(data map[string]interface{}) bool {
 
 // IsClaimPayload checks if a raw payload map is a claim settle-action payload.
 // The claimAuthorizerSignature field is optional (facilitator auto-signs when absent).
-func IsClaimPayload(data map[string]interface{}) bool {
+func IsClaimPayload(data map[string]any) bool {
 	typ, _ := data["type"].(string)
 	_, hasClaims := data["claims"]
 	return typ == "claim" && hasClaims
 }
 
 // IsSettlePayload checks if a raw payload map is a settle action (transfer to receiver).
-func IsSettlePayload(data map[string]interface{}) bool {
+func IsSettlePayload(data map[string]any) bool {
 	typ, _ := data["type"].(string)
 	_, hasReceiver := data["receiver"]
 	_, hasToken := data["token"]
@@ -270,7 +270,7 @@ func IsSettlePayload(data map[string]interface{}) bool {
 
 // IsEnrichedRefundPayload checks if a raw payload is an enriched refund settle-action.
 // The amount + refundNonce + claims fields are added by the server's enrichment hook.
-func IsEnrichedRefundPayload(data map[string]interface{}) bool {
+func IsEnrichedRefundPayload(data map[string]any) bool {
 	if !IsRefundPayload(data) {
 		return false
 	}
@@ -281,7 +281,7 @@ func IsEnrichedRefundPayload(data map[string]interface{}) bool {
 }
 
 // IsBatchedPayload checks if a raw payload map is any batched payload type.
-func IsBatchedPayload(data map[string]interface{}) bool {
+func IsBatchedPayload(data map[string]any) bool {
 	return IsDepositPayload(data) || IsVoucherPayload(data) || IsRefundPayload(data)
 }
 
@@ -290,7 +290,7 @@ func IsBatchedPayload(data map[string]interface{}) bool {
 // ============================================================================
 
 // ChannelConfigFromMap parses a ChannelConfig from a raw map.
-func ChannelConfigFromMap(data map[string]interface{}) (ChannelConfig, error) {
+func ChannelConfigFromMap(data map[string]any) (ChannelConfig, error) {
 	config := ChannelConfig{}
 	var ok bool
 	if config.Payer, ok = data["payer"].(string); !ok {
@@ -325,7 +325,7 @@ func ChannelConfigFromMap(data map[string]interface{}) (ChannelConfig, error) {
 }
 
 // voucherFieldsFromMap parses BatchSettlementVoucherFields from a raw map.
-func voucherFieldsFromMap(data map[string]interface{}) BatchSettlementVoucherFields {
+func voucherFieldsFromMap(data map[string]any) BatchSettlementVoucherFields {
 	v := BatchSettlementVoucherFields{}
 	v.ChannelId, _ = data["channelId"].(string)
 	v.MaxClaimableAmount, _ = data["maxClaimableAmount"].(string)
@@ -334,7 +334,7 @@ func voucherFieldsFromMap(data map[string]interface{}) BatchSettlementVoucherFie
 }
 
 // erc3009AuthFromMap parses an ERC-3009 authorization from a raw map.
-func erc3009AuthFromMap(data map[string]interface{}) *BatchSettlementErc3009Authorization {
+func erc3009AuthFromMap(data map[string]any) *BatchSettlementErc3009Authorization {
 	auth := &BatchSettlementErc3009Authorization{}
 	auth.ValidAfter, _ = data["validAfter"].(string)
 	auth.ValidBefore, _ = data["validBefore"].(string)
@@ -345,7 +345,7 @@ func erc3009AuthFromMap(data map[string]interface{}) *BatchSettlementErc3009Auth
 
 // permit2AuthFromMap parses a Permit2 PermitWitnessTransferFrom authorization
 // from a raw map. Returns nil if `permitted` or `witness` are missing.
-func permit2AuthFromMap(data map[string]interface{}) *BatchSettlementPermit2Authorization {
+func permit2AuthFromMap(data map[string]any) *BatchSettlementPermit2Authorization {
 	if data == nil {
 		return nil
 	}
@@ -355,13 +355,13 @@ func permit2AuthFromMap(data map[string]interface{}) *BatchSettlementPermit2Auth
 	auth.Nonce, _ = data["nonce"].(string)
 	auth.Deadline, _ = data["deadline"].(string)
 	auth.Signature, _ = data["signature"].(string)
-	if permitted, ok := data["permitted"].(map[string]interface{}); ok {
+	if permitted, ok := data["permitted"].(map[string]any); ok {
 		auth.Permitted.Token, _ = permitted["token"].(string)
 		auth.Permitted.Amount, _ = permitted["amount"].(string)
 	} else {
 		return nil
 	}
-	if witness, ok := data["witness"].(map[string]interface{}); ok {
+	if witness, ok := data["witness"].(map[string]any); ok {
 		auth.Witness.ChannelId, _ = witness["channelId"].(string)
 	} else {
 		return nil
@@ -370,10 +370,10 @@ func permit2AuthFromMap(data map[string]interface{}) *BatchSettlementPermit2Auth
 }
 
 // DepositPayloadFromMap creates a BatchSettlementDepositPayload from a raw map.
-func DepositPayloadFromMap(data map[string]interface{}) (*BatchSettlementDepositPayload, error) {
+func DepositPayloadFromMap(data map[string]any) (*BatchSettlementDepositPayload, error) {
 	payload := &BatchSettlementDepositPayload{Type: "deposit"}
 
-	configMap, ok := data["channelConfig"].(map[string]interface{})
+	configMap, ok := data["channelConfig"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid channelConfig")
 	}
@@ -383,23 +383,23 @@ func DepositPayloadFromMap(data map[string]interface{}) (*BatchSettlementDeposit
 	}
 	payload.ChannelConfig = config
 
-	voucherMap, ok := data["voucher"].(map[string]interface{})
+	voucherMap, ok := data["voucher"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid voucher")
 	}
 	payload.Voucher = voucherFieldsFromMap(voucherMap)
 
-	depositMap, ok := data["deposit"].(map[string]interface{})
+	depositMap, ok := data["deposit"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid deposit field")
 	}
 	payload.Deposit.Amount, _ = depositMap["amount"].(string)
 
-	if authMap, ok := depositMap["authorization"].(map[string]interface{}); ok {
-		if erc3009Map, ok := authMap["erc3009Authorization"].(map[string]interface{}); ok {
+	if authMap, ok := depositMap["authorization"].(map[string]any); ok {
+		if erc3009Map, ok := authMap["erc3009Authorization"].(map[string]any); ok {
 			payload.Deposit.Authorization.Erc3009Authorization = erc3009AuthFromMap(erc3009Map)
 		}
-		if permit2Map, ok := authMap["permit2Authorization"].(map[string]interface{}); ok {
+		if permit2Map, ok := authMap["permit2Authorization"].(map[string]any); ok {
 			payload.Deposit.Authorization.Permit2Authorization = permit2AuthFromMap(permit2Map)
 		}
 	}
@@ -408,10 +408,10 @@ func DepositPayloadFromMap(data map[string]interface{}) (*BatchSettlementDeposit
 }
 
 // VoucherPayloadFromMap creates a BatchSettlementVoucherPayload from a raw map.
-func VoucherPayloadFromMap(data map[string]interface{}) (*BatchSettlementVoucherPayload, error) {
+func VoucherPayloadFromMap(data map[string]any) (*BatchSettlementVoucherPayload, error) {
 	payload := &BatchSettlementVoucherPayload{Type: "voucher"}
 
-	configMap, ok := data["channelConfig"].(map[string]interface{})
+	configMap, ok := data["channelConfig"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid channelConfig")
 	}
@@ -421,7 +421,7 @@ func VoucherPayloadFromMap(data map[string]interface{}) (*BatchSettlementVoucher
 	}
 	payload.ChannelConfig = config
 
-	voucherMap, ok := data["voucher"].(map[string]interface{})
+	voucherMap, ok := data["voucher"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid voucher")
 	}
@@ -430,10 +430,10 @@ func VoucherPayloadFromMap(data map[string]interface{}) (*BatchSettlementVoucher
 }
 
 // RefundPayloadFromMap creates a BatchSettlementRefundPayload from a raw map.
-func RefundPayloadFromMap(data map[string]interface{}) (*BatchSettlementRefundPayload, error) {
+func RefundPayloadFromMap(data map[string]any) (*BatchSettlementRefundPayload, error) {
 	payload := &BatchSettlementRefundPayload{Type: "refund"}
 
-	configMap, ok := data["channelConfig"].(map[string]interface{})
+	configMap, ok := data["channelConfig"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid channelConfig")
 	}
@@ -443,7 +443,7 @@ func RefundPayloadFromMap(data map[string]interface{}) (*BatchSettlementRefundPa
 	}
 	payload.ChannelConfig = config
 
-	voucherMap, ok := data["voucher"].(map[string]interface{})
+	voucherMap, ok := data["voucher"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid voucher")
 	}
@@ -453,14 +453,14 @@ func RefundPayloadFromMap(data map[string]interface{}) (*BatchSettlementRefundPa
 }
 
 // VoucherClaimFromMap parses a single BatchSettlementVoucherClaim from a raw map.
-func VoucherClaimFromMap(data map[string]interface{}) (*BatchSettlementVoucherClaim, error) {
+func VoucherClaimFromMap(data map[string]any) (*BatchSettlementVoucherClaim, error) {
 	claim := &BatchSettlementVoucherClaim{}
 
-	voucherMap, ok := data["voucher"].(map[string]interface{})
+	voucherMap, ok := data["voucher"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid voucher field")
 	}
-	channelMap, ok := voucherMap["channel"].(map[string]interface{})
+	channelMap, ok := voucherMap["channel"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid voucher.channel")
 	}
@@ -476,10 +476,10 @@ func VoucherClaimFromMap(data map[string]interface{}) (*BatchSettlementVoucherCl
 }
 
 // VoucherClaimsFromList parses a list of BatchSettlementVoucherClaim from a raw slice.
-func VoucherClaimsFromList(data []interface{}) ([]BatchSettlementVoucherClaim, error) {
+func VoucherClaimsFromList(data []any) ([]BatchSettlementVoucherClaim, error) {
 	claims := make([]BatchSettlementVoucherClaim, 0, len(data))
 	for i, item := range data {
-		itemMap, ok := item.(map[string]interface{})
+		itemMap, ok := item.(map[string]any)
 		if !ok {
 			return nil, fmt.Errorf("claims[%d] is not a map", i)
 		}
@@ -493,9 +493,9 @@ func VoucherClaimsFromList(data []interface{}) ([]BatchSettlementVoucherClaim, e
 }
 
 // ClaimPayloadFromMap creates a BatchSettlementClaimPayload from a raw map.
-func ClaimPayloadFromMap(data map[string]interface{}) (*BatchSettlementClaimPayload, error) {
+func ClaimPayloadFromMap(data map[string]any) (*BatchSettlementClaimPayload, error) {
 	payload := &BatchSettlementClaimPayload{Type: "claim"}
-	claimsList, ok := data["claims"].([]interface{})
+	claimsList, ok := data["claims"].([]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid claims")
 	}
@@ -509,7 +509,7 @@ func ClaimPayloadFromMap(data map[string]interface{}) (*BatchSettlementClaimPayl
 }
 
 // SettlePayloadFromMap creates a BatchSettlementSettlePayload from a raw map.
-func SettlePayloadFromMap(data map[string]interface{}) (*BatchSettlementSettlePayload, error) {
+func SettlePayloadFromMap(data map[string]any) (*BatchSettlementSettlePayload, error) {
 	payload := &BatchSettlementSettlePayload{Type: "settle"}
 	payload.Receiver, _ = data["receiver"].(string)
 	payload.Token, _ = data["token"].(string)
@@ -517,9 +517,9 @@ func SettlePayloadFromMap(data map[string]interface{}) (*BatchSettlementSettlePa
 }
 
 // EnrichedRefundPayloadFromMap creates a BatchSettlementEnrichedRefundPayload from a raw map.
-func EnrichedRefundPayloadFromMap(data map[string]interface{}) (*BatchSettlementEnrichedRefundPayload, error) {
+func EnrichedRefundPayloadFromMap(data map[string]any) (*BatchSettlementEnrichedRefundPayload, error) {
 	payload := &BatchSettlementEnrichedRefundPayload{Type: "refund"}
-	configMap, ok := data["channelConfig"].(map[string]interface{})
+	configMap, ok := data["channelConfig"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid channelConfig")
 	}
@@ -529,7 +529,7 @@ func EnrichedRefundPayloadFromMap(data map[string]interface{}) (*BatchSettlement
 	}
 	payload.ChannelConfig = config
 
-	voucherMap, ok := data["voucher"].(map[string]interface{})
+	voucherMap, ok := data["voucher"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid voucher")
 	}
@@ -539,7 +539,7 @@ func EnrichedRefundPayloadFromMap(data map[string]interface{}) (*BatchSettlement
 	payload.RefundNonce, _ = data["refundNonce"].(string)
 	payload.RefundAuthorizerSignature, _ = data["refundAuthorizerSignature"].(string)
 	payload.ClaimAuthorizerSignature, _ = data["claimAuthorizerSignature"].(string)
-	if claimsList, ok := data["claims"].([]interface{}); ok {
+	if claimsList, ok := data["claims"].([]any); ok {
 		claims, err := VoucherClaimsFromList(claimsList)
 		if err != nil {
 			return nil, err
@@ -554,8 +554,8 @@ func EnrichedRefundPayloadFromMap(data map[string]interface{}) (*BatchSettlement
 // ============================================================================
 
 // ChannelConfigToMap converts a ChannelConfig to a map.
-func ChannelConfigToMap(c ChannelConfig) map[string]interface{} {
-	return map[string]interface{}{
+func ChannelConfigToMap(c ChannelConfig) map[string]any {
+	return map[string]any{
 		"payer":              c.Payer,
 		"payerAuthorizer":    c.PayerAuthorizer,
 		"receiver":           c.Receiver,
@@ -566,8 +566,8 @@ func ChannelConfigToMap(c ChannelConfig) map[string]interface{} {
 	}
 }
 
-func voucherFieldsToMap(v BatchSettlementVoucherFields) map[string]interface{} {
-	return map[string]interface{}{
+func voucherFieldsToMap(v BatchSettlementVoucherFields) map[string]any {
+	return map[string]any{
 		"channelId":          v.ChannelId,
 		"maxClaimableAmount": v.MaxClaimableAmount,
 		"signature":          v.Signature,
@@ -575,11 +575,11 @@ func voucherFieldsToMap(v BatchSettlementVoucherFields) map[string]interface{} {
 }
 
 // ToMap converts a BatchSettlementDepositPayload to a map.
-func (p *BatchSettlementDepositPayload) ToMap() map[string]interface{} {
-	authMap := map[string]interface{}{}
+func (p *BatchSettlementDepositPayload) ToMap() map[string]any {
+	authMap := map[string]any{}
 	if p.Deposit.Authorization.Erc3009Authorization != nil {
 		a := p.Deposit.Authorization.Erc3009Authorization
-		authMap["erc3009Authorization"] = map[string]interface{}{
+		authMap["erc3009Authorization"] = map[string]any{
 			"validAfter":  a.ValidAfter,
 			"validBefore": a.ValidBefore,
 			"salt":        a.Salt,
@@ -588,26 +588,26 @@ func (p *BatchSettlementDepositPayload) ToMap() map[string]interface{} {
 	}
 	if p.Deposit.Authorization.Permit2Authorization != nil {
 		a := p.Deposit.Authorization.Permit2Authorization
-		authMap["permit2Authorization"] = map[string]interface{}{
+		authMap["permit2Authorization"] = map[string]any{
 			"from": a.From,
-			"permitted": map[string]interface{}{
+			"permitted": map[string]any{
 				"token":  a.Permitted.Token,
 				"amount": a.Permitted.Amount,
 			},
 			"spender":  a.Spender,
 			"nonce":    a.Nonce,
 			"deadline": a.Deadline,
-			"witness": map[string]interface{}{
+			"witness": map[string]any{
 				"channelId": a.Witness.ChannelId,
 			},
 			"signature": a.Signature,
 		}
 	}
-	return map[string]interface{}{
+	return map[string]any{
 		"type":          "deposit",
 		"channelConfig": ChannelConfigToMap(p.ChannelConfig),
 		"voucher":       voucherFieldsToMap(p.Voucher),
-		"deposit": map[string]interface{}{
+		"deposit": map[string]any{
 			"amount":        p.Deposit.Amount,
 			"authorization": authMap,
 		},
@@ -615,8 +615,8 @@ func (p *BatchSettlementDepositPayload) ToMap() map[string]interface{} {
 }
 
 // ToMap converts a BatchSettlementVoucherPayload to a map.
-func (p *BatchSettlementVoucherPayload) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (p *BatchSettlementVoucherPayload) ToMap() map[string]any {
+	return map[string]any{
 		"type":          "voucher",
 		"channelConfig": ChannelConfigToMap(p.ChannelConfig),
 		"voucher":       voucherFieldsToMap(p.Voucher),
@@ -624,8 +624,8 @@ func (p *BatchSettlementVoucherPayload) ToMap() map[string]interface{} {
 }
 
 // ToMap converts a BatchSettlementRefundPayload to a map.
-func (p *BatchSettlementRefundPayload) ToMap() map[string]interface{} {
-	result := map[string]interface{}{
+func (p *BatchSettlementRefundPayload) ToMap() map[string]any {
+	result := map[string]any{
 		"type":          "refund",
 		"channelConfig": ChannelConfigToMap(p.ChannelConfig),
 		"voucher":       voucherFieldsToMap(p.Voucher),
@@ -637,8 +637,8 @@ func (p *BatchSettlementRefundPayload) ToMap() map[string]interface{} {
 }
 
 // ToMap converts a BatchSettlementClaimPayload to a map.
-func (p *BatchSettlementClaimPayload) ToMap() map[string]interface{} {
-	result := map[string]interface{}{
+func (p *BatchSettlementClaimPayload) ToMap() map[string]any {
+	result := map[string]any{
 		"type":   "claim",
 		"claims": VoucherClaimsToList(p.Claims),
 	}
@@ -649,8 +649,8 @@ func (p *BatchSettlementClaimPayload) ToMap() map[string]interface{} {
 }
 
 // ToMap converts a BatchSettlementSettlePayload to a map.
-func (p *BatchSettlementSettlePayload) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (p *BatchSettlementSettlePayload) ToMap() map[string]any {
+	return map[string]any{
 		"type":     "settle",
 		"receiver": p.Receiver,
 		"token":    p.Token,
@@ -658,8 +658,8 @@ func (p *BatchSettlementSettlePayload) ToMap() map[string]interface{} {
 }
 
 // ToMap converts a BatchSettlementEnrichedRefundPayload to a map.
-func (p *BatchSettlementEnrichedRefundPayload) ToMap() map[string]interface{} {
-	result := map[string]interface{}{
+func (p *BatchSettlementEnrichedRefundPayload) ToMap() map[string]any {
+	result := map[string]any{
 		"type":          "refund",
 		"channelConfig": ChannelConfigToMap(p.ChannelConfig),
 		"voucher":       voucherFieldsToMap(p.Voucher),
@@ -677,9 +677,9 @@ func (p *BatchSettlementEnrichedRefundPayload) ToMap() map[string]interface{} {
 }
 
 // VoucherClaimToMap converts a BatchSettlementVoucherClaim to a map.
-func VoucherClaimToMap(c BatchSettlementVoucherClaim) map[string]interface{} {
-	return map[string]interface{}{
-		"voucher": map[string]interface{}{
+func VoucherClaimToMap(c BatchSettlementVoucherClaim) map[string]any {
+	return map[string]any{
+		"voucher": map[string]any{
 			"channel":            ChannelConfigToMap(c.Voucher.Channel),
 			"maxClaimableAmount": c.Voucher.MaxClaimableAmount,
 		},
@@ -689,8 +689,8 @@ func VoucherClaimToMap(c BatchSettlementVoucherClaim) map[string]interface{} {
 }
 
 // VoucherClaimsToList converts a slice of claims to a raw list.
-func VoucherClaimsToList(claims []BatchSettlementVoucherClaim) []interface{} {
-	list := make([]interface{}, len(claims))
+func VoucherClaimsToList(claims []BatchSettlementVoucherClaim) []any {
+	list := make([]any, len(claims))
 	for i, c := range claims {
 		list[i] = VoucherClaimToMap(c)
 	}
@@ -698,13 +698,13 @@ func VoucherClaimsToList(claims []BatchSettlementVoucherClaim) []interface{} {
 }
 
 // ToMap converts a BatchSettlementPaymentResponseExtra to its canonical nested wire shape.
-func (e *BatchSettlementPaymentResponseExtra) ToMap() map[string]interface{} {
-	out := map[string]interface{}{}
+func (e *BatchSettlementPaymentResponseExtra) ToMap() map[string]any {
+	out := map[string]any{}
 	if e.ChargedAmount != "" {
 		out["chargedAmount"] = e.ChargedAmount
 	}
 	if cs := e.ChannelState; cs != nil {
-		csMap := map[string]interface{}{
+		csMap := map[string]any{
 			"channelId":           cs.ChannelId,
 			"balance":             cs.Balance,
 			"totalClaimed":        cs.TotalClaimed,
@@ -717,7 +717,7 @@ func (e *BatchSettlementPaymentResponseExtra) ToMap() map[string]interface{} {
 		out["channelState"] = csMap
 	}
 	if vs := e.VoucherState; vs != nil {
-		vsMap := map[string]interface{}{}
+		vsMap := map[string]any{}
 		if vs.SignedMaxClaimable != "" {
 			vsMap["signedMaxClaimable"] = vs.SignedMaxClaimable
 		}
@@ -733,7 +733,7 @@ func (e *BatchSettlementPaymentResponseExtra) ToMap() map[string]interface{} {
 
 // PaymentResponseExtraFromMap parses the canonical nested
 // `BatchSettlementPaymentResponseExtra` shape from a map.
-func PaymentResponseExtraFromMap(data map[string]interface{}) (*BatchSettlementPaymentResponseExtra, error) {
+func PaymentResponseExtraFromMap(data map[string]any) (*BatchSettlementPaymentResponseExtra, error) {
 	extra := &BatchSettlementPaymentResponseExtra{}
 	if data == nil {
 		return extra, nil
@@ -741,7 +741,7 @@ func PaymentResponseExtraFromMap(data map[string]interface{}) (*BatchSettlementP
 	if v, ok := data["chargedAmount"].(string); ok {
 		extra.ChargedAmount = v
 	}
-	if csRaw, ok := data["channelState"].(map[string]interface{}); ok && csRaw != nil {
+	if csRaw, ok := data["channelState"].(map[string]any); ok && csRaw != nil {
 		cs := &BatchSettlementChannelStateExtra{}
 		cs.ChannelId, _ = csRaw["channelId"].(string)
 		cs.Balance, _ = csRaw["balance"].(string)
@@ -756,7 +756,7 @@ func PaymentResponseExtraFromMap(data map[string]interface{}) (*BatchSettlementP
 		}
 		extra.ChannelState = cs
 	}
-	if vsRaw, ok := data["voucherState"].(map[string]interface{}); ok && vsRaw != nil {
+	if vsRaw, ok := data["voucherState"].(map[string]any); ok && vsRaw != nil {
 		vs := &BatchSettlementVoucherStateExtra{}
 		vs.SignedMaxClaimable, _ = vsRaw["signedMaxClaimable"].(string)
 		vs.Signature, _ = vsRaw["signature"].(string)
@@ -767,7 +767,7 @@ func PaymentResponseExtraFromMap(data map[string]interface{}) (*BatchSettlementP
 
 // ChannelStateRequirementsFromMap parses a channelState entry on
 // PaymentRequirements.extra. Returns nil when absent or missing channelId.
-func ChannelStateRequirementsFromMap(data map[string]interface{}) *BatchSettlementChannelStateExtra {
+func ChannelStateRequirementsFromMap(data map[string]any) *BatchSettlementChannelStateExtra {
 	if data == nil {
 		return nil
 	}
@@ -793,7 +793,7 @@ func ChannelStateRequirementsFromMap(data map[string]interface{}) *BatchSettleme
 
 // VoucherStateRequirementsFromMap parses a voucherState entry on
 // PaymentRequirements.extra. Returns nil when absent or empty.
-func VoucherStateRequirementsFromMap(data map[string]interface{}) *BatchSettlementVoucherStateExtra {
+func VoucherStateRequirementsFromMap(data map[string]any) *BatchSettlementVoucherStateExtra {
 	if data == nil {
 		return nil
 	}
@@ -808,11 +808,11 @@ func VoucherStateRequirementsFromMap(data map[string]interface{}) *BatchSettleme
 
 // ToMap converts a BatchSettlementChannelStateExtra to a map (used for emitting
 // `extra.channelState` on corrective-402 PaymentRequirements).
-func (cs *BatchSettlementChannelStateExtra) ToMap() map[string]interface{} {
+func (cs *BatchSettlementChannelStateExtra) ToMap() map[string]any {
 	if cs == nil {
 		return nil
 	}
-	result := map[string]interface{}{
+	result := map[string]any{
 		"channelId":           cs.ChannelId,
 		"balance":             cs.Balance,
 		"totalClaimed":        cs.TotalClaimed,
@@ -827,11 +827,11 @@ func (cs *BatchSettlementChannelStateExtra) ToMap() map[string]interface{} {
 
 // ToMap converts a BatchSettlementVoucherStateExtra to a map (used for emitting
 // `extra.voucherState` on corrective-402 PaymentRequirements).
-func (vs *BatchSettlementVoucherStateExtra) ToMap() map[string]interface{} {
+func (vs *BatchSettlementVoucherStateExtra) ToMap() map[string]any {
 	if vs == nil {
 		return nil
 	}
-	result := map[string]interface{}{}
+	result := map[string]any{}
 	if vs.SignedMaxClaimable != "" {
 		result["signedMaxClaimable"] = vs.SignedMaxClaimable
 	}

@@ -108,7 +108,7 @@ func createTestRouter() *gin.Engine {
 func createPaymentHeader(payTo string) string {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 		Accepted: x402.PaymentRequirements{
 			Scheme:            "exact",
 			Network:           "eip155:1",
@@ -116,7 +116,7 @@ func createPaymentHeader(payTo string) string {
 			Amount:            "1000000",
 			PayTo:             payTo,
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"resourceUrl": "http://example.com/api",
 			},
 		},
@@ -651,7 +651,7 @@ func TestPaymentMiddleware_Returns402WhenSettlementFails(t *testing.T) {
 	}
 
 	// Empty body by default on settlement failure
-	var response map[string]interface{}
+	var response map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
 		t.Fatalf("Failed to parse response: %v", err)
 	}
@@ -735,7 +735,7 @@ func TestPaymentMiddleware_CustomErrorHandler(t *testing.T) {
 		t.Error("Expected custom error handler to be called")
 	}
 
-	var response map[string]interface{}
+	var response map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
 		t.Fatalf("Failed to parse response: %v", err)
 	}
@@ -1558,7 +1558,7 @@ func TestPaymentMiddleware_StreamingDoesNotLeakHeaders(t *testing.T) {
 	router.GET("/stream", func(c *gin.Context) {
 		c.Header("Content-Type", "text/event-stream")
 		c.Header("Cache-Control", "no-cache")
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			chunk := fmt.Sprintf("data: {\"n\":%d}\n\n", i)
 			_, _ = c.Writer.Write([]byte(chunk))
 			if f, ok := c.Writer.(http.Flusher); ok {
@@ -1588,7 +1588,7 @@ func TestPaymentMiddleware_StreamingDoesNotLeakHeaders(t *testing.T) {
 	}
 
 	body := w.Body.String()
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		expected := fmt.Sprintf("data: {\"n\":%d}\n\n", i)
 		if !bytes.Contains([]byte(body), []byte(expected)) {
 			t.Errorf("Expected body to contain chunk %d (%q), got: %s", i, expected, body)
@@ -1636,20 +1636,20 @@ func TestValidateBazaarExtensions_ValidExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
-				"bazaar": map[string]interface{}{
-					"info": map[string]interface{}{
-						"input": map[string]interface{}{
+			Extensions: map[string]any{
+				"bazaar": map[string]any{
+					"info": map[string]any{
+						"input": map[string]any{
 							"type":   "http",
 							"method": "GET",
 						},
 					},
-					"schema": map[string]interface{}{
+					"schema": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"input": map[string]interface{}{"type": "object"},
+						"properties": map[string]any{
+							"input": map[string]any{"type": "object"},
 						},
-						"required": []interface{}{"input"},
+						"required": []any{"input"},
 					},
 				},
 			},
@@ -1671,22 +1671,22 @@ func TestValidateBazaarExtensions_InvalidExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
-				"bazaar": map[string]interface{}{
-					"info": map[string]interface{}{
-						"input": map[string]interface{}{
+			Extensions: map[string]any{
+				"bazaar": map[string]any{
+					"info": map[string]any{
+						"input": map[string]any{
 							"type":   "http",
 							"method": "GET",
 						},
 					},
-					"schema": map[string]interface{}{
+					"schema": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"input": map[string]interface{}{"type": "object"},
-							"jobs":  map[string]interface{}{"type": "array"},
-							"count": map[string]interface{}{"type": "integer"},
+						"properties": map[string]any{
+							"input": map[string]any{"type": "object"},
+							"jobs":  map[string]any{"type": "array"},
+							"count": map[string]any{"type": "integer"},
 						},
-						"required": []interface{}{"input", "jobs", "count"},
+						"required": []any{"input", "jobs", "count"},
 					},
 				},
 			},
@@ -1711,7 +1711,7 @@ func TestValidateBazaarExtensions_MalformedExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": "not-an-object",
 			},
 		},

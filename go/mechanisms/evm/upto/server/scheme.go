@@ -45,7 +45,7 @@ func (s *UptoEvmScheme) RegisterMoneyParser(parser x402.MoneyParser) *UptoEvmSch
 }
 
 func (s *UptoEvmScheme) ParsePrice(price x402.Price, network x402.Network) (x402.AssetAmount, error) {
-	if priceMap, ok := price.(map[string]interface{}); ok {
+	if priceMap, ok := price.(map[string]any); ok {
 		if amountVal, hasAmount := priceMap["amount"]; hasAmount {
 			amountStr, ok := amountVal.(string)
 			if !ok {
@@ -63,9 +63,9 @@ func (s *UptoEvmScheme) ParsePrice(price x402.Price, network x402.Network) (x402
 				return x402.AssetAmount{}, errors.New(ErrAssetAddressRequired)
 			}
 
-			extra := make(map[string]interface{})
+			extra := make(map[string]any)
 			if extraVal, hasExtra := priceMap["extra"]; hasExtra {
-				if extraMap, ok := extraVal.(map[string]interface{}); ok {
+				if extraMap, ok := extraVal.(map[string]any); ok {
 					extra = extraMap
 				}
 			}
@@ -135,7 +135,7 @@ func (s *UptoEvmScheme) defaultMoneyConversion(amount float64, network x402.Netw
 		return x402.AssetAmount{}, fmt.Errorf("no default stablecoin configured for network %s; use RegisterMoneyParser or specify an explicit AssetAmount", networkStr)
 	}
 
-	extra := map[string]interface{}{
+	extra := map[string]any{
 		"name":                config.DefaultAsset.Name,
 		"version":             config.DefaultAsset.Version,
 		"assetTransferMethod": "permit2",
@@ -200,7 +200,7 @@ func (s *UptoEvmScheme) EnhancePaymentRequirements(
 	}
 
 	if requirements.Extra == nil {
-		requirements.Extra = make(map[string]interface{})
+		requirements.Extra = make(map[string]any)
 	}
 
 	// Upto always includes name/version and always sets permit2

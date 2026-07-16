@@ -32,17 +32,17 @@ const (
 
 // extensionsWithEip2612 wraps a fully-populated Info into the envelope shape
 // `eip2612gassponsor.ExtractEip2612GasSponsoringInfo` expects.
-func extensionsWithEip2612(info *eip2612gassponsor.Info) map[string]interface{} {
-	return map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{
+func extensionsWithEip2612(info *eip2612gassponsor.Info) map[string]any {
+	return map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{
 			"info": info,
 		},
 	}
 }
 
-func extensionsWithErc20Approval(info *erc20approvalgassponsor.Info) map[string]interface{} {
-	return map[string]interface{}{
-		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]interface{}{
+func extensionsWithErc20Approval(info *erc20approvalgassponsor.Info) map[string]any {
+	return map[string]any{
+		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]any{
 			"info": info,
 		},
 	}
@@ -310,9 +310,9 @@ func TestResolvePermit2DepositBranch_Eip2612TakesPriorityOverErc20(t *testing.T)
 		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): ext,
 	})
 
-	exts := map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key():             map[string]interface{}{"info": goodEip2612Info()},
-		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]interface{}{"info": goodErc20ApprovalInfo()},
+	exts := map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key():             map[string]any{"info": goodEip2612Info()},
+		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]any{"info": goodErc20ApprovalInfo()},
 	}
 
 	branch, reason, err := resolvePermit2DepositBranch(

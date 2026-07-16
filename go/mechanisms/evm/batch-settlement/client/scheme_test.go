@@ -22,11 +22,11 @@ const (
 // readSigner extends mockSigner with ReadContract.
 type readSigner struct {
 	*mockSigner
-	readResult interface{}
+	readResult any
 	readErr    error
 }
 
-func (r *readSigner) ReadContract(_ context.Context, _ string, _ []byte, _ string, _ ...interface{}) (interface{}, error) {
+func (r *readSigner) ReadContract(_ context.Context, _ string, _ []byte, _ string, _ ...any) (any, error) {
 	return r.readResult, r.readErr
 }
 
@@ -37,7 +37,7 @@ func defaultRequirements() types.PaymentRequirements {
 		Asset:   testAsset,
 		Amount:  "100",
 		PayTo:   testPayTo,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"name":               "USDC",
 			"version":            "2",
 			"receiverAuthorizer": testReceiverAuthorizer,
@@ -152,7 +152,7 @@ func TestBuildChannelConfig_RejectsMissingOrZeroReceiverAuthorizer(t *testing.T)
 func TestBuildChannelConfig_WithdrawDelayOverride(t *testing.T) {
 	scheme := NewBatchSettlementEvmScheme(&mockSigner{address: "0x1"}, nil)
 
-	for _, v := range []interface{}{float64(1800), int(1800)} {
+	for _, v := range []any{float64(1800), int(1800)} {
 		req := defaultRequirements()
 		req.Extra["withdrawDelay"] = v
 		cfg, err := scheme.BuildChannelConfig(req)
@@ -310,8 +310,8 @@ func TestProcessSettleResponse_StoresSession(t *testing.T) {
 	storage := NewInMemoryClientChannelStorage()
 	scheme := NewBatchSettlementEvmScheme(&mockSigner{address: "0x1"}, &BatchSettlementEvmSchemeOptions{Storage: storage})
 
-	err := scheme.ProcessSettleResponse(map[string]interface{}{
-		"channelState": map[string]interface{}{
+	err := scheme.ProcessSettleResponse(map[string]any{
+		"channelState": map[string]any{
 			"channelId":               "0xABC",
 			"chargedCumulativeAmount": "10",
 			"balance":                 "1000",
@@ -335,8 +335,8 @@ func TestProcessSettleResponse_DoesNotDeleteOnZeroBalance(t *testing.T) {
 	_ = storage.Set("0xabc", &BatchSettlementClientContext{Balance: "100"})
 
 	scheme := NewBatchSettlementEvmScheme(&mockSigner{address: "0x1"}, &BatchSettlementEvmSchemeOptions{Storage: storage})
-	err := scheme.ProcessSettleResponse(map[string]interface{}{
-		"channelState": map[string]interface{}{
+	err := scheme.ProcessSettleResponse(map[string]any{
+		"channelState": map[string]any{
 			"channelId": "0xabc",
 			"balance":   "0",
 		},
@@ -462,7 +462,7 @@ func TestRecoverSession_RequiresReadCapableSigner(t *testing.T) {
 func TestRecoverSession_OK(t *testing.T) {
 	signer := &readSigner{
 		mockSigner: &mockSigner{address: "0x1111111111111111111111111111111111111111"},
-		readResult: []interface{}{big.NewInt(900), big.NewInt(100)},
+		readResult: []any{big.NewInt(900), big.NewInt(100)},
 	}
 	scheme := NewBatchSettlementEvmScheme(signer, nil)
 	got, err := scheme.RecoverSession(context.Background(), defaultRequirements())
@@ -490,14 +490,14 @@ func TestRecoverSession_ReadError(t *testing.T) {
 // readChannelStateFromExtra accepts the corrective split shape:
 // extra.channelState + extra.voucherState.
 func TestReadChannelStateFromExtra_CanonicalSplitShape(t *testing.T) {
-	extra := map[string]interface{}{
-		"channelState": map[string]interface{}{
+	extra := map[string]any{
+		"channelState": map[string]any{
 			"channelId":               "0xabc",
 			"chargedCumulativeAmount": "200",
 			"balance":                 "1000",
 			"totalClaimed":            "100",
 		},
-		"voucherState": map[string]interface{}{
+		"voucherState": map[string]any{
 			"signedMaxClaimable": "300",
 			"signature":          "0xsig",
 		},
@@ -513,15 +513,15 @@ func TestReadChannelStateFromExtra_MissingFieldsReturnsFalse(t *testing.T) {
 		t.Fatal("nil extra should be rejected")
 	}
 	// channelState present but voucherState missing — not enough for signature recovery.
-	extra := map[string]interface{}{
-		"channelState": map[string]interface{}{"chargedCumulativeAmount": "200"},
+	extra := map[string]any{
+		"channelState": map[string]any{"chargedCumulativeAmount": "200"},
 	}
 	if _, _, _, ok := readChannelStateFromExtra(extra); ok {
 		t.Fatal("missing voucherState should be rejected")
 	}
 	// voucherState present but channelState missing.
-	extra = map[string]interface{}{
-		"voucherState": map[string]interface{}{
+	extra = map[string]any{
+		"voucherState": map[string]any{
 			"signedMaxClaimable": "300",
 			"signature":          "0xsig",
 		},
@@ -557,7 +557,7 @@ func TestProcessCorrective_NoBatchedAccept(t *testing.T) {
 func TestProcessCorrective_FallsBackToOnChain(t *testing.T) {
 	signer := &readSigner{
 		mockSigner: &mockSigner{address: "0x1111111111111111111111111111111111111111"},
-		readResult: []interface{}{big.NewInt(900), big.NewInt(100)},
+		readResult: []any{big.NewInt(900), big.NewInt(100)},
 	}
 	scheme := NewBatchSettlementEvmScheme(signer, nil)
 	req := defaultRequirements()
@@ -577,15 +577,15 @@ func TestProcessCorrective_FallsBackToOnChain(t *testing.T) {
 func TestProcessCorrective_RecoverFromSignatureBadCharged(t *testing.T) {
 	signer := &readSigner{
 		mockSigner: &mockSigner{address: "0x1"},
-		readResult: []interface{}{big.NewInt(900), big.NewInt(100)},
+		readResult: []any{big.NewInt(900), big.NewInt(100)},
 	}
 	scheme := NewBatchSettlementEvmScheme(signer, nil)
 	req := defaultRequirements()
 	// Corrective split shape with bad charged amount.
-	req.Extra["channelState"] = map[string]interface{}{
+	req.Extra["channelState"] = map[string]any{
 		"chargedCumulativeAmount": "not-a-number",
 	}
-	req.Extra["voucherState"] = map[string]interface{}{
+	req.Extra["voucherState"] = map[string]any{
 		"signedMaxClaimable": "100",
 		"signature":          "0xff",
 	}
@@ -602,15 +602,15 @@ func TestProcessCorrective_RecoverFromSignatureBadCharged(t *testing.T) {
 func TestProcessCorrective_RecoverFromSignatureChargedBeyondSigned(t *testing.T) {
 	signer := &readSigner{
 		mockSigner: &mockSigner{address: "0x1"},
-		readResult: []interface{}{big.NewInt(900), big.NewInt(100)},
+		readResult: []any{big.NewInt(900), big.NewInt(100)},
 	}
 	scheme := NewBatchSettlementEvmScheme(signer, nil)
 	req := defaultRequirements()
 	// Corrective split shape with charged > signed.
-	req.Extra["channelState"] = map[string]interface{}{
+	req.Extra["channelState"] = map[string]any{
 		"chargedCumulativeAmount": "200",
 	}
-	req.Extra["voucherState"] = map[string]interface{}{
+	req.Extra["voucherState"] = map[string]any{
 		"signedMaxClaimable": "100",
 		"signature":          "0xff",
 	}
@@ -627,8 +627,8 @@ func TestProcessCorrective_RecoverFromSignatureChargedBeyondSigned(t *testing.T)
 func TestProcessCorrective_RecoverFromSignatureNoReadCapability(t *testing.T) {
 	scheme := NewBatchSettlementEvmScheme(&mockSigner{address: "0x1"}, nil)
 	req := defaultRequirements()
-	req.Extra["channelState"] = map[string]interface{}{"chargedCumulativeAmount": "10"}
-	req.Extra["voucherState"] = map[string]interface{}{
+	req.Extra["channelState"] = map[string]any{"chargedCumulativeAmount": "10"}
+	req.Extra["voucherState"] = map[string]any{
 		"signedMaxClaimable": "100",
 		"signature":          "0xff",
 	}
@@ -652,8 +652,8 @@ func TestOnPaymentResponse_SettleResponseFoldsState(t *testing.T) {
 		Requirements: defaultRequirements(),
 		SettleResponse: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":               "0xabc",
 					"chargedCumulativeAmount": "12345",
 					"balance":                 "67890",
@@ -688,7 +688,7 @@ func TestOnPaymentResponse_NilExtraIsNoop(t *testing.T) {
 func TestOnPaymentResponse_CorrectiveMismatchSignalsRecovered(t *testing.T) {
 	signer := &readSigner{
 		mockSigner: &mockSigner{address: "0x1"},
-		readResult: []interface{}{big.NewInt(900), big.NewInt(50)},
+		readResult: []any{big.NewInt(900), big.NewInt(50)},
 	}
 	storage := NewInMemoryClientChannelStorage()
 	scheme := NewBatchSettlementEvmScheme(signer, &BatchSettlementEvmSchemeOptions{Storage: storage})

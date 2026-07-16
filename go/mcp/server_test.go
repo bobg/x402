@@ -55,20 +55,20 @@ func (m *mockSchemeNetworkServer) ParsePrice(price x402.Price, network x402.Netw
 	return x402.AssetAmount{
 		Asset:  "USD",
 		Amount: "1000",
-		Extra:  make(map[string]interface{}),
+		Extra:  make(map[string]any),
 	}, nil
 }
 
 func (m *mockSchemeNetworkServer) EnhancePaymentRequirements(ctx context.Context, base types.PaymentRequirements, supported types.SupportedKind, extensions []string) (types.PaymentRequirements, error) {
 	enhanced := base
 	if enhanced.Extra == nil {
-		enhanced.Extra = make(map[string]interface{})
+		enhanced.Extra = make(map[string]any)
 	}
 	return enhanced, nil
 }
 
 // makeCallToolRequest builds a *mcp.CallToolRequest for testing.
-func makeCallToolRequest(args map[string]interface{}, meta mcp.Meta) *mcp.CallToolRequest {
+func makeCallToolRequest(args map[string]any, meta mcp.Meta) *mcp.CallToolRequest {
 	argsBytes, _ := json.Marshal(args)
 	if argsBytes == nil {
 		argsBytes = []byte("{}")
@@ -140,12 +140,12 @@ func TestNewPaymentWrapper_BasicFlow(t *testing.T) {
 			Amount:  "1000",
 			PayTo:   "test-recipient",
 		},
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "~test-payer",
 		},
 	}
 
-	req := makeCallToolRequest(map[string]interface{}{"test": "value"}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{"test": "value"}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -194,7 +194,7 @@ func TestNewPaymentWrapper_NoPayment(t *testing.T) {
 	}
 	wrapped := wrapper.Wrap(handler)
 
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -228,9 +228,9 @@ func TestNewPaymentWrapper_VerificationFailure(t *testing.T) {
 	ctx := context.Background()
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"signature": "0xinvalid"},
+		Payload:     map[string]any{"signature": "0xinvalid"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -304,9 +304,9 @@ func TestNewPaymentWrapper_Hooks(t *testing.T) {
 			Amount:  "1000",
 			PayTo:   "test-recipient",
 		},
-		Payload: map[string]interface{}{"signature": "~test-payer"},
+		Payload: map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{"test": "value"}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{"test": "value"}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -374,9 +374,9 @@ func TestNewPaymentWrapper_AbortOnBeforeExecution(t *testing.T) {
 			Amount:  "1000",
 			PayTo:   "test-recipient",
 		},
-		Payload: map[string]interface{}{"signature": "~test-payer"},
+		Payload: map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -428,9 +428,9 @@ func TestNewPaymentWrapper_ToolHandlerError_NoSettlement(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    types.PaymentRequirements{Scheme: "cash", Network: "x402:cash", Amount: "1000", PayTo: "test-recipient"},
-		Payload:     map[string]interface{}{"signature": "~test-payer"},
+		Payload:     map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -486,9 +486,9 @@ func TestNewPaymentWrapper_HookErrors_NonFatal(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    types.PaymentRequirements{Scheme: "cash", Network: "x402:cash", Amount: "1000", PayTo: "test-recipient"},
-		Payload:     map[string]interface{}{"signature": "~test-payer"},
+		Payload:     map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Hook errors should not propagate, got: %v", err)
@@ -506,10 +506,10 @@ func TestNewPaymentWrapper_HookErrors_NonFatal(t *testing.T) {
 func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	server := x402.Newx402ResourceServer()
 
-	extensions := map[string]interface{}{
-		"bazaar": map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+	extensions := map[string]any{
+		"bazaar": map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"type":     "mcp",
 					"toolName": "get_weather",
 				},
@@ -531,7 +531,7 @@ func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	wrapped := wrapper.Wrap(handler)
 
 	ctx := context.Background()
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -545,7 +545,7 @@ func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	if result.StructuredContent == nil {
 		t.Fatal("Expected structuredContent to be set")
 	}
-	sc, ok := result.StructuredContent.(map[string]interface{})
+	sc, ok := result.StructuredContent.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected structuredContent to be a map, got %T", result.StructuredContent)
 	}
@@ -553,7 +553,7 @@ func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	if !ok {
 		t.Fatal("Expected 'extensions' key in structuredContent")
 	}
-	extMap, ok := extRaw.(map[string]interface{})
+	extMap, ok := extRaw.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected extensions to be a map, got %T", extRaw)
 	}
@@ -561,7 +561,7 @@ func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	if !ok {
 		t.Fatal("Expected 'bazaar' key in extensions")
 	}
-	bazaarMap, ok := bazaarRaw.(map[string]interface{})
+	bazaarMap, ok := bazaarRaw.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected bazaar to be a map, got %T", bazaarRaw)
 	}
@@ -569,7 +569,7 @@ func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	if !ok {
 		t.Fatal("Expected 'info' key in bazaar extension")
 	}
-	infoMap, ok := infoRaw.(map[string]interface{})
+	infoMap, ok := infoRaw.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected info to be a map, got %T", infoRaw)
 	}
@@ -577,7 +577,7 @@ func TestNewPaymentWrapper_ExtensionsIncludedIn402(t *testing.T) {
 	if !ok {
 		t.Fatal("Expected 'input' key in bazaar info")
 	}
-	inputMap, ok := inputRaw.(map[string]interface{})
+	inputMap, ok := inputRaw.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected input to be a map, got %T", inputRaw)
 	}
@@ -603,7 +603,7 @@ func TestNewPaymentWrapper_NilExtensionsOmitted(t *testing.T) {
 	wrapped := wrapper.Wrap(handler)
 
 	ctx := context.Background()
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -617,7 +617,7 @@ func TestNewPaymentWrapper_NilExtensionsOmitted(t *testing.T) {
 	if result.StructuredContent == nil {
 		t.Fatal("Expected structuredContent to be set")
 	}
-	sc, ok := result.StructuredContent.(map[string]interface{})
+	sc, ok := result.StructuredContent.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected structuredContent to be a map, got %T", result.StructuredContent)
 	}
@@ -662,9 +662,9 @@ func TestNewPaymentWrapper_MatchesNonFirstAccept(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    second,
-		Payload:     map[string]interface{}{"signature": "~test-payer"},
+		Payload:     map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -714,9 +714,9 @@ func TestNewPaymentWrapper_NoMatchingAccept(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    types.PaymentRequirements{Scheme: "cash", Network: "x402:cash", Amount: "9999", PayTo: "recipient-Z"},
-		Payload:     map[string]interface{}{"signature": "~test-payer"},
+		Payload:     map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -728,7 +728,7 @@ func TestNewPaymentWrapper_NoMatchingAccept(t *testing.T) {
 	if verifyCalled {
 		t.Error("Verification should not run when no accept matches")
 	}
-	sc, ok := result.StructuredContent.(map[string]interface{})
+	sc, ok := result.StructuredContent.(map[string]any)
 	if !ok {
 		t.Fatalf("Expected structuredContent to be a map, got %T", result.StructuredContent)
 	}
@@ -782,9 +782,9 @@ func TestNewPaymentWrapper_SettlementFailure(t *testing.T) {
 			Amount:  "1000",
 			PayTo:   "test-recipient",
 		},
-		Payload: map[string]interface{}{"signature": "~test-payer"},
+		Payload: map[string]any{"signature": "~test-payer"},
 	}
-	req := makeCallToolRequest(map[string]interface{}{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
+	req := makeCallToolRequest(map[string]any{}, mcp.Meta{MCP_PAYMENT_META_KEY: payload})
 	result, err := wrapped(ctx, req)
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)

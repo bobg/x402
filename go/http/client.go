@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"strings"
 	"sync"
@@ -675,24 +676,22 @@ func encodePaymentResponseHeader(response x402.SettleResponse) (string, error) {
 }
 
 type paymentResponseChannelStateExtra struct {
-	ChannelId               string      `json:"channelId,omitempty"`
-	Balance                 string      `json:"balance,omitempty"`
-	TotalClaimed            string      `json:"totalClaimed,omitempty"`
-	WithdrawRequestedAt     interface{} `json:"withdrawRequestedAt,omitempty"`
-	RefundNonce             string      `json:"refundNonce,omitempty"`
-	ChargedCumulativeAmount string      `json:"chargedCumulativeAmount,omitempty"`
+	ChannelId               string `json:"channelId,omitempty"`
+	Balance                 string `json:"balance,omitempty"`
+	TotalClaimed            string `json:"totalClaimed,omitempty"`
+	WithdrawRequestedAt     any    `json:"withdrawRequestedAt,omitempty"`
+	RefundNonce             string `json:"refundNonce,omitempty"`
+	ChargedCumulativeAmount string `json:"chargedCumulativeAmount,omitempty"`
 }
 
 func withTypedChannelStateExtra(response x402.SettleResponse) x402.SettleResponse {
-	raw, ok := response.Extra["channelState"].(map[string]interface{})
+	raw, ok := response.Extra["channelState"].(map[string]any)
 	if !ok {
 		return response
 	}
 
-	extra := make(map[string]interface{}, len(response.Extra))
-	for key, value := range response.Extra {
-		extra[key] = value
-	}
+	extra := make(map[string]any, len(response.Extra))
+	maps.Copy(extra, response.Extra)
 	extra["channelState"] = paymentResponseChannelStateExtra{
 		ChannelId:               stringField(raw, "channelId"),
 		Balance:                 stringField(raw, "balance"),
@@ -705,7 +704,7 @@ func withTypedChannelStateExtra(response x402.SettleResponse) x402.SettleRespons
 	return response
 }
 
-func stringField(data map[string]interface{}, key string) string {
+func stringField(data map[string]any, key string) string {
 	value, _ := data[key].(string)
 	return value
 }

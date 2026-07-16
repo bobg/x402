@@ -12,8 +12,8 @@ import (
 
 // GetEvmChainId returns the chain ID for a given CAIP-2 network identifier (eip155:CHAIN_ID).
 func GetEvmChainId(network string) (*big.Int, error) {
-	if strings.HasPrefix(network, "eip155:") {
-		chainIdStr := strings.TrimPrefix(network, "eip155:")
+	if after, ok := strings.CutPrefix(network, "eip155:"); ok {
+		chainIdStr := after
 		chainId, ok := new(big.Int).SetString(chainIdStr, 10)
 		if ok {
 			return chainId, nil
@@ -150,8 +150,8 @@ func GetNetworkConfig(network string) (*NetworkConfig, error) {
 		return &config, nil
 	}
 
-	if strings.HasPrefix(network, "eip155:") {
-		chainIdStr := strings.TrimPrefix(network, "eip155:")
+	if after, ok := strings.CutPrefix(network, "eip155:"); ok {
+		chainIdStr := after
 		chainId, ok := new(big.Int).SetString(chainIdStr, 10)
 		if ok {
 			return &NetworkConfig{

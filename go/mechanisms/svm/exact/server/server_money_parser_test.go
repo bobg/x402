@@ -17,7 +17,7 @@ func TestRegisterMoneyParser_SingleCustomParser(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e9), // Custom token with 9 decimals
 				Asset:  "CustomLargeTokenMint111111111111111",
-				Extra: map[string]interface{}{
+				Extra: map[string]any{
 					"token": "CUSTOM",
 					"tier":  "large",
 				},
@@ -72,7 +72,7 @@ func TestRegisterMoneyParser_MultipleInChain(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e9),
 				Asset:  "PremiumMint1111111111111111111111111",
-				Extra:  map[string]interface{}{"tier": "premium"},
+				Extra:  map[string]any{"tier": "premium"},
 			}, nil
 		}
 		return nil, nil
@@ -84,7 +84,7 @@ func TestRegisterMoneyParser_MultipleInChain(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e9),
 				Asset:  "LargeMint11111111111111111111111111",
-				Extra:  map[string]interface{}{"tier": "large"},
+				Extra:  map[string]any{"tier": "large"},
 			}, nil
 		}
 		return nil, nil

@@ -2,6 +2,7 @@ package paymentidentifier_test
 
 import (
 	"encoding/json"
+	"maps"
 	"strings"
 	"testing"
 
@@ -47,7 +48,7 @@ func TestGeneratePaymentID(t *testing.T) {
 	})
 
 	t.Run("should generate valid IDs", func(t *testing.T) {
-		for i := 0; i < 100; i++ {
+		for range 100 {
 			id := paymentidentifier.GeneratePaymentID("")
 			assert.True(t, paymentidentifier.IsValidPaymentID(id), "Generated ID should be valid")
 		}
@@ -99,14 +100,14 @@ func TestPaymentIdentifierSchema(t *testing.T) {
 		assert.Equal(t, "https://json-schema.org/draft/2020-12/schema", schema["$schema"])
 		assert.Equal(t, "object", schema["type"])
 
-		properties, ok := schema["properties"].(map[string]interface{})
+		properties, ok := schema["properties"].(map[string]any)
 		require.True(t, ok, "Schema should have properties")
 
-		requiredProp, ok := properties["required"].(map[string]interface{})
+		requiredProp, ok := properties["required"].(map[string]any)
 		require.True(t, ok, "Schema should have 'required' property")
 		assert.Equal(t, "boolean", requiredProp["type"])
 
-		idProp, ok := properties["id"].(map[string]interface{})
+		idProp, ok := properties["id"].(map[string]any)
 		require.True(t, ok, "Schema should have 'id' property")
 		assert.Equal(t, "string", idProp["type"])
 		assert.Equal(t, paymentidentifier.PAYMENT_ID_MIN_LENGTH, idProp["minLength"])
@@ -142,15 +143,15 @@ func TestDeclarePaymentIdentifierExtension(t *testing.T) {
 		jsonBytes, err := json.Marshal(ext)
 		require.NoError(t, err)
 
-		var parsed map[string]interface{}
+		var parsed map[string]any
 		err = json.Unmarshal(jsonBytes, &parsed)
 		require.NoError(t, err)
 
-		info, ok := parsed["info"].(map[string]interface{})
+		info, ok := parsed["info"].(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, true, info["required"])
 
-		schema, ok := parsed["schema"].(map[string]interface{})
+		schema, ok := parsed["schema"].(map[string]any)
 		require.True(t, ok)
 		assert.NotNil(t, schema)
 	})
@@ -158,7 +159,7 @@ func TestDeclarePaymentIdentifierExtension(t *testing.T) {
 
 func TestAppendPaymentIdentifierToExtensions(t *testing.T) {
 	t.Run("should append generated ID when extension is declared", func(t *testing.T) {
-		extensions := map[string]interface{}{
+		extensions := map[string]any{
 			paymentidentifier.PAYMENT_IDENTIFIER: paymentidentifier.DeclarePaymentIdentifierExtension(true),
 		}
 
@@ -172,7 +173,7 @@ func TestAppendPaymentIdentifierToExtensions(t *testing.T) {
 	})
 
 	t.Run("should append custom ID when provided", func(t *testing.T) {
-		extensions := map[string]interface{}{
+		extensions := map[string]any{
 			paymentidentifier.PAYMENT_IDENTIFIER: paymentidentifier.DeclarePaymentIdentifierExtension(false),
 		}
 
@@ -186,7 +187,7 @@ func TestAppendPaymentIdentifierToExtensions(t *testing.T) {
 	})
 
 	t.Run("should return error for invalid custom ID", func(t *testing.T) {
-		extensions := map[string]interface{}{
+		extensions := map[string]any{
 			paymentidentifier.PAYMENT_IDENTIFIER: paymentidentifier.DeclarePaymentIdentifierExtension(true),
 		}
 
@@ -196,7 +197,7 @@ func TestAppendPaymentIdentifierToExtensions(t *testing.T) {
 	})
 
 	t.Run("should not modify extensions when extension not declared", func(t *testing.T) {
-		extensions := map[string]interface{}{
+		extensions := map[string]any{
 			"other-extension": "value",
 		}
 
@@ -213,7 +214,7 @@ func TestAppendPaymentIdentifierToExtensions(t *testing.T) {
 	})
 
 	t.Run("should skip when extension has invalid structure", func(t *testing.T) {
-		extensions := map[string]interface{}{
+		extensions := map[string]any{
 			paymentidentifier.PAYMENT_IDENTIFIER: "not-a-valid-extension",
 		}
 
@@ -234,7 +235,7 @@ func TestIsPaymentIdentifierExtension(t *testing.T) {
 		ext := paymentidentifier.DeclarePaymentIdentifierExtension(false)
 		jsonBytes, _ := json.Marshal(ext)
 
-		var parsed interface{}
+		var parsed any
 		_ = json.Unmarshal(jsonBytes, &parsed)
 
 		assert.True(t, paymentidentifier.IsPaymentIdentifierExtension(parsed))
@@ -247,7 +248,7 @@ func TestIsPaymentIdentifierExtension(t *testing.T) {
 	t.Run("should return false for invalid structures", func(t *testing.T) {
 		assert.False(t, paymentidentifier.IsPaymentIdentifierExtension("string"))
 		assert.False(t, paymentidentifier.IsPaymentIdentifierExtension(123))
-		assert.False(t, paymentidentifier.IsPaymentIdentifierExtension(map[string]interface{}{}))
+		assert.False(t, paymentidentifier.IsPaymentIdentifierExtension(map[string]any{}))
 	})
 }
 
@@ -307,8 +308,8 @@ func TestExtractPaymentIdentifier(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
+			Payload: map[string]any{},
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -325,7 +326,7 @@ func TestExtractPaymentIdentifier(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
+			Payload: map[string]any{},
 		}
 
 		id, err := paymentidentifier.ExtractPaymentIdentifier(payload, true)
@@ -340,9 +341,9 @@ func TestExtractPaymentIdentifier(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
-				"other-extension": map[string]interface{}{},
+			Payload: map[string]any{},
+			Extensions: map[string]any{
+				"other-extension": map[string]any{},
 			},
 		}
 
@@ -366,8 +367,8 @@ func TestExtractPaymentIdentifier(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
+			Payload: map[string]any{},
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -392,8 +393,8 @@ func TestExtractPaymentIdentifier(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
+			Payload: map[string]any{},
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -418,8 +419,8 @@ func TestExtractPaymentIdentifier(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
+			Payload: map[string]any{},
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -447,8 +448,8 @@ func TestExtractPaymentIdentifierFromBytes(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
+			Payload: map[string]any{},
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -461,11 +462,11 @@ func TestExtractPaymentIdentifierFromBytes(t *testing.T) {
 	})
 
 	t.Run("should return empty string for V1 payload", func(t *testing.T) {
-		v1Payload := map[string]interface{}{
+		v1Payload := map[string]any{
 			"x402Version": 1,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
+			"payload":     map[string]any{},
 		}
 
 		payloadBytes, _ := json.Marshal(v1Payload)
@@ -495,7 +496,7 @@ func TestExtractAndValidatePaymentIdentifier(t *testing.T) {
 
 		payload := x402.PaymentPayload{
 			X402Version: 2,
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -518,7 +519,7 @@ func TestExtractAndValidatePaymentIdentifier(t *testing.T) {
 	t.Run("should return empty ID and valid result when extensions exist but key is missing", func(t *testing.T) {
 		payload := x402.PaymentPayload{
 			X402Version: 2,
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"other-extension": "value",
 			},
 		}
@@ -539,7 +540,7 @@ func TestExtractAndValidatePaymentIdentifier(t *testing.T) {
 
 		payload := x402.PaymentPayload{
 			X402Version: 2,
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -553,7 +554,7 @@ func TestExtractAndValidatePaymentIdentifier(t *testing.T) {
 func TestHasPaymentIdentifier(t *testing.T) {
 	t.Run("should return true when extension is present", func(t *testing.T) {
 		payload := x402.PaymentPayload{
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: paymentidentifier.DeclarePaymentIdentifierExtension(true),
 			},
 		}
@@ -562,7 +563,7 @@ func TestHasPaymentIdentifier(t *testing.T) {
 
 	t.Run("should return false when extension is not present", func(t *testing.T) {
 		payload := x402.PaymentPayload{
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"other": "value",
 			},
 		}
@@ -594,7 +595,7 @@ func TestIsPaymentIdentifierRequired(t *testing.T) {
 		ext := paymentidentifier.DeclarePaymentIdentifierExtension(true)
 		jsonBytes, _ := json.Marshal(ext)
 
-		var parsed interface{}
+		var parsed any
 		_ = json.Unmarshal(jsonBytes, &parsed)
 
 		assert.True(t, paymentidentifier.IsPaymentIdentifierRequired(parsed))
@@ -619,7 +620,7 @@ func TestValidatePaymentIdentifierRequirement(t *testing.T) {
 		}
 
 		payload := x402.PaymentPayload{
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -645,7 +646,7 @@ func TestValidatePaymentIdentifierRequirement(t *testing.T) {
 		}
 
 		payload := x402.PaymentPayload{
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}
@@ -668,7 +669,7 @@ func TestExtractPaymentIdentifierFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: paymentidentifier.DeclarePaymentIdentifierExtension(true),
 			},
 		}
@@ -692,7 +693,7 @@ func TestExtractPaymentIdentifierFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: paymentidentifier.DeclarePaymentIdentifierExtension(false),
 			},
 		}
@@ -726,9 +727,9 @@ func TestExtractPaymentIdentifierFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("should return false for V1 PaymentRequired", func(t *testing.T) {
-		v1PaymentRequired := map[string]interface{}{
+		v1PaymentRequired := map[string]any{
 			"x402Version": 1,
-			"accepts":     []interface{}{},
+			"accepts":     []any{},
 		}
 
 		paymentRequiredBytes, _ := json.Marshal(v1PaymentRequired)
@@ -739,9 +740,9 @@ func TestExtractPaymentIdentifierFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("should return false for V2 PaymentRequired with nil extensions", func(t *testing.T) {
-		paymentRequired := map[string]interface{}{
+		paymentRequired := map[string]any{
 			"x402Version": 2,
-			"accepts":     []interface{}{},
+			"accepts":     []any{},
 		}
 
 		paymentRequiredBytes, _ := json.Marshal(paymentRequired)
@@ -788,7 +789,7 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 					Amount:  "1000000",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: serverExt,
 			},
 		}
@@ -806,10 +807,8 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		assert.True(t, required)
 
 		// 5. Client creates extensions and appends payment identifier
-		clientExtensions := make(map[string]interface{})
-		for k, v := range clientPaymentRequired.Extensions {
-			clientExtensions[k] = v
-		}
+		clientExtensions := make(map[string]any)
+		maps.Copy(clientExtensions, clientPaymentRequired.Extensions)
 
 		err = paymentidentifier.AppendPaymentIdentifierToExtensions(clientExtensions, "")
 		require.NoError(t, err)
@@ -818,7 +817,7 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		clientPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    clientPaymentRequired.Accepts[0],
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource:    clientPaymentRequired.Resource,
 			Extensions:  clientExtensions,
 		}
@@ -848,7 +847,7 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		serverExt := paymentidentifier.DeclarePaymentIdentifierExtension(false)
 
 		// Create extensions and append custom ID
-		extensions := map[string]interface{}{
+		extensions := map[string]any{
 			paymentidentifier.PAYMENT_IDENTIFIER: serverExt,
 		}
 
@@ -908,8 +907,8 @@ func TestJSONRoundTrip(t *testing.T) {
 				Scheme:  "exact",
 				Network: "eip155:8453",
 			},
-			Payload: map[string]interface{}{},
-			Extensions: map[string]interface{}{
+			Payload: map[string]any{},
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: ext,
 			},
 		}

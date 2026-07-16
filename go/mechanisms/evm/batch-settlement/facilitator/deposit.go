@@ -54,7 +54,7 @@ func VerifyDeposit(
 	signer evm.FacilitatorEvmSigner,
 	payload *batchsettlement.BatchSettlementDepositPayload,
 	requirements types.PaymentRequirements,
-	extensions map[string]interface{},
+	extensions map[string]any,
 	fctx *x402.FacilitatorContext,
 	allowedFactories []string,
 ) (*x402.VerifyResponse, error) {
@@ -306,7 +306,7 @@ func SettleDeposit(
 	signer evm.FacilitatorEvmSigner,
 	payload *batchsettlement.BatchSettlementDepositPayload,
 	requirements types.PaymentRequirements,
-	extensions map[string]interface{},
+	extensions map[string]any,
 	fctx *x402.FacilitatorContext,
 	dataSuffix []byte,
 	allowedFactories []string,
@@ -381,7 +381,7 @@ func SettleDeposit(
 			Address:    batchsettlement.BatchSettlementAddress,
 			ABI:        batchsettlement.BatchSettlementDepositABI,
 			Function:   "deposit",
-			Args:       []interface{}{configTuple, depositAmount, collectorAddr, collectorData},
+			Args:       []any{configTuple, depositAmount, collectorAddr, collectorData},
 			DataSuffix: dataSuffix,
 		}
 		txHashes, sendErr := permit2Branch.extensionSigner.SendTransactions(ctx, []erc20approvalgassponsor.TransactionRequest{
@@ -555,7 +555,7 @@ func verifyErc3009DepositAuthorization(
 	depositAmount *big.Int,
 	auth *batchsettlement.BatchSettlementErc3009Authorization,
 	chainId *big.Int,
-	extra map[string]interface{},
+	extra map[string]any,
 	allowedFactories []string,
 ) (*evm.ERC6492SignatureData, string, error) {
 	validAfter, ok := new(big.Int).SetString(auth.ValidAfter, 10)
@@ -640,7 +640,7 @@ func verifyErc3009DepositAuthorization(
 		},
 		batchsettlement.ReceiveAuthorizationTypes,
 		"ReceiveWithAuthorization",
-		map[string]interface{}{
+		map[string]any{
 			"from":        config.Payer,
 			"to":          batchsettlement.ERC3009DepositCollectorAddress,
 			"value":       depositAmount,
@@ -668,7 +668,7 @@ func simulateCounterfactualErc3009Deposit(
 	ctx context.Context,
 	signer evm.FacilitatorEvmSigner,
 	sigData *evm.ERC6492SignatureData,
-	configTuple interface{},
+	configTuple any,
 	depositAmount *big.Int,
 	collectorAddr common.Address,
 	collectorData []byte,
@@ -682,7 +682,7 @@ func simulateCounterfactualErc3009Deposit(
 			Address:      batchsettlement.BatchSettlementAddress,
 			ABI:          batchsettlement.BatchSettlementDepositABI,
 			FunctionName: "deposit",
-			Args:         []interface{}{configTuple, depositAmount, collectorAddr, collectorData},
+			Args:         []any{configTuple, depositAmount, collectorAddr, collectorData},
 		},
 	})
 	if err != nil {
@@ -822,15 +822,15 @@ func verifyPermit2DepositAuthorization(
 		ChainID:           chainId,
 		VerifyingContract: batchsettlement.Permit2Address,
 	}
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  evm.NormalizeAddress(auth.Permitted.Token),
 			"amount": depositAmount,
 		},
 		"spender":  evm.NormalizeAddress(auth.Spender),
 		"nonce":    nonceBig,
 		"deadline": deadlineBig,
-		"witness": map[string]interface{}{
+		"witness": map[string]any{
 			"channelId": channelIdBytes,
 		},
 	}

@@ -29,7 +29,7 @@ func (s *rpcTestSigner) SignTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	return []byte{1, 2, 3}, nil
 }
@@ -126,7 +126,7 @@ func (m *mockMinimalClientSigner) SignTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	return []byte{0x01}, nil
 }

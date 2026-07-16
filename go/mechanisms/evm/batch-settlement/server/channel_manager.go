@@ -627,10 +627,7 @@ func (m *BatchSettlementChannelManager) claimFromChannels(
 	}
 	results := make([]ClaimResult, 0)
 	for i := 0; i < len(all); i += maxClaimsPerBatch {
-		end := i + maxClaimsPerBatch
-		if end > len(all) {
-			end = len(all)
-		}
+		end := min(i+maxClaimsPerBatch, len(all))
 		batch := all[i:end]
 		res, err := m.submitClaim(ctx, batch)
 		if err != nil {
@@ -837,7 +834,7 @@ func getIdleChannelsForRefund(channels []*ChannelSession, idleSecs int) []*Chann
 // `settle(receiver, token)`. The manager passes `(payload, requirements)` to
 // the FacilitatorClient as marshaled JSON, so we keep this as a map shape that
 // matches `BatchSettlementSettlePayload.ToMap()`.
-func (m *BatchSettlementChannelManager) buildSettlePaymentPayloadMap() map[string]interface{} {
+func (m *BatchSettlementChannelManager) buildSettlePaymentPayloadMap() map[string]any {
 	settle := &batchsettlement.BatchSettlementSettlePayload{
 		Type:     "settle",
 		Receiver: m.receiver,
@@ -848,8 +845,8 @@ func (m *BatchSettlementChannelManager) buildSettlePaymentPayloadMap() map[strin
 
 // facilitatorSettle marshals the (payload, requirements) pair this manager uses
 // for its claim/settle/refund calls and forwards them to the facilitator.
-func (m *BatchSettlementChannelManager) facilitatorSettle(ctx context.Context, payloadMap map[string]interface{}) (*x402.SettleResponse, error) {
-	payloadBytes, err := json.Marshal(map[string]interface{}{
+func (m *BatchSettlementChannelManager) facilitatorSettle(ctx context.Context, payloadMap map[string]any) (*x402.SettleResponse, error) {
+	payloadBytes, err := json.Marshal(map[string]any{
 		"x402Version": 2,
 		"payload":     payloadMap,
 		"accepted":    m.requirementsMap(),
@@ -866,14 +863,14 @@ func (m *BatchSettlementChannelManager) facilitatorSettle(ctx context.Context, p
 
 // requirementsMap returns the minimal PaymentRequirements shape used for the
 // manager's own facilitator calls.
-func (m *BatchSettlementChannelManager) requirementsMap() map[string]interface{} {
-	return map[string]interface{}{
+func (m *BatchSettlementChannelManager) requirementsMap() map[string]any {
+	return map[string]any{
 		"scheme":            batchsettlement.SchemeBatched,
 		"network":           string(m.network),
 		"asset":             m.token,
 		"amount":            "0",
 		"payTo":             m.receiver,
 		"maxTimeoutSeconds": 0,
-		"extra":             map[string]interface{}{},
+		"extra":             map[string]any{},
 	}
 }

@@ -85,7 +85,7 @@ func TestCreateNonce(t *testing.T) {
 
 	t.Run("generates unique nonces", func(t *testing.T) {
 		nonces := make(map[string]bool)
-		for i := 0; i < 100; i++ {
+		for range 100 {
 			nonce, err := evm.CreateNonce()
 			if err != nil {
 				t.Fatalf("Failed to create nonce: %v", err)
@@ -125,7 +125,7 @@ func TestCreatePermit2Nonce(t *testing.T) {
 
 	t.Run("generates unique nonces", func(t *testing.T) {
 		nonces := make(map[string]bool)
-		for i := 0; i < 100; i++ {
+		for range 100 {
 			nonce, err := evm.CreatePermit2Nonce()
 			if err != nil {
 				t.Fatalf("Failed to create nonce: %v", err)

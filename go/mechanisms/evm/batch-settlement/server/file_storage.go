@@ -139,7 +139,7 @@ func (s *FileChannelStorage) UpdateChannel(channelId string, update func(current
 	// ErrExist and retry; bounded retries keep this from hanging on stale locks.
 	const maxAttempts = 50
 	var lockFile *os.File
-	for attempt := 0; attempt < maxAttempts; attempt++ {
+	for range maxAttempts {
 		f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 		if err == nil {
 			lockFile = f

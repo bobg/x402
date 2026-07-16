@@ -3,6 +3,7 @@ package buildercode
 import (
 	"context"
 	"fmt"
+	"maps"
 
 	"github.com/x402-foundation/x402/go/v2/types"
 )
@@ -41,12 +42,10 @@ func (e *BuilderCodeClientExtension) EnrichPaymentPayload(
 	payload types.PaymentPayload,
 	_ types.PaymentRequired,
 ) (types.PaymentPayload, error) {
-	extensions := make(map[string]interface{}, len(payload.Extensions)+1)
-	for k, v := range payload.Extensions {
-		extensions[k] = v
-	}
-	extensions[BUILDER_CODE] = map[string]interface{}{
-		"info": map[string]interface{}{"s": e.serviceCodes},
+	extensions := make(map[string]any, len(payload.Extensions)+1)
+	maps.Copy(extensions, payload.Extensions)
+	extensions[BUILDER_CODE] = map[string]any{
+		"info": map[string]any{"s": e.serviceCodes},
 	}
 	payload.Extensions = extensions
 	return payload, nil

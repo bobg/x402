@@ -30,7 +30,7 @@ func HashTypedData(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	// Convert our types to apitypes format for hashing
 	typedData := apitypes.TypedData{
@@ -176,7 +176,7 @@ func HashEIP3009Authorization(
 	to := common.HexToAddress(authorization.To).Hex()
 
 	// Create message
-	message := map[string]interface{}{
+	message := map[string]any{
 		"from":        from,
 		"to":          to,
 		"value":       value,
@@ -190,8 +190,8 @@ func HashEIP3009Authorization(
 
 // BuildUptoPermit2WitnessMap returns the witness map for upto EIP-712 message construction.
 // Includes the facilitator field absent from the exact witness.
-func BuildUptoPermit2WitnessMap(to string, facilitator string, validAfter *big.Int) map[string]interface{} {
-	return map[string]interface{}{
+func BuildUptoPermit2WitnessMap(to string, facilitator string, validAfter *big.Int) map[string]any {
+	return map[string]any{
 		"to":          to,
 		"facilitator": facilitator,
 		"validAfter":  validAfter,
@@ -234,8 +234,8 @@ func HashUptoPermit2Authorization(
 	to := common.HexToAddress(authorization.Witness.To).Hex()
 	facilitator := common.HexToAddress(authorization.Witness.Facilitator).Hex()
 
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  token,
 			"amount": amount,
 		},
@@ -251,8 +251,8 @@ func HashUptoPermit2Authorization(
 // BuildPermit2WitnessMap returns the witness map used in EIP-712 message construction.
 // Centralizing this ensures eip712.go and exact/client/permit2.go stay in sync when
 // the witness struct changes.
-func BuildPermit2WitnessMap(to string, validAfter *big.Int) map[string]interface{} {
-	return map[string]interface{}{
+func BuildPermit2WitnessMap(to string, validAfter *big.Int) map[string]any {
+	return map[string]any{
 		"to":         to,
 		"validAfter": validAfter,
 	}
@@ -310,8 +310,8 @@ func HashPermit2Authorization(
 	to := common.HexToAddress(authorization.Witness.To).Hex()
 
 	// Create message with nested structs
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  token,
 			"amount": amount,
 		},

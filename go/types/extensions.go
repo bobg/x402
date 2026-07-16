@@ -11,5 +11,5 @@ package types
 // server type-asserts to those interfaces at registration time.
 type ResourceServerExtension interface {
 	Key() string
-	EnrichDeclaration(declaration interface{}, transportContext interface{}) interface{}
+	EnrichDeclaration(declaration any, transportContext any) any
 }

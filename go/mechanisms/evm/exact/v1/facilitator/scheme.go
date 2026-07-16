@@ -69,7 +69,7 @@ func (f *ExactEvmSchemeV1) CaipFamily() string {
 
 // GetExtra returns mechanism-specific extra data for the supported kinds endpoint.
 // For EVM, no extra data is needed.
-func (f *ExactEvmSchemeV1) GetExtra(_ x402.Network) map[string]interface{} {
+func (f *ExactEvmSchemeV1) GetExtra(_ x402.Network) map[string]any {
 	return nil
 }
 
@@ -134,7 +134,7 @@ func (f *ExactEvmSchemeV1) verify(
 	tokenAddress := evm.NormalizeAddress(requirements.Asset)
 
 	// Check EIP-712 domain parameters
-	var extraMap map[string]interface{}
+	var extraMap map[string]any
 	if requirements.Extra != nil {
 		if err := json.Unmarshal(*requirements.Extra, &extraMap); err != nil {
 			return nil, x402.NewVerifyError(ErrInvalidExtraField, evmPayload.Authorization.From, err.Error())

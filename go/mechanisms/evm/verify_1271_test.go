@@ -9,7 +9,7 @@ import (
 
 // mockFacilitatorSigner implements FacilitatorEvmSigner for testing
 type mockFacilitatorSigner struct {
-	readContractResult interface{}
+	readContractResult any
 	readContractError  error
 	getCodeResult      []byte
 	getCodeError       error
@@ -24,8 +24,8 @@ func (m *mockFacilitatorSigner) ReadContract(
 	address string,
 	abi []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	if m.readContractError != nil {
 		return nil, m.readContractError
 	}
@@ -38,7 +38,7 @@ func (m *mockFacilitatorSigner) VerifyTypedData(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) (bool, error) {
 	return false, errors.New("not implemented")
@@ -50,7 +50,7 @@ func (m *mockFacilitatorSigner) WriteContract(
 	abi []byte,
 	functionName string,
 	dataSuffix []byte,
-	args ...interface{},
+	args ...any,
 ) (string, error) {
 	return "", errors.New("not implemented")
 }
@@ -100,7 +100,7 @@ func TestVerifyEIP1271Signature(t *testing.T) {
 
 	tests := []struct {
 		name               string
-		readContractResult interface{}
+		readContractResult any
 		readContractError  error
 		want               bool
 		wantErr            bool

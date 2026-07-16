@@ -11,33 +11,33 @@ import (
 func TestExtractPaymentFromMeta(t *testing.T) {
 	tests := []struct {
 		name    string
-		params  map[string]interface{}
+		params  map[string]any
 		wantNil bool
 		wantErr bool
 	}{
 		{
 			name:    "no _meta",
-			params:  map[string]interface{}{"name": "test"},
+			params:  map[string]any{"name": "test"},
 			wantNil: true,
 			wantErr: false,
 		},
 		{
 			name:    "no payment in _meta",
-			params:  map[string]interface{}{"_meta": map[string]interface{}{}},
+			params:  map[string]any{"_meta": map[string]any{}},
 			wantNil: true,
 			wantErr: false,
 		},
 		{
 			name: "valid payment",
-			params: map[string]interface{}{
-				"_meta": map[string]interface{}{
-					MCP_PAYMENT_META_KEY: map[string]interface{}{
+			params: map[string]any{
+				"_meta": map[string]any{
+					MCP_PAYMENT_META_KEY: map[string]any{
 						"x402Version": 2,
-						"accepted": map[string]interface{}{
+						"accepted": map[string]any{
 							"scheme":  "exact",
 							"network": "eip155:84532",
 						},
-						"payload": map[string]interface{}{
+						"payload": map[string]any{
 							"signature": "0x123",
 						},
 					},
@@ -70,14 +70,14 @@ func TestExtractPaymentFromMeta(t *testing.T) {
 func TestAttachPaymentToMeta(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "0x123",
 		},
 	}
 
-	params := map[string]interface{}{
+	params := map[string]any{
 		"name":      "test",
-		"arguments": map[string]interface{}{"city": "NYC"},
+		"arguments": map[string]any{"city": "NYC"},
 	}
 
 	result := AttachPaymentToMeta(params, payload)
@@ -86,7 +86,7 @@ func TestAttachPaymentToMeta(t *testing.T) {
 		t.Fatal("Expected _meta to be set")
 	}
 
-	meta := result["_meta"].(map[string]interface{})
+	meta := result["_meta"].(map[string]any)
 	if meta[MCP_PAYMENT_META_KEY] == nil {
 		t.Fatal("Expected payment to be in _meta")
 	}
@@ -106,7 +106,7 @@ func TestExtractPaymentRequiredFromResult(t *testing.T) {
 
 	// Test structuredContent format
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -210,13 +210,13 @@ func TestExtractPaymentRequiredFromError(t *testing.T) {
 	}
 
 	// Test valid 402 error
-	jsonRpcError := map[string]interface{}{
+	jsonRpcError := map[string]any{
 		"code":    float64(402),
 		"message": "Payment required",
-		"data": map[string]interface{}{
+		"data": map[string]any{
 			"x402Version": float64(2),
-			"accepts": []interface{}{
-				map[string]interface{}{
+			"accepts": []any{
+				map[string]any{
 					"scheme":  "exact",
 					"network": "eip155:84532",
 					"amount":  "1000",
@@ -237,7 +237,7 @@ func TestExtractPaymentRequiredFromError(t *testing.T) {
 	}
 
 	// Test non-402 error
-	non402Error := map[string]interface{}{
+	non402Error := map[string]any{
 		"code":    float64(500),
 		"message": "Server error",
 	}
@@ -261,7 +261,7 @@ func TestExtractPaymentRequiredFromError(t *testing.T) {
 
 func TestIsObject(t *testing.T) {
 	// Test valid object
-	if !IsObject(map[string]interface{}{"key": "value"}) {
+	if !IsObject(map[string]any{"key": "value"}) {
 		t.Error("Expected IsObject to return true for map")
 	}
 
@@ -337,7 +337,7 @@ func TestExtractPaymentResponseFromMeta(t *testing.T) {
 			result: MCPToolResult{
 				Content: []MCPContentItem{{Type: "text", Text: "success"}},
 				IsError: false,
-				Meta:    map[string]interface{}{},
+				Meta:    map[string]any{},
 			},
 			wantNil: true,
 		},
@@ -346,8 +346,8 @@ func TestExtractPaymentResponseFromMeta(t *testing.T) {
 			result: MCPToolResult{
 				Content: []MCPContentItem{{Type: "text", Text: "success"}},
 				IsError: false,
-				Meta: map[string]interface{}{
-					MCP_PAYMENT_RESPONSE_META_KEY: map[string]interface{}{
+				Meta: map[string]any{
+					MCP_PAYMENT_RESPONSE_META_KEY: map[string]any{
 						"success":     true,
 						"transaction": "0xtxhash123",
 						"network":     "eip155:84532",
@@ -361,7 +361,7 @@ func TestExtractPaymentResponseFromMeta(t *testing.T) {
 			result: MCPToolResult{
 				Content: []MCPContentItem{{Type: "text", Text: "success"}},
 				IsError: false,
-				Meta: map[string]interface{}{
+				Meta: map[string]any{
 					MCP_PAYMENT_RESPONSE_META_KEY: "invalid",
 				},
 			},
@@ -429,7 +429,7 @@ func TestAttachPaymentResponseToMeta(t *testing.T) {
 	responseMap, ok := responseData.(x402.SettleResponse)
 	if !ok {
 		// Try as map
-		responseMap2, ok2 := responseData.(map[string]interface{})
+		responseMap2, ok2 := responseData.(map[string]any)
 		if !ok2 {
 			t.Errorf("Unexpected response data type: %T", responseData)
 		} else if responseMap2["transaction"] != settleResponse.Transaction {
@@ -450,7 +450,7 @@ func TestAttachPaymentResponseToMeta_ExistingMeta(t *testing.T) {
 	result := MCPToolResult{
 		Content: []MCPContentItem{{Type: "text", Text: "success"}},
 		IsError: false,
-		Meta: map[string]interface{}{
+		Meta: map[string]any{
 			"other_key": "other_value",
 		},
 	}

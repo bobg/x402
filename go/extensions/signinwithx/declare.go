@@ -3,7 +3,7 @@ package signinwithx
 import "strings"
 
 // DeclareExtension creates a sign-in-with-x extension declaration.
-func DeclareExtension(options DeclareOptions) map[string]interface{} {
+func DeclareExtension(options DeclareOptions) map[string]any {
 	version := options.Version
 	if version == "" {
 		version = Version
@@ -22,7 +22,7 @@ func DeclareExtension(options DeclareOptions) map[string]interface{} {
 		})
 	}
 
-	return map[string]interface{}{
+	return map[string]any{
 		ExtensionKey: Extension{
 			Info:            info,
 			SupportedChains: supportedChains,

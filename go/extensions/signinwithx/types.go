@@ -66,10 +66,10 @@ type SupportedChain struct {
 
 // Extension is the full extension declaration value.
 type Extension struct {
-	Info            Info                   `json:"info"`
-	SupportedChains []SupportedChain       `json:"supportedChains"`
-	Schema          map[string]interface{} `json:"schema"`
-	Options         DeclareOptions         `json:"-"`
+	Info            Info             `json:"info"`
+	SupportedChains []SupportedChain `json:"supportedChains"`
+	Schema          map[string]any   `json:"schema"`
+	Options         DeclareOptions   `json:"-"`
 }
 
 // Payload is the client proof carried in the SIGN-IN-WITH-X header.

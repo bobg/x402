@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"sync"
 
 	"github.com/x402-foundation/x402/go/v2/types"
@@ -369,7 +370,7 @@ func (c *x402Client) CreatePaymentPayload(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
 	resource *types.ResourceInfo,
-	extensions map[string]interface{},
+	extensions map[string]any,
 ) (types.PaymentPayload, error) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
@@ -556,18 +557,18 @@ func (c *x402Client) enrichPaymentPayloadWithExtensions(
 // structs/pointers attached by scheme clients (e.g. gas-sponsoring info structs) are
 // coerced via a JSON round-trip, mirroring the payload's eventual serialization. Non-object
 // values (strings, numbers, slices, nil) return ok=false so the caller treats them atomically.
-func asStringMap(v interface{}) (map[string]interface{}, bool) {
+func asStringMap(v any) (map[string]any, bool) {
 	if v == nil {
 		return nil, false
 	}
-	if m, ok := v.(map[string]interface{}); ok {
+	if m, ok := v.(map[string]any); ok {
 		return m, true
 	}
 	data, err := json.Marshal(v)
 	if err != nil {
 		return nil, false
 	}
-	var m map[string]interface{}
+	var m map[string]any
 	if err := json.Unmarshal(data, &m); err != nil || m == nil {
 		return nil, false
 	}
@@ -579,7 +580,7 @@ func asStringMap(v interface{}) (map[string]interface{}, bool) {
 // sides whose values are objects, server fields win and only client fields the
 // server did not declare are added (recursing into nested objects); for any
 // other key the client value is used.
-func mergeExtensions(server, client map[string]interface{}) map[string]interface{} {
+func mergeExtensions(server, client map[string]any) map[string]any {
 	if client == nil {
 		return server
 	}
@@ -587,10 +588,8 @@ func mergeExtensions(server, client map[string]interface{}) map[string]interface
 		return client
 	}
 
-	merged := make(map[string]interface{}, len(server))
-	for k, v := range server {
-		merged[k] = v
-	}
+	merged := make(map[string]any, len(server))
+	maps.Copy(merged, server)
 
 	for key, clientVal := range client {
 		serverMap, sOk := asStringMap(merged[key])
@@ -602,11 +601,9 @@ func mergeExtensions(server, client map[string]interface{}) map[string]interface
 
 		// Deep-merge into a copy of the server object, preserving server fields and
 		// only adding client fields the server did not declare.
-		extensionValue := make(map[string]interface{}, len(serverMap))
-		for k, v := range serverMap {
-			extensionValue[k] = v
-		}
-		type mergePair struct{ target, source map[string]interface{} }
+		extensionValue := make(map[string]any, len(serverMap))
+		maps.Copy(extensionValue, serverMap)
+		type mergePair struct{ target, source map[string]any }
 		pending := []mergePair{{target: extensionValue, source: clientMap}}
 		for i := 0; i < len(pending); i++ {
 			target, source := pending[i].target, pending[i].source
@@ -614,10 +611,8 @@ func mergeExtensions(server, client map[string]interface{}) map[string]interface
 				serverFieldMap, sfOk := asStringMap(target[fieldKey])
 				clientFieldMap, cfOk := asStringMap(clientFieldVal)
 				if sfOk && cfOk {
-					nested := make(map[string]interface{}, len(serverFieldMap))
-					for k, v := range serverFieldMap {
-						nested[k] = v
-					}
+					nested := make(map[string]any, len(serverFieldMap))
+					maps.Copy(nested, serverFieldMap)
 					target[fieldKey] = nested
 					pending = append(pending, mergePair{target: nested, source: clientFieldMap})
 					continue

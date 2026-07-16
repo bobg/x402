@@ -61,11 +61,11 @@ type QueryDiscoveryInfo struct {
 
 // QueryInput represents input information for query parameter methods
 type QueryInput struct {
-	Type        string                 `json:"type"` // "http"
-	Method      QueryParamMethods      `json:"method"`
-	QueryParams map[string]interface{} `json:"queryParams,omitempty"`
-	PathParams  map[string]interface{} `json:"pathParams,omitempty"`
-	Headers     map[string]string      `json:"headers,omitempty"`
+	Type        string            `json:"type"` // "http"
+	Method      QueryParamMethods `json:"method"`
+	QueryParams map[string]any    `json:"queryParams,omitempty"`
+	PathParams  map[string]any    `json:"pathParams,omitempty"`
+	Headers     map[string]string `json:"headers,omitempty"`
 }
 
 // BodyDiscoveryInfo represents discovery info for body methods (POST, PUT, PATCH)
@@ -76,20 +76,20 @@ type BodyDiscoveryInfo struct {
 
 // BodyInput represents input information for body methods
 type BodyInput struct {
-	Type        string                 `json:"type"` // "http"
-	Method      BodyMethods            `json:"method"`
-	BodyType    BodyType               `json:"bodyType"`
-	Body        interface{}            `json:"body"`
-	QueryParams map[string]interface{} `json:"queryParams,omitempty"`
-	PathParams  map[string]interface{} `json:"pathParams,omitempty"`
-	Headers     map[string]string      `json:"headers,omitempty"`
+	Type        string            `json:"type"` // "http"
+	Method      BodyMethods       `json:"method"`
+	BodyType    BodyType          `json:"bodyType"`
+	Body        any               `json:"body"`
+	QueryParams map[string]any    `json:"queryParams,omitempty"`
+	PathParams  map[string]any    `json:"pathParams,omitempty"`
+	Headers     map[string]string `json:"headers,omitempty"`
 }
 
 // OutputInfo represents output information
 type OutputInfo struct {
-	Type    string      `json:"type,omitempty"`    // e.g., "json"
-	Format  string      `json:"format,omitempty"`  // e.g., "application/json"
-	Example interface{} `json:"example,omitempty"` // Example response
+	Type    string `json:"type,omitempty"`    // e.g., "json"
+	Format  string `json:"format,omitempty"`  // e.g., "application/json"
+	Example any    `json:"example,omitempty"` // Example response
 }
 
 // McpTransport represents the transport protocol for MCP tools
@@ -106,8 +106,8 @@ type McpInput struct {
 	ToolName    string       `json:"toolName"`
 	Description string       `json:"description,omitempty"`
 	Transport   McpTransport `json:"transport,omitempty"`
-	InputSchema interface{}  `json:"inputSchema"`
-	Example     interface{}  `json:"example,omitempty"`
+	InputSchema any          `json:"inputSchema"`
+	Example     any          `json:"example,omitempty"`
 }
 
 // McpDiscoveryInfo represents discovery info for MCP tools
@@ -127,14 +127,14 @@ type DeclareMcpDiscoveryConfig struct {
 	ToolName    string       // MCP tool name
 	Description string       // Human-readable description
 	Transport   McpTransport // Transport protocol (streamable-http, sse)
-	InputSchema interface{}  // JSON Schema for the tool's input
-	Example     interface{}  // Example input
+	InputSchema any          // JSON Schema for the tool's input
+	Example     any          // Example input
 	Output      *OutputConfig
 }
 
 // DiscoveryInfo is a union type that can be either Query or Body discovery info
 type DiscoveryInfo struct {
-	Input  interface{} `json:"input"`
+	Input  any         `json:"input"`
 	Output *OutputInfo `json:"output,omitempty"`
 }
 
@@ -183,7 +183,7 @@ func (d *DiscoveryInfo) UnmarshalJSON(data []byte) error {
 }
 
 // JSONSchema represents a JSON Schema object
-type JSONSchema map[string]interface{}
+type JSONSchema map[string]any
 
 // QueryDiscoveryExtension represents a discovery extension for query methods
 type QueryDiscoveryExtension struct {
@@ -206,16 +206,16 @@ type DiscoveryExtension struct {
 
 // DeclareQueryDiscoveryConfig is the configuration for declaring a query discovery extension
 type DeclareQueryDiscoveryConfig struct {
-	Method      QueryParamMethods      // HTTP method
-	Input       map[string]interface{} // Example input data
-	InputSchema JSONSchema             // JSON Schema for the input
-	Output      *OutputConfig          // Output configuration
+	Method      QueryParamMethods // HTTP method
+	Input       map[string]any    // Example input data
+	InputSchema JSONSchema        // JSON Schema for the input
+	Output      *OutputConfig     // Output configuration
 }
 
 // DeclareBodyDiscoveryConfig is the configuration for declaring a body discovery extension
 type DeclareBodyDiscoveryConfig struct {
 	Method      BodyMethods   // HTTP method
-	Input       interface{}   // Example input data
+	Input       any           // Example input data
 	InputSchema JSONSchema    // JSON Schema for the input
 	BodyType    BodyType      // Body type (json, form-data, text)
 	Output      *OutputConfig // Output configuration
@@ -223,8 +223,8 @@ type DeclareBodyDiscoveryConfig struct {
 
 // OutputConfig represents output configuration
 type OutputConfig struct {
-	Example interface{} // Example output data
-	Schema  JSONSchema  // JSON Schema for the output example
+	Example any        // Example output data
+	Schema  JSONSchema // JSON Schema for the output example
 }
 
 // IsQueryMethod checks if a string is a query parameter method

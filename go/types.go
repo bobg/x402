@@ -47,13 +47,13 @@ func (n Network) Match(pattern Network) bool {
 }
 
 // Price represents a price that can be specified in various formats
-type Price interface{}
+type Price any
 
 // AssetAmount represents an amount of a specific asset
 type AssetAmount struct {
-	Asset  string                 `json:"asset"`
-	Amount string                 `json:"amount"`
-	Extra  map[string]interface{} `json:"extra,omitempty"`
+	Asset  string         `json:"asset"`
+	Amount string         `json:"amount"`
+	Extra  map[string]any `json:"extra,omitempty"`
 }
 
 // PartialPaymentPayload contains only x402Version for version detection
@@ -81,12 +81,12 @@ type (
 // VerifyResponse contains the verification result
 // If verification fails, an error (typically *VerifyError) is returned and this will be nil
 type VerifyResponse struct {
-	IsValid        bool                   `json:"isValid"`
-	InvalidReason  string                 `json:"invalidReason,omitempty"`
-	InvalidMessage string                 `json:"invalidMessage,omitempty"`
-	Payer          string                 `json:"payer,omitempty"`
-	Extensions     map[string]interface{} `json:"extensions,omitempty"`
-	Extra          map[string]interface{} `json:"extra,omitempty"`
+	IsValid        bool           `json:"isValid"`
+	InvalidReason  string         `json:"invalidReason,omitempty"`
+	InvalidMessage string         `json:"invalidMessage,omitempty"`
+	Payer          string         `json:"payer,omitempty"`
+	Extensions     map[string]any `json:"extensions,omitempty"`
+	Extra          map[string]any `json:"extra,omitempty"`
 
 	// SkipHandler is an in-process directive set by an AfterVerifyHook that wants
 	// the HTTP layer to bypass the resource handler and settle inline. It is never
@@ -97,15 +97,15 @@ type VerifyResponse struct {
 // SettleResponse contains the settlement result
 // If settlement fails, an error (typically *SettleError) is returned and this will be nil
 type SettleResponse struct {
-	Success      bool                   `json:"success"`
-	ErrorReason  string                 `json:"errorReason,omitempty"`
-	ErrorMessage string                 `json:"errorMessage,omitempty"`
-	Payer        string                 `json:"payer,omitempty"`
-	Transaction  string                 `json:"transaction"`
-	Network      Network                `json:"network"`
-	Amount       string                 `json:"amount,omitempty"`
-	Extensions   map[string]interface{} `json:"extensions,omitempty"`
-	Extra        map[string]interface{} `json:"extra,omitempty"`
+	Success      bool           `json:"success"`
+	ErrorReason  string         `json:"errorReason,omitempty"`
+	ErrorMessage string         `json:"errorMessage,omitempty"`
+	Payer        string         `json:"payer,omitempty"`
+	Transaction  string         `json:"transaction"`
+	Network      Network        `json:"network"`
+	Amount       string         `json:"amount,omitempty"`
+	Extensions   map[string]any `json:"extensions,omitempty"`
+	Extra        map[string]any `json:"extra,omitempty"`
 }
 
 // SettlementOverrides allows overriding settlement parameters.
@@ -121,12 +121,12 @@ type SettlementOverrides struct {
 
 // ResourceConfig defines payment configuration for a protected resource
 type ResourceConfig struct {
-	Scheme            string                 `json:"scheme"`
-	PayTo             string                 `json:"payTo"`
-	Price             Price                  `json:"price"`
-	Network           Network                `json:"network"`
-	MaxTimeoutSeconds int                    `json:"maxTimeoutSeconds,omitempty"`
-	Extra             map[string]interface{} `json:"extra,omitempty"`
+	Scheme            string         `json:"scheme"`
+	PayTo             string         `json:"payTo"`
+	Price             Price          `json:"price"`
+	Network           Network        `json:"network"`
+	MaxTimeoutSeconds int            `json:"maxTimeoutSeconds,omitempty"`
+	Extra             map[string]any `json:"extra,omitempty"`
 }
 
 // ============================================================================
@@ -142,7 +142,7 @@ type PaymentRequirementsView interface {
 	GetAmount() string // V1: MaxAmountRequired, V2: Amount
 	GetPayTo() string
 	GetMaxTimeoutSeconds() int
-	GetExtra() map[string]interface{}
+	GetExtra() map[string]any
 }
 
 // PaymentPayloadView is a unified interface for payment payloads
@@ -151,7 +151,7 @@ type PaymentPayloadView interface {
 	GetVersion() int
 	GetScheme() string
 	GetNetwork() string // Returns network as string (can be converted to Network type)
-	GetPayload() map[string]interface{}
+	GetPayload() map[string]any
 }
 
 // PaymentRequirementsSelector chooses which payment option to use
@@ -175,7 +175,7 @@ func DefaultPaymentSelector(requirements []PaymentRequirementsView) PaymentRequi
 // ============================================================================
 
 // DeepEqual performs deep equality check on payment requirements
-func DeepEqual(a, b interface{}) bool {
+func DeepEqual(a, b any) bool {
 	// Normalize to JSON and compare
 	aJSON, err := json.Marshal(a)
 	if err != nil {
@@ -186,7 +186,7 @@ func DeepEqual(a, b interface{}) bool {
 		return false
 	}
 
-	var aNorm, bNorm interface{}
+	var aNorm, bNorm any
 	if err := json.Unmarshal(aJSON, &aNorm); err != nil {
 		return false
 	}

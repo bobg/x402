@@ -11,8 +11,8 @@ package erc20approvalgassponsor
 //
 //	extensions := erc20approvalgassponsor.DeclareExtension()
 //	// Include in PaymentRequired.Extensions
-func DeclareExtension() map[string]interface{} {
-	return map[string]interface{}{
+func DeclareExtension() map[string]any {
+	return map[string]any{
 		ERC20ApprovalGasSponsoring.Key(): Extension{
 			Info: ServerInfo{
 				Description: "The facilitator accepts a pre-signed ERC-20 approve(Permit2, MaxUint256) transaction for tokens without EIP-2612.",
@@ -24,37 +24,37 @@ func DeclareExtension() map[string]interface{} {
 }
 
 // erc20ApprovalGasSponsoringSchema returns the JSON Schema for the extension info.
-func erc20ApprovalGasSponsoringSchema() map[string]interface{} {
-	return map[string]interface{}{
+func erc20ApprovalGasSponsoringSchema() map[string]any {
+	return map[string]any{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"type":    "object",
-		"properties": map[string]interface{}{
-			"from": map[string]interface{}{
+		"properties": map[string]any{
+			"from": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]{40}$",
 				"description": "The address of the sender (token owner).",
 			},
-			"asset": map[string]interface{}{
+			"asset": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]{40}$",
 				"description": "The address of the ERC-20 token contract.",
 			},
-			"spender": map[string]interface{}{
+			"spender": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]{40}$",
 				"description": "The address being approved (Canonical Permit2).",
 			},
-			"amount": map[string]interface{}{
+			"amount": map[string]any{
 				"type":        "string",
 				"pattern":     "^[0-9]+$",
 				"description": "The approval amount (uint256 as decimal string). Typically MaxUint256.",
 			},
-			"signedTransaction": map[string]interface{}{
+			"signedTransaction": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]+$",
 				"description": "The RLP-encoded signed approve transaction as a hex string.",
 			},
-			"version": map[string]interface{}{
+			"version": map[string]any{
 				"type":        "string",
 				"pattern":     `^[0-9]+(\.[0-9]+)*$`,
 				"description": "Schema version identifier.",

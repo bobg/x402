@@ -121,7 +121,7 @@ func (c *ExactSvmSchemeV1) CreatePaymentPayload(
 	}
 
 	// Get fee payer from requirements.extra (unmarshal Extra from json.RawMessage)
-	var extraMap map[string]interface{}
+	var extraMap map[string]any
 	if requirements.Extra != nil {
 		if err := json.Unmarshal(*requirements.Extra, &extraMap); err != nil {
 			return types.PaymentPayloadV1{}, fmt.Errorf(ErrInvalidExtraField+": %w", err)

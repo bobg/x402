@@ -40,15 +40,15 @@ func TestHashTypedData_Permit2NoVersionDomain(t *testing.T) {
 	}
 	channelId := make([]byte, 32)
 	channelId[31] = 0x01
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 			"amount": big.NewInt(1_000_000),
 		},
 		"spender":  "0x0000000000000000000000000000000000000001",
 		"nonce":    big.NewInt(1),
 		"deadline": big.NewInt(1_000_000_000_000),
-		"witness": map[string]interface{}{
+		"witness": map[string]any{
 			"channelId": channelId,
 		},
 	}
@@ -84,7 +84,7 @@ func TestHashTypedData_FullDomainStillHashes(t *testing.T) {
 	}
 	nonce := make([]byte, 32)
 	nonce[0] = 0xab
-	message := map[string]interface{}{
+	message := map[string]any{
 		"from":        "0x0000000000000000000000000000000000000001",
 		"to":          "0x0000000000000000000000000000000000000002",
 		"value":       big.NewInt(1_000_000),

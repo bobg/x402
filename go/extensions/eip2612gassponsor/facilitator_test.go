@@ -16,8 +16,8 @@ func TestExtractEip2612GasSponsoringInfo(t *testing.T) {
 	})
 
 	t.Run("returns nil for missing extension", func(t *testing.T) {
-		extensions := map[string]interface{}{
-			"otherExtension": map[string]interface{}{},
+		extensions := map[string]any{
+			"otherExtension": map[string]any{},
 		}
 		result, err := ExtractEip2612GasSponsoringInfo(extensions)
 		if err != nil {
@@ -29,13 +29,13 @@ func TestExtractEip2612GasSponsoringInfo(t *testing.T) {
 	})
 
 	t.Run("returns nil for server-only info (incomplete)", func(t *testing.T) {
-		extensions := map[string]interface{}{
-			EIP2612GasSponsoring.Key(): map[string]interface{}{
-				"info": map[string]interface{}{
+		extensions := map[string]any{
+			EIP2612GasSponsoring.Key(): map[string]any{
+				"info": map[string]any{
 					"description": "test",
 					"version":     "1",
 				},
-				"schema": map[string]interface{}{},
+				"schema": map[string]any{},
 			},
 		}
 		result, err := ExtractEip2612GasSponsoringInfo(extensions)
@@ -48,9 +48,9 @@ func TestExtractEip2612GasSponsoringInfo(t *testing.T) {
 	})
 
 	t.Run("extracts valid info", func(t *testing.T) {
-		extensions := map[string]interface{}{
-			EIP2612GasSponsoring.Key(): map[string]interface{}{
-				"info": map[string]interface{}{
+		extensions := map[string]any{
+			EIP2612GasSponsoring.Key(): map[string]any{
+				"info": map[string]any{
 					"from":      "0x857b06519E91e3A54538791bDbb0E22373e36b66",
 					"asset":     "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 					"spender":   "0x000000000022D473030F116dDEE9F6B43aC78BA3",
@@ -60,7 +60,7 @@ func TestExtractEip2612GasSponsoringInfo(t *testing.T) {
 					"signature": "0x2d6a7588d6acca505cbf0d9a4a227e0c52c6c34008c8e8986a1283259764173608a2ce6496642e377d6da8dbbf5836e9bd15092f9ecab05ded3d6293af148b571c",
 					"version":   "1",
 				},
-				"schema": map[string]interface{}{},
+				"schema": map[string]any{},
 			},
 		}
 		result, err := ExtractEip2612GasSponsoringInfo(extensions)

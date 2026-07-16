@@ -84,7 +84,7 @@ func (s *ExactSvmScheme) ParsePrice(price x402.Price, network x402.Network) (x40
 	}
 
 	// Handle pre-parsed price object (with amount and asset)
-	if priceMap, ok := price.(map[string]interface{}); ok {
+	if priceMap, ok := price.(map[string]any); ok {
 		if amountVal, hasAmount := priceMap["amount"]; hasAmount {
 			amountStr, ok := amountVal.(string)
 			if !ok {
@@ -98,9 +98,9 @@ func (s *ExactSvmScheme) ParsePrice(price x402.Price, network x402.Network) (x40
 				}
 			}
 
-			extra := make(map[string]interface{})
+			extra := make(map[string]any)
 			if extraVal, hasExtra := priceMap["extra"]; hasExtra {
-				if extraMap, ok := extraVal.(map[string]interface{}); ok {
+				if extraMap, ok := extraVal.(map[string]any); ok {
 					extra = extraMap
 				}
 			}
@@ -183,7 +183,7 @@ func (s *ExactSvmScheme) defaultMoneyConversion(amount float64, config *svm.Netw
 	return x402.AssetAmount{
 		Amount: strconv.FormatUint(parsedAmount, 10),
 		Asset:  config.DefaultAsset.Address,
-		Extra:  make(map[string]interface{}),
+		Extra:  make(map[string]any),
 	}, nil
 }
 
@@ -229,7 +229,7 @@ func (s *ExactSvmScheme) EnhancePaymentRequirements(
 
 	// Initialize extra map if needed
 	if requirements.Extra == nil {
-		requirements.Extra = make(map[string]interface{})
+		requirements.Extra = make(map[string]any)
 	}
 
 	// Add feePayer from supportedKind.extra to payment requirements

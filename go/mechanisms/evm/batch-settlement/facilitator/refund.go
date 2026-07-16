@@ -431,8 +431,8 @@ func buildRefundResponse(
 		Network:     network,
 		Payer:       payer,
 		Amount:      details.amount,
-		Extra: map[string]interface{}{
-			"channelState": map[string]interface{}{
+		Extra: map[string]any{
+			"channelState": map[string]any{
 				"channelId":           details.channelState.ChannelId,
 				"balance":             details.channelState.Balance,
 				"totalClaimed":        details.channelState.TotalClaimed,

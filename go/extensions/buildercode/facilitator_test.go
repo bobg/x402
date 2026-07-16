@@ -11,11 +11,11 @@ import (
 
 // suffixContext builds a facilitator data-suffix context from optional
 // payment-payload builder-code extension info.
-func suffixContext(info map[string]interface{}) evm.DataSuffixContext {
-	var extensions map[string]interface{}
+func suffixContext(info map[string]any) evm.DataSuffixContext {
+	var extensions map[string]any
 	if info != nil {
-		extensions = map[string]interface{}{
-			BUILDER_CODE: map[string]interface{}{"info": info, "schema": map[string]interface{}{}},
+		extensions = map[string]any{
+			BUILDER_CODE: map[string]any{"info": info, "schema": map[string]any{}},
 		}
 	}
 	return evm.DataSuffixContext{
@@ -51,7 +51,7 @@ func TestBuildDataSuffixWalletOnly(t *testing.T) {
 
 func TestBuildDataSuffixOmitsWalletWhenUnset(t *testing.T) {
 	ext := &BuilderCodeFacilitatorExtension{}
-	ctx := suffixContext(map[string]interface{}{"a": appCode, "s": serviceCode})
+	ctx := suffixContext(map[string]any{"a": appCode, "s": serviceCode})
 	suffix, err := ext.BuildDataSuffix(ctx)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -77,14 +77,14 @@ func TestBuildDataSuffixNoAttribution(t *testing.T) {
 }
 
 func TestBuildDataSuffixSpecShapedCodes(t *testing.T) {
-	parsed := parsedFromFacilitator(t, suffixContext(map[string]interface{}{"a": appCode, "s": serviceCode}))
+	parsed := parsedFromFacilitator(t, suffixContext(map[string]any{"a": appCode, "s": serviceCode}))
 	if parsed.W != walletCode || parsed.A != appCode || !reflect.DeepEqual(parsed.S, []string{serviceCode}) {
 		t.Fatalf("expected all codes, got %+v", parsed)
 	}
 }
 
 func TestBuildDataSuffixServiceCodeArray(t *testing.T) {
-	info := map[string]interface{}{"s": []interface{}{"INVALID", serviceCode, "bc_other"}}
+	info := map[string]any{"s": []any{"INVALID", serviceCode, "bc_other"}}
 	parsed := parsedFromFacilitator(t, suffixContext(info))
 	if parsed.W != walletCode || !reflect.DeepEqual(parsed.S, []string{serviceCode, "bc_other"}) {
 		t.Fatalf("expected all valid service codes, got %+v", parsed)
@@ -92,14 +92,14 @@ func TestBuildDataSuffixServiceCodeArray(t *testing.T) {
 }
 
 func TestBuildDataSuffixIgnoresInvalidServiceCode(t *testing.T) {
-	parsed := parsedFromFacilitator(t, suffixContext(map[string]interface{}{"s": "Also_Invalid"}))
+	parsed := parsedFromFacilitator(t, suffixContext(map[string]any{"s": "Also_Invalid"}))
 	if parsed.W != walletCode || len(parsed.S) != 0 || parsed.A != "" {
 		t.Fatalf("expected wallet code only, got %+v", parsed)
 	}
 }
 
 func TestBuildDataSuffixReadsAppCode(t *testing.T) {
-	parsed := parsedFromFacilitator(t, suffixContext(map[string]interface{}{"a": appCode}))
+	parsed := parsedFromFacilitator(t, suffixContext(map[string]any{"a": appCode}))
 	if parsed.W != walletCode || parsed.A != appCode || len(parsed.S) != 0 {
 		t.Fatalf("expected wallet+app, got %+v", parsed)
 	}
@@ -107,7 +107,7 @@ func TestBuildDataSuffixReadsAppCode(t *testing.T) {
 
 func TestBuildDataSuffixIgnoresInvalidWalletCode(t *testing.T) {
 	ext := &BuilderCodeFacilitatorExtension{BuilderCode: "X"}
-	suffix, err := ext.BuildDataSuffix(suffixContext(map[string]interface{}{"a": appCode}))
+	suffix, err := ext.BuildDataSuffix(suffixContext(map[string]any{"a": appCode}))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

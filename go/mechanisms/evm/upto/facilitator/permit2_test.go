@@ -19,7 +19,7 @@ import (
 
 type mockFacilitatorSigner struct {
 	addresses          []string
-	readContractResult interface{}
+	readContractResult any
 	readContractError  error
 	writeContractTx    string
 	writeContractError error
@@ -47,18 +47,18 @@ func newMockSigner(addresses ...string) *mockFacilitatorSigner {
 
 func (m *mockFacilitatorSigner) GetAddresses() []string { return m.addresses }
 
-func (m *mockFacilitatorSigner) ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...interface{}) (interface{}, error) {
+func (m *mockFacilitatorSigner) ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...any) (any, error) {
 	if m.readContractError != nil {
 		return nil, m.readContractError
 	}
 	return m.readContractResult, nil
 }
 
-func (m *mockFacilitatorSigner) VerifyTypedData(ctx context.Context, address string, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]interface{}, signature []byte) (bool, error) {
+func (m *mockFacilitatorSigner) VerifyTypedData(ctx context.Context, address string, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]any, signature []byte) (bool, error) {
 	return m.verifyResult, m.verifyError
 }
 
-func (m *mockFacilitatorSigner) WriteContract(ctx context.Context, address string, abi []byte, functionName string, dataSuffix []byte, args ...interface{}) (string, error) {
+func (m *mockFacilitatorSigner) WriteContract(ctx context.Context, address string, abi []byte, functionName string, dataSuffix []byte, args ...any) (string, error) {
 	if m.writeContractError != nil {
 		return "", m.writeContractError
 	}
@@ -381,9 +381,9 @@ func TestVerifyUptoPermit2_WithEIP2612Extension_FromMismatch(t *testing.T) {
 	payload := buildValidPayload(testFacilitatorAddr)
 
 	// Attach EIP-2612 extension with wrong 'from'
-	payload.Extensions = map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{
-			"info": map[string]interface{}{
+	payload.Extensions = map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{
+			"info": map[string]any{
 				"from":      "0x0000000000000000000000000000000000000001",
 				"asset":     testTokenAddr,
 				"spender":   evm.PERMIT2Address,
@@ -415,9 +415,9 @@ func TestVerifyUptoPermit2_WithEIP2612Extension_Valid_SimSucceeds(t *testing.T) 
 	p := buildValidUptoPayload(testFacilitatorAddr)
 	payload := buildValidPayload(testFacilitatorAddr)
 
-	payload.Extensions = map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{
-			"info": map[string]interface{}{
+	payload.Extensions = map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{
+			"info": map[string]any{
 				"from":      testPayerAddr,
 				"asset":     testTokenAddr,
 				"spender":   evm.PERMIT2Address,
@@ -568,9 +568,9 @@ func TestSettleUptoPermit2_WithEIP2612_ZeroSettlement(t *testing.T) {
 	signer := newMockSigner()
 	p := buildValidUptoPayload(testFacilitatorAddr)
 	payload := buildValidPayload(testFacilitatorAddr)
-	payload.Extensions = map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{
-			"info": map[string]interface{}{
+	payload.Extensions = map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{
+			"info": map[string]any{
 				"from":      testPayerAddr,
 				"asset":     testTokenAddr,
 				"spender":   evm.PERMIT2Address,
@@ -863,7 +863,7 @@ func TestUptoEvmScheme_Verify_UnsupportedPayload(t *testing.T) {
 	s := NewUptoEvmScheme(newMockSigner(), nil)
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"authorization": map[string]interface{}{"from": testPayerAddr}},
+		Payload:     map[string]any{"authorization": map[string]any{"from": testPayerAddr}},
 		Accepted:    buildValidRequirements(),
 	}
 	if _, err := s.Verify(context.Background(), payload, buildValidRequirements(), nil); err == nil {
@@ -875,7 +875,7 @@ func TestUptoEvmScheme_Settle_UnsupportedPayload(t *testing.T) {
 	s := NewUptoEvmScheme(newMockSigner(), nil)
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"authorization": map[string]interface{}{}},
+		Payload:     map[string]any{"authorization": map[string]any{}},
 		Accepted:    buildValidRequirements(),
 	}
 	if _, err := s.Settle(context.Background(), payload, buildValidRequirements(), nil); err == nil {

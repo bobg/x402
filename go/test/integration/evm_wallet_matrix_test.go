@@ -46,7 +46,7 @@ func buildMatrixAccepts(payTo string) []types.PaymentRequirements {
 		Asset:   matrixUSDC,
 		Amount:  matrixAmount,
 		PayTo:   payTo,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"name":    "USDC",
 			"version": "2",
 		},
@@ -61,7 +61,7 @@ func buildMatrixPermit2Accepts(payTo string) []types.PaymentRequirements {
 		Amount:            matrixAmount,
 		PayTo:             payTo,
 		MaxTimeoutSeconds: 3600,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"name":                "USDC",
 			"version":             "2",
 			"assetTransferMethod": "permit2",
@@ -466,7 +466,7 @@ func (s *smartAccountClientSigner) SignTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	return s.inner.SignTypedData(ctx, domain, types, primaryType, message)
 }

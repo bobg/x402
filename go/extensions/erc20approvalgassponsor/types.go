@@ -46,8 +46,8 @@ type ServerInfo struct {
 // Extension represents the full extension object as it appears in
 // PaymentRequired.extensions and PaymentPayload.extensions.
 type Extension struct {
-	Info   interface{}            `json:"info"`
-	Schema map[string]interface{} `json:"schema"`
+	Info   any            `json:"info"`
+	Schema map[string]any `json:"schema"`
 }
 
 // WriteContractCall encapsulates arguments for a WriteContract call,
@@ -56,7 +56,7 @@ type WriteContractCall struct {
 	Address  string
 	ABI      []byte
 	Function string
-	Args     []interface{}
+	Args     []any
 	// DataSuffix is appended to the ABI-encoded calldata when non-empty
 	DataSuffix []byte
 }

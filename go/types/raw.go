@@ -44,8 +44,8 @@ type RequirementsInfo struct {
 // PayloadBase is minimal payload structure (version + payload field only)
 // Used by v2 client to return partial payload before core wraps it
 type PayloadBase struct {
-	X402Version int                    `json:"x402Version"`
-	Payload     map[string]interface{} `json:"payload"`
+	X402Version int            `json:"x402Version"`
+	Payload     map[string]any `json:"payload"`
 }
 
 // ToPayloadBase unmarshals just version and payload field

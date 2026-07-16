@@ -11,7 +11,7 @@ import (
 
 // schemeData stores facilitator and its registered networks
 type schemeData struct {
-	facilitator interface{} // Either SchemeNetworkFacilitator or SchemeNetworkFacilitatorV1
+	facilitator any // Either SchemeNetworkFacilitator or SchemeNetworkFacilitatorV1
 	networks    map[Network]bool
 	pattern     Network
 }

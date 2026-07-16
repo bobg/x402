@@ -243,7 +243,7 @@ func DiagnoseEIP3009SimulationFailure(
 			Address:      tokenAddress,
 			ABI:          evm.ERC20BalanceOfABI,
 			FunctionName: "balanceOf",
-			Args:         []interface{}{common.HexToAddress(authorization.From)},
+			Args:         []any{common.HexToAddress(authorization.From)},
 		},
 		{
 			Address:      tokenAddress,
@@ -259,7 +259,7 @@ func DiagnoseEIP3009SimulationFailure(
 			Address:      tokenAddress,
 			ABI:          evm.AuthorizationStateABI,
 			FunctionName: evm.FunctionAuthorizationState,
-			Args:         []interface{}{common.HexToAddress(authorization.From), mustNonce(authorization.Nonce)},
+			Args:         []any{common.HexToAddress(authorization.From), mustNonce(authorization.Nonce)},
 		},
 	})
 	if err != nil || len(results) < 4 {
@@ -396,7 +396,7 @@ func buildTransferWithAuthorizationBytesCalldata(
 	)
 }
 
-func packCallData(abiBytes []byte, functionName string, args ...interface{}) ([]byte, error) {
+func packCallData(abiBytes []byte, functionName string, args ...any) ([]byte, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
 	if err != nil {
 		return nil, err
@@ -459,7 +459,7 @@ func parseEIP3009TransferError(err error) string {
 	}
 }
 
-func asBigInt(value interface{}) *big.Int {
+func asBigInt(value any) *big.Int {
 	switch v := value.(type) {
 	case *big.Int:
 		return v

@@ -20,14 +20,14 @@ const (
 // MCPToolContext provides context during tool execution
 type MCPToolContext struct {
 	ToolName  string
-	Arguments map[string]interface{}
-	Meta      map[string]interface{}
+	Arguments map[string]any
+	Meta      map[string]any
 }
 
 // PaymentRequiredContext is provided to onPaymentRequired hooks
 type PaymentRequiredContext struct {
 	ToolName        string
-	Arguments       map[string]interface{}
+	Arguments       map[string]any
 	PaymentRequired types.PaymentRequired
 }
 
@@ -79,8 +79,8 @@ func BoolPtr(b bool) *bool {
 type MCPToolResult struct {
 	Content           []MCPContentItem
 	IsError           bool
-	Meta              map[string]interface{}
-	StructuredContent map[string]interface{}
+	Meta              map[string]any
+	StructuredContent map[string]any
 }
 
 // MCPContentItem represents an MCP content item
@@ -102,7 +102,7 @@ type PaymentWrapperConfig struct {
 	Accepts    []types.PaymentRequirements
 	Resource   *ResourceInfo
 	Hooks      *PaymentWrapperHooks
-	Extensions map[string]interface{}
+	Extensions map[string]any
 }
 
 // ResourceInfo provides resource metadata. Alias for types.ResourceInfo for compatibility.
@@ -118,7 +118,7 @@ type PaymentWrapperHooks struct {
 // ServerHookContext is provided to server-side hooks
 type ServerHookContext struct {
 	ToolName            string
-	Arguments           map[string]interface{}
+	Arguments           map[string]any
 	PaymentRequirements types.PaymentRequirements
 	PaymentPayload      types.PaymentPayload
 }

@@ -19,7 +19,7 @@ type VerifyContext struct {
 	// DeclaredExtensions carries the extension declarations attached to the
 	// route. Extension hooks gate on `DeclaredExtensions[extKey]` being set
 	// before firing — mirrors TS `ctx.declaredExtensions[extensionKey]`.
-	DeclaredExtensions map[string]interface{}
+	DeclaredExtensions map[string]any
 	PayloadBytes       []byte // Raw bytes for extensions needing full data
 	RequirementsBytes  []byte // Raw bytes for extensions needing full data
 }
@@ -42,7 +42,7 @@ type VerifyFailureContext struct {
 // never on the facilitator wire.
 type SkipHandlerDirective struct {
 	ContentType string
-	Body        interface{}
+	Body        any
 }
 
 // AfterVerifyResult is the optional return value of an AfterVerifyHook.
@@ -63,7 +63,7 @@ type SettleContext struct {
 	// DeclaredExtensions carries the extension declarations attached to the
 	// route. Extension hooks gate on `DeclaredExtensions[extKey]` being set
 	// before firing — mirrors TS `ctx.declaredExtensions[extensionKey]`.
-	DeclaredExtensions map[string]interface{}
+	DeclaredExtensions map[string]any
 	PayloadBytes       []byte // Raw bytes for extensions needing full data
 	RequirementsBytes  []byte // Raw bytes for extensions needing full data
 }
@@ -320,7 +320,7 @@ type OnVerifiedPaymentCanceledHookProvider interface {
 // additive (no existing payload key may be present in the returned map)
 // before merging.
 type EnrichSettlementPayloadProvider interface {
-	EnrichSettlementPayload(ctx SettleContext) (map[string]interface{}, error)
+	EnrichSettlementPayload(ctx SettleContext) (map[string]any, error)
 }
 
 // EnrichSettlementResponseProvider is implemented by schemes that need to
@@ -329,7 +329,7 @@ type EnrichSettlementPayloadProvider interface {
 // (no existing extra key may be present in the returned map, recursively
 // for nested maps) before deep-merging.
 type EnrichSettlementResponseProvider interface {
-	EnrichSettlementResponse(ctx SettleResultContext) (map[string]interface{}, error)
+	EnrichSettlementResponse(ctx SettleResultContext) (map[string]any, error)
 }
 
 // ============================================================================

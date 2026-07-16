@@ -160,7 +160,7 @@ func VerifyUptoPermit2(
 							Address:  evm.X402UptoPermit2ProxyAddress,
 							ABI:      evm.X402UptoPermit2ProxySettleABI,
 							Function: evm.FunctionSettle,
-							Args:     []interface{}{simArgs.permitStruct(), simArgs.SettlementAmount, simArgs.Owner, simArgs.witnessStruct(), simArgs.Signature},
+							Args:     []any{simArgs.permitStruct(), simArgs.SettlementAmount, simArgs.Owner, simArgs.witnessStruct(), simArgs.Signature},
 						}},
 					})
 					if simErr == nil && simOk {
@@ -307,7 +307,7 @@ func SettleUptoPermit2(
 				Address:    evm.X402UptoPermit2ProxyAddress,
 				ABI:        evm.X402UptoPermit2ProxySettleABI,
 				Function:   evm.FunctionSettle,
-				Args:       []interface{}{permitStruct, args.SettlementAmount, args.Owner, witnessStruct, args.Signature},
+				Args:       []any{permitStruct, args.SettlementAmount, args.Owner, witnessStruct, args.Signature},
 				DataSuffix: dataSuffix,
 			}
 			txHashes, sendErr := extensionSigner.SendTransactions(ctx, []erc20approvalgassponsor.TransactionRequest{

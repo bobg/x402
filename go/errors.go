@@ -4,9 +4,9 @@ import "fmt"
 
 // PaymentError represents a payment-specific error
 type PaymentError struct {
-	Code    string                 `json:"code"`
-	Message string                 `json:"message"`
-	Details map[string]interface{} `json:"details,omitempty"`
+	Code    string         `json:"code"`
+	Message string         `json:"message"`
+	Details map[string]any `json:"details,omitempty"`
 }
 
 func (e *PaymentError) Error() string {
@@ -45,7 +45,7 @@ const (
 )
 
 // NewPaymentError creates a new payment error
-func NewPaymentError(code, message string, details map[string]interface{}) *PaymentError {
+func NewPaymentError(code, message string, details map[string]any) *PaymentError {
 	return &PaymentError{
 		Code:    code,
 		Message: message,

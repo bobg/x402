@@ -28,15 +28,15 @@ type settleMockSigner struct {
 
 func (m *settleMockSigner) GetAddresses() []string { return []string{"0xFac11"} }
 
-func (m *settleMockSigner) ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...interface{}) (interface{}, error) {
+func (m *settleMockSigner) ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...any) (any, error) {
 	return nil, nil
 }
 
-func (m *settleMockSigner) VerifyTypedData(ctx context.Context, address string, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]interface{}, signature []byte) (bool, error) {
+func (m *settleMockSigner) VerifyTypedData(ctx context.Context, address string, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]any, signature []byte) (bool, error) {
 	return false, nil
 }
 
-func (m *settleMockSigner) WriteContract(ctx context.Context, address string, abi []byte, functionName string, dataSuffix []byte, args ...interface{}) (string, error) {
+func (m *settleMockSigner) WriteContract(ctx context.Context, address string, abi []byte, functionName string, dataSuffix []byte, args ...any) (string, error) {
 	if m.writeErr != nil {
 		return "", m.writeErr
 	}
@@ -125,7 +125,7 @@ func counterfactualErc6492Payload(t *testing.T) (types.PaymentPayload, types.Pay
 		Amount:  "1000000",
 		Asset:   token,
 		PayTo:   payTo,
-		Extra:   map[string]interface{}{"name": "USDC", "version": "2"},
+		Extra:   map[string]any{"name": "USDC", "version": "2"},
 	}
 	return types.PaymentPayload{X402Version: 2, Payload: p.ToMap(), Accepted: requirements}, requirements
 }

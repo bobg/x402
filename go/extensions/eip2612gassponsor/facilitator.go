@@ -11,7 +11,7 @@ import (
 //
 // Returns the info if the extension is present and contains the required
 // client-populated fields, or nil if not present.
-func ExtractEip2612GasSponsoringInfo(extensions map[string]interface{}) (*Info, error) {
+func ExtractEip2612GasSponsoringInfo(extensions map[string]any) (*Info, error) {
 	if extensions == nil {
 		return nil, nil
 	}
@@ -57,7 +57,7 @@ func ExtractEip2612GasSponsoringInfo(extensions map[string]interface{}) (*Info, 
 // sponsoring info from raw payment payload JSON bytes.
 func ExtractEip2612GasSponsoringInfoFromPayloadBytes(payloadBytes []byte) (*Info, error) {
 	var payload struct {
-		Extensions map[string]interface{} `json:"extensions"`
+		Extensions map[string]any `json:"extensions"`
 	}
 	if err := json.Unmarshal(payloadBytes, &payload); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal payload: %w", err)

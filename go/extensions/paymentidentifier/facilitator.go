@@ -10,7 +10,7 @@ import (
 
 // parseExtension converts an extension interface{} to a PaymentIdentifierExtension.
 // This centralizes the marshal/unmarshal pattern used throughout the package.
-func parseExtension(extension interface{}) (*PaymentIdentifierExtension, error) {
+func parseExtension(extension any) (*PaymentIdentifierExtension, error) {
 	extBytes, err := json.Marshal(extension)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal extension: %w", err)
@@ -26,7 +26,7 @@ func parseExtension(extension interface{}) (*PaymentIdentifierExtension, error) 
 
 // getPaymentIdentifierExtension extracts the raw payment-identifier extension from a payload.
 // Returns the raw extension and true if found, or nil and false if not present.
-func getPaymentIdentifierExtension(payload x402.PaymentPayload) (interface{}, bool) {
+func getPaymentIdentifierExtension(payload x402.PaymentPayload) (any, bool) {
 	if payload.Extensions == nil {
 		return nil, false
 	}
@@ -44,7 +44,7 @@ func getPaymentIdentifierExtension(payload x402.PaymentPayload) (interface{}, bo
 //
 // Returns:
 //   - True if the object has the expected payment-identifier extension structure
-func IsPaymentIdentifierExtension(extension interface{}) bool {
+func IsPaymentIdentifierExtension(extension any) bool {
 	if extension == nil {
 		return false
 	}
@@ -82,7 +82,7 @@ func IsPaymentIdentifierExtension(extension interface{}) bool {
 //
 // Returns:
 //   - ValidationResult with errors if invalid
-func ValidatePaymentIdentifier(extension interface{}) ValidationResult {
+func ValidatePaymentIdentifier(extension any) ValidationResult {
 	if extension == nil {
 		return ValidationResult{
 			Valid:  false,
@@ -226,7 +226,7 @@ func HasPaymentIdentifier(payload x402.PaymentPayload) bool {
 //
 // Returns:
 //   - True if the server requires a payment identifier
-func IsPaymentIdentifierRequired(extension interface{}) bool {
+func IsPaymentIdentifierRequired(extension any) bool {
 	if extension == nil {
 		return false
 	}
@@ -307,7 +307,7 @@ func ExtractPaymentIdentifierFromPaymentRequired(paymentRequiredBytes []byte) (b
 
 	// V2: Extract from PaymentRequired.extensions
 	var paymentRequired struct {
-		Extensions map[string]interface{} `json:"extensions"`
+		Extensions map[string]any `json:"extensions"`
 	}
 	if err := json.Unmarshal(paymentRequiredBytes, &paymentRequired); err != nil {
 		return false, fmt.Errorf("failed to unmarshal payment required: %w", err)

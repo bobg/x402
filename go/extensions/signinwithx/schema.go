@@ -1,59 +1,59 @@
 package signinwithx
 
 // Schema returns the JSON Schema for validating SIWX client payloads.
-func Schema() map[string]interface{} {
-	return map[string]interface{}{
+func Schema() map[string]any {
+	return map[string]any{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"type":    "object",
-		"properties": map[string]interface{}{
-			"domain": map[string]interface{}{
+		"properties": map[string]any{
+			"domain": map[string]any{
 				"type": "string",
 			},
-			"address": map[string]interface{}{
+			"address": map[string]any{
 				"type": "string",
 			},
-			"statement": map[string]interface{}{
+			"statement": map[string]any{
 				"type": "string",
 			},
-			"uri": map[string]interface{}{
+			"uri": map[string]any{
 				"type":   "string",
 				"format": "uri",
 			},
-			"version": map[string]interface{}{
+			"version": map[string]any{
 				"type": "string",
 			},
-			"chainId": map[string]interface{}{
+			"chainId": map[string]any{
 				"type": "string",
 			},
-			"type": map[string]interface{}{
+			"type": map[string]any{
 				"type": "string",
 			},
-			"nonce": map[string]interface{}{
+			"nonce": map[string]any{
 				"type": "string",
 			},
-			"issuedAt": map[string]interface{}{
+			"issuedAt": map[string]any{
 				"type":   "string",
 				"format": "date-time",
 			},
-			"expirationTime": map[string]interface{}{
+			"expirationTime": map[string]any{
 				"type":   "string",
 				"format": "date-time",
 			},
-			"notBefore": map[string]interface{}{
+			"notBefore": map[string]any{
 				"type":   "string",
 				"format": "date-time",
 			},
-			"requestId": map[string]interface{}{
+			"requestId": map[string]any{
 				"type": "string",
 			},
-			"resources": map[string]interface{}{
+			"resources": map[string]any{
 				"type": "array",
-				"items": map[string]interface{}{
+				"items": map[string]any{
 					"type":   "string",
 					"format": "uri",
 				},
 			},
-			"signature": map[string]interface{}{
+			"signature": map[string]any{
 				"type": "string",
 			},
 		},

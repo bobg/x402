@@ -4,14 +4,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 
 	x402 "github.com/x402-foundation/x402/go/v2"
 	"github.com/x402-foundation/x402/go/v2/types"
 )
 
 // ExtractPaymentFromMeta extracts payment payload from MCP request _meta field
-func ExtractPaymentFromMeta(params map[string]interface{}) (*types.PaymentPayload, error) {
-	meta, ok := params["_meta"].(map[string]interface{})
+func ExtractPaymentFromMeta(params map[string]any) (*types.PaymentPayload, error) {
+	meta, ok := params["_meta"].(map[string]any)
 	if !ok {
 		return nil, nil
 	}
@@ -41,17 +42,13 @@ func ExtractPaymentFromMeta(params map[string]interface{}) (*types.PaymentPayloa
 }
 
 // AttachPaymentToMeta attaches payment payload to request params
-func AttachPaymentToMeta(params map[string]interface{}, payload types.PaymentPayload) map[string]interface{} {
-	result := make(map[string]interface{})
-	for k, v := range params {
-		result[k] = v
-	}
+func AttachPaymentToMeta(params map[string]any, payload types.PaymentPayload) map[string]any {
+	result := make(map[string]any)
+	maps.Copy(result, params)
 
-	meta := make(map[string]interface{})
-	if existingMeta, ok := result["_meta"].(map[string]interface{}); ok {
-		for k, v := range existingMeta {
-			meta[k] = v
-		}
+	meta := make(map[string]any)
+	if existingMeta, ok := result["_meta"].(map[string]any); ok {
+		maps.Copy(meta, existingMeta)
 	}
 
 	meta[MCP_PAYMENT_META_KEY] = payload
@@ -92,7 +89,7 @@ func ExtractPaymentResponseFromMeta(result MCPToolResult) (*x402.SettleResponse,
 // AttachPaymentResponseToMeta attaches settlement response to result
 func AttachPaymentResponseToMeta(result MCPToolResult, response x402.SettleResponse) MCPToolResult {
 	if result.Meta == nil {
-		result.Meta = make(map[string]interface{})
+		result.Meta = make(map[string]any)
 	}
 
 	result.Meta[MCP_PAYMENT_RESPONSE_META_KEY] = response
@@ -116,7 +113,7 @@ func ExtractPaymentRequiredFromResult(result MCPToolResult) (*types.PaymentRequi
 	if len(result.Content) > 0 {
 		firstItem := result.Content[0]
 		if firstItem.Type == "text" && firstItem.Text != "" {
-			var parsed map[string]interface{}
+			var parsed map[string]any
 			if err := json.Unmarshal([]byte(firstItem.Text), &parsed); err == nil {
 				if pr := extractPaymentRequiredFromObject(parsed); pr != nil {
 					return pr, nil
@@ -129,13 +126,13 @@ func ExtractPaymentRequiredFromResult(result MCPToolResult) (*types.PaymentRequi
 }
 
 // extractPaymentRequiredFromObject extracts PaymentRequired from object
-func extractPaymentRequiredFromObject(obj map[string]interface{}) *types.PaymentRequired {
+func extractPaymentRequiredFromObject(obj map[string]any) *types.PaymentRequired {
 	// Check for x402Version and accepts fields
 	if _, hasVersion := obj["x402Version"]; !hasVersion {
 		return nil
 	}
 
-	accepts, ok := obj["accepts"].([]interface{})
+	accepts, ok := obj["accepts"].([]any)
 	if !ok {
 		return nil
 	}
@@ -178,11 +175,11 @@ func CreateToolResourceUrl(toolName string, customUrl string) string {
 //	    obj := value.(map[string]interface{})
 //	    // Use obj
 //	}
-func IsObject(value interface{}) bool {
+func IsObject(value any) bool {
 	if value == nil {
 		return false
 	}
-	_, ok := value.(map[string]interface{})
+	_, ok := value.(map[string]any)
 	return ok
 }
 
@@ -233,12 +230,12 @@ func IsPaymentRequiredError(err error) bool {
 //	if pr := mcp.ExtractPaymentRequiredFromError(err); pr != nil {
 //	    // Handle payment required
 //	}
-func ExtractPaymentRequiredFromError(err interface{}) (*types.PaymentRequired, error) {
+func ExtractPaymentRequiredFromError(err any) (*types.PaymentRequired, error) {
 	if !IsObject(err) {
 		return nil, nil
 	}
 
-	errObj := err.(map[string]interface{})
+	errObj := err.(map[string]any)
 
 	// Check if this is a 402 payment required error
 	code, ok := errObj["code"]
@@ -261,7 +258,7 @@ func ExtractPaymentRequiredFromError(err interface{}) (*types.PaymentRequired, e
 		return nil, nil
 	}
 
-	dataObj, ok := data.(map[string]interface{})
+	dataObj, ok := data.(map[string]any)
 	if !ok {
 		return nil, nil
 	}

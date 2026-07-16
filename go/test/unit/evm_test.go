@@ -29,7 +29,7 @@ func (m *mockClientEvmSigner) SignTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	// Return a mock signature (65 bytes)
 	sig := make([]byte, 65)
@@ -43,8 +43,8 @@ func (m *mockClientEvmSigner) ReadContract(
 	address string,
 	abi []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	return nil, fmt.Errorf("mock ReadContract not implemented")
 }
 
@@ -163,7 +163,7 @@ func TestEVMDualVersionSupport(t *testing.T) {
 			Asset:   "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
 			Amount:  "1000000",
 			PayTo:   "0x9876543210987654321098765432109876543210",
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"name":    "USD Coin",
 				"version": "2",
 			},

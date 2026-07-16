@@ -46,12 +46,12 @@ func (e *BuilderCodeFacilitatorExtension) BuildDataSuffix(ctx evm.DataSuffixCont
 
 // extractClientExtension returns the `info` object of the builder-code extension
 // from payment-payload extensions, or nil if absent or malformed.
-func extractClientExtension(extensions map[string]interface{}) map[string]interface{} {
-	ext, ok := extensions[BUILDER_CODE].(map[string]interface{})
+func extractClientExtension(extensions map[string]any) map[string]any {
+	ext, ok := extensions[BUILDER_CODE].(map[string]any)
 	if !ok {
 		return nil
 	}
-	info, ok := ext["info"].(map[string]interface{})
+	info, ok := ext["info"].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -61,7 +61,7 @@ func extractClientExtension(extensions map[string]interface{}) map[string]interf
 // resolveServiceCodes normalizes the client-provided `s` value, accepting a
 // string, a []string, or a []interface{} (JSON-decoded) and keeping every valid
 // entry. Returns nil when missing or all entries are invalid.
-func resolveServiceCodes(raw interface{}) []string {
+func resolveServiceCodes(raw any) []string {
 	var codes []string
 	appendValid := func(s string) {
 		if validateCode(s) {
@@ -76,7 +76,7 @@ func resolveServiceCodes(raw interface{}) []string {
 		for _, s := range v {
 			appendValid(s)
 		}
-	case []interface{}:
+	case []any:
 		for _, item := range v {
 			if s, ok := item.(string); ok {
 				appendValid(s)

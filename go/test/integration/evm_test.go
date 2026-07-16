@@ -47,8 +47,8 @@ func callContractAndDecode(
 	contractAddress string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse ABI: %w", err)
@@ -148,8 +148,8 @@ func (s *realFacilitatorEvmSigner) ReadContract(
 	contractAddress string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	// Set From to the facilitator's own address, matching TypeScript's viem WalletClient
 	// which always includes from=account.address in eth_call. This is required for
 	// contracts that check msg.sender (e.g. the upto proxy settle() function).
@@ -189,7 +189,7 @@ func (s *realFacilitatorEvmSigner) WriteContract(
 	abiBytes []byte,
 	functionName string,
 	dataSuffix []byte,
-	args ...interface{},
+	args ...any,
 ) (string, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
 	if err != nil {
@@ -299,7 +299,7 @@ func (s *realFacilitatorEvmSigner) VerifyTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) (bool, error) {
 	// Convert to apitypes
@@ -465,7 +465,7 @@ func TestEVMIntegrationV2(t *testing.T) {
 				Asset:   "0x036CbD53842c5426634e7929541eC2318f3dCF7e", // USDC on Base Sepolia
 				Amount:  "1000",                                       // 0.001 USDC in smallest unit
 				PayTo:   resourceServerAddress,
-				Extra: map[string]interface{}{
+				Extra: map[string]any{
 					"name":    "USDC",
 					"version": "2",
 				},
@@ -633,7 +633,7 @@ func TestEVMIntegrationV2Permit2(t *testing.T) {
 			return &x402.AssetAmount{
 				Asset:  "0x036CbD53842c5426634e7929541eC2318f3dCF7e", // USDC on Base Sepolia
 				Amount: fmt.Sprintf("%.0f", amount*1e6),
-				Extra: map[string]interface{}{
+				Extra: map[string]any{
 					"assetTransferMethod": "permit2",
 					"name":                "USDC",
 					"version":             "2",
@@ -673,10 +673,10 @@ func TestEVMIntegrationV2Permit2(t *testing.T) {
 
 		// Advertise eip2612GasSponsoring so client signs an EIP-2612 permit
 		// when Permit2 allowance is insufficient
-		serverExtensions := map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info":   map[string]interface{}{"description": "EIP-2612 gas sponsoring", "version": "1"},
-				"schema": map[string]interface{}{},
+		serverExtensions := map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info":   map[string]any{"description": "EIP-2612 gas sponsoring", "version": "1"},
+				"schema": map[string]any{},
 			},
 		}
 		paymentRequiredResponse := server.CreatePaymentRequiredResponse(accepts, resource, "", serverExtensions)
@@ -828,8 +828,8 @@ func (s *permit2FacilitatorEvmSigner) readContractWithFrom(
 	contractAddress string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse ABI: %w", err)
@@ -865,8 +865,8 @@ func (s *permit2FacilitatorEvmSigner) ReadContract(
 	contractAddress string,
 	abiBytes []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	// Set From to the facilitator's own address, matching TypeScript's viem WalletClient
 	// which always includes from=account.address in eth_call.
 	if functionName == "allowance" {
@@ -886,7 +886,7 @@ func (s *permit2FacilitatorEvmSigner) WriteContract(
 	abiBytes []byte,
 	functionName string,
 	dataSuffix []byte,
-	args ...interface{},
+	args ...any,
 ) (string, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
 	if err != nil {
@@ -995,7 +995,7 @@ func (s *permit2FacilitatorEvmSigner) VerifyTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) (bool, error) {
 	// Convert to apitypes
@@ -1236,9 +1236,9 @@ func revokePermit2Approval(t *testing.T, ctx context.Context, clientPrivateKey s
 // TestPermit2TypeGuards tests the Permit2 type guard functions
 func TestPermit2TypeGuards(t *testing.T) {
 	t.Run("IsPermit2Payload returns true for Permit2 payloads", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"signature": "0x1234",
-			"permit2Authorization": map[string]interface{}{
+			"permit2Authorization": map[string]any{
 				"from": "0x1234567890123456789012345678901234567890",
 			},
 		}
@@ -1251,9 +1251,9 @@ func TestPermit2TypeGuards(t *testing.T) {
 	})
 
 	t.Run("IsEIP3009Payload returns true for EIP-3009 payloads", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"signature": "0x1234",
-			"authorization": map[string]interface{}{
+			"authorization": map[string]any{
 				"from": "0x1234567890123456789012345678901234567890",
 			},
 		}
@@ -1269,18 +1269,18 @@ func TestPermit2TypeGuards(t *testing.T) {
 // TestPermit2PayloadParsing tests Permit2 payload parsing
 func TestPermit2PayloadParsing(t *testing.T) {
 	t.Run("Permit2PayloadFromMap parses correctly", func(t *testing.T) {
-		payloadMap := map[string]interface{}{
+		payloadMap := map[string]any{
 			"signature": "0xabcdef",
-			"permit2Authorization": map[string]interface{}{
+			"permit2Authorization": map[string]any{
 				"from":     "0x1234567890123456789012345678901234567890",
 				"spender":  evm.X402ExactPermit2ProxyAddress,
 				"nonce":    "12345",
 				"deadline": "9999999999",
-				"permitted": map[string]interface{}{
+				"permitted": map[string]any{
 					"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 					"amount": "1000000",
 				},
-				"witness": map[string]interface{}{
+				"witness": map[string]any{
 					"to":         "0x9876543210987654321098765432109876543210",
 					"validAfter": "0",
 				},
@@ -1314,7 +1314,7 @@ func TestPermit2PayloadParsing(t *testing.T) {
 	})
 
 	t.Run("Permit2PayloadFromMap rejects missing permit2Authorization", func(t *testing.T) {
-		payloadMap := map[string]interface{}{
+		payloadMap := map[string]any{
 			"signature": "0xabcdef",
 			// permit2Authorization is missing
 		}
@@ -1328,21 +1328,21 @@ func TestPermit2PayloadParsing(t *testing.T) {
 	t.Run("Permit2PayloadFromMap rejects missing required fields", func(t *testing.T) {
 		testCases := []struct {
 			name       string
-			payloadMap map[string]interface{}
+			payloadMap map[string]any
 		}{
 			{
 				name: "missing from",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -1351,17 +1351,17 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing spender",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -1370,14 +1370,14 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing permitted",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"witness": map[string]interface{}{
+						"witness": map[string]any{
 							"to":         "0x9876543210987654321098765432109876543210",
 							"validAfter": "0",
 						},
@@ -1386,14 +1386,14 @@ func TestPermit2PayloadParsing(t *testing.T) {
 			},
 			{
 				name: "missing witness",
-				payloadMap: map[string]interface{}{
+				payloadMap: map[string]any{
 					"signature": "0xabcdef",
-					"permit2Authorization": map[string]interface{}{
+					"permit2Authorization": map[string]any{
 						"from":     "0x1234567890123456789012345678901234567890",
 						"spender":  evm.X402ExactPermit2ProxyAddress,
 						"nonce":    "12345",
 						"deadline": "9999999999",
-						"permitted": map[string]interface{}{
+						"permitted": map[string]any{
 							"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 							"amount": "1000000",
 						},
@@ -1473,7 +1473,7 @@ func TestPermit2Nonce(t *testing.T) {
 
 	t.Run("CreatePermit2Nonce generates unique nonces", func(t *testing.T) {
 		nonces := make(map[string]bool)
-		for i := 0; i < 100; i++ {
+		for range 100 {
 			nonce, err := evm.CreatePermit2Nonce()
 			if err != nil {
 				t.Fatalf("Failed to create nonce: %v", err)
@@ -1741,10 +1741,10 @@ func TestEVMIntegrationV2UptoPermit2(t *testing.T) {
 			MimeType:    "application/json",
 		}
 
-		serverExtensions := map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info":   map[string]interface{}{"description": "EIP-2612 gas sponsoring", "version": "1"},
-				"schema": map[string]interface{}{},
+		serverExtensions := map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info":   map[string]any{"description": "EIP-2612 gas sponsoring", "version": "1"},
+				"schema": map[string]any{},
 			},
 		}
 		paymentRequiredResponse := server.CreatePaymentRequiredResponse(accepts, resource, "", serverExtensions)
@@ -1862,10 +1862,10 @@ func TestEVMIntegrationV2UptoPermit2(t *testing.T) {
 			MimeType:    "application/json",
 		}
 
-		serverExtensions := map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info":   map[string]interface{}{"description": "EIP-2612 gas sponsoring", "version": "1"},
-				"schema": map[string]interface{}{},
+		serverExtensions := map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info":   map[string]any{"description": "EIP-2612 gas sponsoring", "version": "1"},
+				"schema": map[string]any{},
 			},
 		}
 		paymentRequiredResponse := server.CreatePaymentRequiredResponse(accepts, resource, "", serverExtensions)

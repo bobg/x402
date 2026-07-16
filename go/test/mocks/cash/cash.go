@@ -39,7 +39,7 @@ func (c *SchemeNetworkClient) CreatePaymentPayload(ctx context.Context, requirem
 
 	return types.PaymentPayload{
 		X402Version: 2,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature":  fmt.Sprintf("~%s", c.payer),
 			"validUntil": strconv.FormatInt(validUntil, 10),
 			"name":       c.payer,
@@ -71,7 +71,7 @@ func (f *SchemeNetworkFacilitator) CaipFamily() string {
 
 // GetExtra returns mechanism-specific extra data for the supported kinds endpoint.
 // For the mock cash scheme, return nil.
-func (f *SchemeNetworkFacilitator) GetExtra(_ x402.Network) map[string]interface{} {
+func (f *SchemeNetworkFacilitator) GetExtra(_ x402.Network) map[string]any {
 	return nil
 }
 
@@ -171,7 +171,7 @@ func (s *SchemeNetworkServer) ParsePrice(price x402.Price, network x402.Network)
 	}
 
 	// Handle map format
-	if priceMap, ok := price.(map[string]interface{}); ok {
+	if priceMap, ok := price.(map[string]any); ok {
 		amount, _ := priceMap["amount"].(string)
 		asset, _ := priceMap["asset"].(string)
 		if asset == "" {

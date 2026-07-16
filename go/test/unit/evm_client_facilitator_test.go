@@ -41,7 +41,7 @@ func (m *mockClientSigner) SignTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	if m.signError != nil {
 		return nil, m.signError
@@ -57,8 +57,8 @@ func (m *mockClientSigner) ReadContract(
 	address string,
 	abi []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	switch functionName {
 	case "nonces":
 		return big.NewInt(0), nil
@@ -80,7 +80,7 @@ type mockFacilitatorSigner struct {
 	receiptStatus          uint64
 	receiptError           error
 	readContractError      error
-	readContractFn         func(contractAddress string, abi []byte, functionName string, args ...interface{}) (interface{}, error)
+	readContractFn         func(contractAddress string, abi []byte, functionName string, args ...any) (any, error)
 	verifyTypedDataResult  bool
 	verifyTypedDataError   error
 	code                   []byte
@@ -123,8 +123,8 @@ func (m *mockFacilitatorSigner) ReadContract(
 	contractAddress string,
 	abi []byte,
 	functionName string,
-	args ...interface{},
-) (interface{}, error) {
+	args ...any,
+) (any, error) {
 	if m.readContractFn != nil {
 		return m.readContractFn(contractAddress, abi, functionName, args...)
 	}
@@ -155,7 +155,7 @@ func (m *mockFacilitatorSigner) WriteContract(
 	abi []byte,
 	functionName string,
 	dataSuffix []byte,
-	args ...interface{},
+	args ...any,
 ) (string, error) {
 	m.lastWriteFunctionName = functionName
 	if m.writeContractError != nil {
@@ -195,7 +195,7 @@ func (m *mockFacilitatorSigner) VerifyTypedData(
 	domain evm.TypedDataDomain,
 	types map[string][]evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) (bool, error) {
 	if m.verifyTypedDataError != nil {
@@ -232,7 +232,7 @@ func TestCreatePaymentPayloadEIP3009(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"name":    "USDC",
 				"version": "2",
 			},
@@ -299,7 +299,7 @@ func TestCreatePaymentPayloadEIP3009(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"name":    "TestToken",
 				"version": "1",
 			},
@@ -330,7 +330,7 @@ func TestCreatePaymentPayloadPermit2(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"assetTransferMethod": "permit2",
 			},
 		}
@@ -399,7 +399,7 @@ func TestCreatePaymentPayloadPermit2(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"assetTransferMethod": "eip3009",
 			},
 		}
@@ -417,7 +417,7 @@ func TestCreatePaymentPayloadPermit2(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"assetTransferMethod": "permit2",
 			},
 		}
@@ -519,7 +519,7 @@ func defaultEIP3009Requirements() types.PaymentRequirements {
 		Asset:   "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 		Amount:  "1000000",
 		PayTo:   "0x9876543210987654321098765432109876543210",
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"name":    "USDC",
 			"version": "2",
 		},
@@ -533,9 +533,9 @@ func defaultEIP3009Payload(signature string) types.PaymentPayload {
 			Scheme:  evm.SchemeExact,
 			Network: "eip155:84532",
 		},
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": signature,
-			"authorization": map[string]interface{}{
+			"authorization": map[string]any{
 				"from":        "0x1234567890123456789012345678901234567890",
 				"to":          "0x9876543210987654321098765432109876543210",
 				"value":       "1000000",
@@ -550,7 +550,7 @@ func defaultEIP3009Payload(signature string) types.PaymentPayload {
 func defaultEIP3009RequirementsV1(t *testing.T) types.PaymentRequirementsV1 {
 	t.Helper()
 
-	extra, err := json.Marshal(map[string]interface{}{
+	extra, err := json.Marshal(map[string]any{
 		"name":    "USDC",
 		"version": "2",
 	})
@@ -578,7 +578,7 @@ func defaultEIP3009PayloadV1(signature string) types.PaymentPayloadV1 {
 	}
 }
 
-func packABIOutput(t *testing.T, abiBytes []byte, functionName string, values ...interface{}) []byte {
+func packABIOutput(t *testing.T, abiBytes []byte, functionName string, values ...any) []byte {
 	t.Helper()
 
 	contractABI, err := abi.JSON(strings.NewReader(string(abiBytes)))
@@ -884,7 +884,7 @@ func TestAssetContractValidation(t *testing.T) {
 			codeByAddress: map[string][]byte{
 				strings.ToLower(payerAddr): {0x60},
 			},
-			readContractFn: func(_ string, _ []byte, fn string, _ ...interface{}) (interface{}, error) {
+			readContractFn: func(_ string, _ []byte, fn string, _ ...any) (any, error) {
 				if fn == "isValidSignature" {
 					return []byte{0x16, 0x26, 0xba, 0x7e}, nil // EIP-1271 magic value
 				}
@@ -966,9 +966,9 @@ func TestVerifyEIP3009TimingValidation(t *testing.T) {
 				Scheme:  evm.SchemeExact,
 				Network: "eip155:84532",
 			},
-			Payload: map[string]interface{}{
+			Payload: map[string]any{
 				"signature": mockSignature65Bytes(),
-				"authorization": map[string]interface{}{
+				"authorization": map[string]any{
 					"from":        "0x1234567890123456789012345678901234567890",
 					"to":          "0x9876543210987654321098765432109876543210",
 					"value":       "1000000",
@@ -1029,12 +1029,12 @@ func TestVerifyEIP3009RejectsOverpayment(t *testing.T) {
 	ctx := context.Background()
 	requirements := defaultEIP3009Requirements()
 	payload := defaultEIP3009Payload(mockSignature65Bytes())
-	payload.Payload["authorization"].(map[string]interface{})["value"] = "1000001"
+	payload.Payload["authorization"].(map[string]any)["value"] = "1000001"
 
 	signer := &mockFacilitatorSigner{
 		verifyTypedDataResult: true,
 		codeByAddress:         map[string][]byte{"0x036cbd53842c5426634e7929541ec2318f3dcf7e": {0x60}},
-		readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+		readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 			if functionName == evm.FunctionTransferWithAuthorization {
 				return nil, nil
 			}
@@ -1056,11 +1056,11 @@ func TestVerifyEIP3009V1RejectsOverpayment(t *testing.T) {
 	ctx := context.Background()
 	requirements := defaultEIP3009RequirementsV1(t)
 	payload := defaultEIP3009PayloadV1(mockSignature65Bytes())
-	payload.Payload["authorization"].(map[string]interface{})["value"] = "1000001"
+	payload.Payload["authorization"].(map[string]any)["value"] = "1000001"
 
 	signer := &mockFacilitatorSigner{
 		verifyTypedDataResult: true,
-		readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+		readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 			if functionName == evm.FunctionTransferWithAuthorization {
 				return nil, nil
 			}
@@ -1093,7 +1093,7 @@ func TestVerifyEIP3009SimulationParity(t *testing.T) {
 		multicallCount := 0
 		signer := &mockFacilitatorSigner{
 			codeByAddress: assetCode,
-			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 				if functionName != evm.FunctionTryAggregate {
 					return nil, fmt.Errorf("unsupported function: %s", functionName)
 				}
@@ -1135,7 +1135,7 @@ func TestVerifyEIP3009SimulationParity(t *testing.T) {
 		multicallCount := 0
 		signer := &mockFacilitatorSigner{
 			codeByAddress: assetCode,
-			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 				if functionName != evm.FunctionTryAggregate {
 					return nil, fmt.Errorf("unsupported function: %s", functionName)
 				}
@@ -1170,7 +1170,7 @@ func TestVerifyEIP3009SimulationParity(t *testing.T) {
 	t.Run("Accepts deployed smart wallet when simulation succeeds", func(t *testing.T) {
 		signer := &mockFacilitatorSigner{
 			code: []byte{0x60, 0x80},
-			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 				switch functionName {
 				case "isValidSignature":
 					return []byte{0x16, 0x26, 0xba, 0x7e}, nil
@@ -1200,7 +1200,7 @@ func TestVerifyEIP3009SimulationParity(t *testing.T) {
 		multicallCount := 0
 		signer := &mockFacilitatorSigner{
 			codeByAddress: assetCode,
-			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 				if functionName != evm.FunctionTryAggregate {
 					return nil, fmt.Errorf("unsupported function: %s", functionName)
 				}
@@ -1239,7 +1239,7 @@ func TestVerifyEIP3009SimulationParity(t *testing.T) {
 
 		signer := &mockFacilitatorSigner{
 			codeByAddress: assetCode,
-			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 				if functionName != evm.FunctionTryAggregate {
 					return nil, fmt.Errorf("unsupported function: %s", functionName)
 				}
@@ -1272,7 +1272,7 @@ func TestSettleEIP3009SimulateInSettleToggle(t *testing.T) {
 		simulations := 0
 		signer := &mockFacilitatorSigner{
 			code: []byte{0x60, 0x80},
-			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+			readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 				switch functionName {
 				case "isValidSignature":
 					return []byte{0x16, 0x26, 0xba, 0x7e}, nil
@@ -1316,7 +1316,7 @@ func TestVerifyEIP3009V1UsesSimulationDiagnostics(t *testing.T) {
 
 	multicallCount := 0
 	signer := &mockFacilitatorSigner{
-		readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...interface{}) (interface{}, error) {
+		readContractFn: func(contractAddress string, abiBytes []byte, functionName string, args ...any) (any, error) {
 			if functionName != evm.FunctionTryAggregate {
 				return nil, fmt.Errorf("unsupported function: %s", functionName)
 			}
@@ -1391,7 +1391,7 @@ func TestCreatePaymentPayloadWithExtensions_EIP2612(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"assetTransferMethod": "permit2",
 				"name":                "USDC",
 				"version":             "2",
@@ -1399,10 +1399,10 @@ func TestCreatePaymentPayloadWithExtensions_EIP2612(t *testing.T) {
 		}
 
 		// Server advertises eip2612GasSponsoring extension
-		extensions := map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info":   map[string]interface{}{},
-				"schema": map[string]interface{}{},
+		extensions := map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info":   map[string]any{},
+				"schema": map[string]any{},
 			},
 		}
 
@@ -1432,7 +1432,7 @@ func TestCreatePaymentPayloadWithExtensions_EIP2612(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"assetTransferMethod": "permit2",
 				"name":                "USDC",
 				"version":             "2",
@@ -1462,16 +1462,16 @@ func TestCreatePaymentPayloadWithExtensions_EIP2612(t *testing.T) {
 			Amount:            "1000000",
 			PayTo:             "0x9876543210987654321098765432109876543210",
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"assetTransferMethod": "permit2",
 				// Missing name and version
 			},
 		}
 
-		extensions := map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info":   map[string]interface{}{},
-				"schema": map[string]interface{}{},
+		extensions := map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info":   map[string]any{},
+				"schema": map[string]any{},
 			},
 		}
 
@@ -1564,9 +1564,9 @@ func TestSettlePermit2_EIP2612Routing(t *testing.T) {
 				Scheme:  evm.SchemeExact,
 				Network: "eip155:84532",
 			},
-			Extensions: map[string]interface{}{
-				"eip2612GasSponsoring": map[string]interface{}{
-					"info": map[string]interface{}{
+			Extensions: map[string]any{
+				"eip2612GasSponsoring": map[string]any{
+					"info": map[string]any{
 						"from":      payerAddress,
 						"asset":     "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 						"spender":   evm.PERMIT2Address,

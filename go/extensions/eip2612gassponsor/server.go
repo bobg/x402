@@ -13,8 +13,8 @@ package eip2612gassponsor
 //
 //	extensions := eip2612gassponsor.DeclareEip2612GasSponsoringExtension()
 //	// Include in PaymentRequired.Extensions
-func DeclareEip2612GasSponsoringExtension() map[string]interface{} {
-	return map[string]interface{}{
+func DeclareEip2612GasSponsoringExtension() map[string]any {
+	return map[string]any{
 		EIP2612GasSponsoring.Key(): Extension{
 			Info: ServerInfo{
 				Description: "The facilitator accepts EIP-2612 gasless Permit to `Permit2` canonical contract.",
@@ -26,47 +26,47 @@ func DeclareEip2612GasSponsoringExtension() map[string]interface{} {
 }
 
 // eip2612GasSponsoringSchema returns the JSON Schema for the extension info.
-func eip2612GasSponsoringSchema() map[string]interface{} {
-	return map[string]interface{}{
+func eip2612GasSponsoringSchema() map[string]any {
+	return map[string]any{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"type":    "object",
-		"properties": map[string]interface{}{
-			"from": map[string]interface{}{
+		"properties": map[string]any{
+			"from": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]{40}$",
 				"description": "The address of the sender.",
 			},
-			"asset": map[string]interface{}{
+			"asset": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]{40}$",
 				"description": "The address of the ERC-20 token contract.",
 			},
-			"spender": map[string]interface{}{
+			"spender": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]{40}$",
 				"description": "The address of the spender (Canonical Permit2).",
 			},
-			"amount": map[string]interface{}{
+			"amount": map[string]any{
 				"type":        "string",
 				"pattern":     "^[0-9]+$",
 				"description": "The amount to approve (uint256). Typically MaxUint.",
 			},
-			"nonce": map[string]interface{}{
+			"nonce": map[string]any{
 				"type":        "string",
 				"pattern":     "^[0-9]+$",
 				"description": "The current nonce of the sender.",
 			},
-			"deadline": map[string]interface{}{
+			"deadline": map[string]any{
 				"type":        "string",
 				"pattern":     "^[0-9]+$",
 				"description": "The timestamp at which the signature expires.",
 			},
-			"signature": map[string]interface{}{
+			"signature": map[string]any{
 				"type":        "string",
 				"pattern":     "^0x[a-fA-F0-9]+$",
 				"description": "The 65-byte concatenated signature (r, s, v) as a hex string.",
 			},
-			"version": map[string]interface{}{
+			"version": map[string]any{
 				"type":        "string",
 				"pattern":     `^[0-9]+(\.[0-9]+)*$`,
 				"description": "Schema version identifier.",

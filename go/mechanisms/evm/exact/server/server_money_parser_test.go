@@ -20,7 +20,7 @@ func TestRegisterMoneyParser_SingleCustomParser(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e18),             // DAI has 18 decimals
 				Asset:  "0x6B175474E89094C44Da98b954EedeAC495271d0F", // DAI
-				Extra: map[string]interface{}{
+				Extra: map[string]any{
 					"token": "DAI",
 					"tier":  "large",
 				},
@@ -75,7 +75,7 @@ func TestRegisterMoneyParser_MultipleInChain(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e18),
 				Asset:  "0xPremiumToken",
-				Extra:  map[string]interface{}{"tier": "premium"},
+				Extra:  map[string]any{"tier": "premium"},
 			}, nil
 		}
 		return nil, nil
@@ -87,7 +87,7 @@ func TestRegisterMoneyParser_MultipleInChain(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e18),
 				Asset:  "0xLargeToken",
-				Extra:  map[string]interface{}{"tier": "large"},
+				Extra:  map[string]any{"tier": "large"},
 			}, nil
 		}
 		return nil, nil
@@ -99,7 +99,7 @@ func TestRegisterMoneyParser_MultipleInChain(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e6),
 				Asset:  "0xMediumToken",
-				Extra:  map[string]interface{}{"tier": "medium"},
+				Extra:  map[string]any{"tier": "medium"},
 			}, nil
 		}
 		return nil, nil
@@ -154,7 +154,7 @@ func TestRegisterMoneyParser_NetworkSpecific(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e6),
 				Asset:  "0xBaseSepoliaCustomToken",
-				Extra:  map[string]interface{}{"network": "base-sepolia"},
+				Extra:  map[string]any{"network": "base-sepolia"},
 			}, nil
 		}
 		return nil, nil // Skip for other networks

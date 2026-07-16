@@ -20,7 +20,7 @@ type mockStrictSigner struct {
 func (m *mockStrictSigner) GetCode(_ context.Context, _ string) ([]byte, error) {
 	return m.code, m.codeErr
 }
-func (m *mockStrictSigner) ReadContract(_ context.Context, _ string, _ []byte, fn string, _ ...interface{}) (interface{}, error) {
+func (m *mockStrictSigner) ReadContract(_ context.Context, _ string, _ []byte, fn string, _ ...any) (any, error) {
 	if fn == "isValidSignature" {
 		if m.isValidSigErr {
 			return nil, errors.New("revert")
@@ -34,7 +34,7 @@ func (m *mockStrictSigner) GetBalance(_ context.Context, _, _ string) (*big.Int,
 	return big.NewInt(0), nil
 }
 func (m *mockStrictSigner) GetChainID(_ context.Context) (*big.Int, error) { return big.NewInt(1), nil }
-func (m *mockStrictSigner) WriteContract(_ context.Context, _ string, _ []byte, _ string, _ []byte, _ ...interface{}) (string, error) {
+func (m *mockStrictSigner) WriteContract(_ context.Context, _ string, _ []byte, _ string, _ []byte, _ ...any) (string, error) {
 	return "", nil
 }
 func (m *mockStrictSigner) SendTransaction(_ context.Context, _ string, _ []byte) (string, error) {
@@ -43,7 +43,7 @@ func (m *mockStrictSigner) SendTransaction(_ context.Context, _ string, _ []byte
 func (m *mockStrictSigner) WaitForTransactionReceipt(_ context.Context, _ string) (*TransactionReceipt, error) {
 	return nil, nil
 }
-func (m *mockStrictSigner) VerifyTypedData(_ context.Context, _ string, _ TypedDataDomain, _ map[string][]TypedDataField, _ string, _ map[string]interface{}, _ []byte) (bool, error) {
+func (m *mockStrictSigner) VerifyTypedData(_ context.Context, _ string, _ TypedDataDomain, _ map[string][]TypedDataField, _ string, _ map[string]any, _ []byte) (bool, error) {
 	return false, nil
 }
 

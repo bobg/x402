@@ -85,31 +85,31 @@ func (e *FacilitatorResponseError) Unwrap() error {
 }
 
 type verifyResponseEnvelope struct {
-	IsValid        *bool                  `json:"isValid"`
-	InvalidReason  string                 `json:"invalidReason,omitempty"`
-	InvalidMessage string                 `json:"invalidMessage,omitempty"`
-	Payer          string                 `json:"payer,omitempty"`
-	Extensions     map[string]interface{} `json:"extensions,omitempty"`
-	Extra          map[string]interface{} `json:"extra,omitempty"`
+	IsValid        *bool          `json:"isValid"`
+	InvalidReason  string         `json:"invalidReason,omitempty"`
+	InvalidMessage string         `json:"invalidMessage,omitempty"`
+	Payer          string         `json:"payer,omitempty"`
+	Extensions     map[string]any `json:"extensions,omitempty"`
+	Extra          map[string]any `json:"extra,omitempty"`
 }
 
 type settleResponseEnvelope struct {
-	Success      *bool                  `json:"success"`
-	ErrorReason  string                 `json:"errorReason,omitempty"`
-	ErrorMessage string                 `json:"errorMessage,omitempty"`
-	Payer        string                 `json:"payer,omitempty"`
-	Transaction  *string                `json:"transaction"`
-	Network      *x402.Network          `json:"network"`
-	Amount       string                 `json:"amount,omitempty"`
-	Extensions   map[string]interface{} `json:"extensions,omitempty"`
-	Extra        map[string]interface{} `json:"extra,omitempty"`
+	Success      *bool          `json:"success"`
+	ErrorReason  string         `json:"errorReason,omitempty"`
+	ErrorMessage string         `json:"errorMessage,omitempty"`
+	Payer        string         `json:"payer,omitempty"`
+	Transaction  *string        `json:"transaction"`
+	Network      *x402.Network  `json:"network"`
+	Amount       string         `json:"amount,omitempty"`
+	Extensions   map[string]any `json:"extensions,omitempty"`
+	Extra        map[string]any `json:"extra,omitempty"`
 }
 
 type supportedKindEnvelope struct {
-	X402Version *int                   `json:"x402Version"`
-	Scheme      string                 `json:"scheme"`
-	Network     string                 `json:"network"`
-	Extra       map[string]interface{} `json:"extra,omitempty"`
+	X402Version *int           `json:"x402Version"`
+	Scheme      string         `json:"scheme"`
+	Network     string         `json:"network"`
+	Extra       map[string]any `json:"extra,omitempty"`
 }
 
 type supportedResponseEnvelope struct {
@@ -193,14 +193,14 @@ func logExtensionResponsesHeader(resp *http.Response) {
 	if err != nil {
 		return
 	}
-	var headerExtensions map[string]interface{}
+	var headerExtensions map[string]any
 	if err := json.Unmarshal(decoded, &headerExtensions); err != nil {
 		return
 	}
-	sanitized := make(map[string]map[string]interface{}, len(headerExtensions))
+	sanitized := make(map[string]map[string]any, len(headerExtensions))
 	for extensionKey, payload := range headerExtensions {
-		filtered := make(map[string]interface{})
-		if payloadMap, ok := payload.(map[string]interface{}); ok {
+		filtered := make(map[string]any)
+		if payloadMap, ok := payload.(map[string]any); ok {
 			for _, fieldKey := range extensionResponseLogFieldAllowlist {
 				if value, exists := payloadMap[fieldKey]; exists {
 					filtered[fieldKey] = value
@@ -403,7 +403,7 @@ func (c *HTTPFacilitatorClient) GetSupported(ctx context.Context) (x402.Supporte
 
 func (c *HTTPFacilitatorClient) verifyHTTP(ctx context.Context, version int, payloadBytes, requirementsBytes []byte) (*x402.VerifyResponse, error) {
 	// Build request body
-	var payloadMap, requirementsMap map[string]interface{}
+	var payloadMap, requirementsMap map[string]any
 	if err := json.Unmarshal(payloadBytes, &payloadMap); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal payload: %w", err)
 	}
@@ -411,7 +411,7 @@ func (c *HTTPFacilitatorClient) verifyHTTP(ctx context.Context, version int, pay
 		return nil, fmt.Errorf("failed to unmarshal requirements: %w", err)
 	}
 
-	requestBody := map[string]interface{}{
+	requestBody := map[string]any{
 		"x402Version":         version,
 		"paymentPayload":      payloadMap,
 		"paymentRequirements": requirementsMap,
@@ -475,7 +475,7 @@ func (c *HTTPFacilitatorClient) verifyHTTP(ctx context.Context, version int, pay
 
 func (c *HTTPFacilitatorClient) settleHTTP(ctx context.Context, version int, payloadBytes, requirementsBytes []byte) (*x402.SettleResponse, error) {
 	// Build request body
-	var payloadMap, requirementsMap map[string]interface{}
+	var payloadMap, requirementsMap map[string]any
 	if err := json.Unmarshal(payloadBytes, &payloadMap); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal payload: %w", err)
 	}
@@ -483,7 +483,7 @@ func (c *HTTPFacilitatorClient) settleHTTP(ctx context.Context, version int, pay
 		return nil, fmt.Errorf("failed to unmarshal requirements: %w", err)
 	}
 
-	requestBody := map[string]interface{}{
+	requestBody := map[string]any{
 		"x402Version":         version,
 		"paymentPayload":      payloadMap,
 		"paymentRequirements": requirementsMap,

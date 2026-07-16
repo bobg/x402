@@ -181,7 +181,7 @@ func parseCborMap(bytes []byte) (*BuilderCodeExtensionData, bool) {
 	}
 
 	result := &BuilderCodeExtensionData{}
-	for entry := 0; entry < mapSize; entry++ {
+	for range mapSize {
 		if o >= len(bytes) || bytes[o]>>5 != 3 {
 			return nil, false
 		}
@@ -257,7 +257,7 @@ func readCborLength(bytes []byte, o *int) (int, bool) {
 // decoded entry and advancing o past all of them.
 func readServiceCodeArray(bytes []byte, o *int, arraySize int) ([]string, bool) {
 	codes := make([]string, 0, arraySize)
-	for i := 0; i < arraySize; i++ {
+	for range arraySize {
 		if *o >= len(bytes) || bytes[*o]>>5 != 3 {
 			return nil, false
 		}

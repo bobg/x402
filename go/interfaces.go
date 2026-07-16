@@ -54,7 +54,7 @@ type SchemeNetworkFacilitatorV1 interface {
 	//
 	// Returns:
 	//   Extra data map or nil if no extra data is needed
-	GetExtra(network Network) map[string]interface{}
+	GetExtra(network Network) map[string]any
 
 	// GetSigners returns signer addresses used by this facilitator for a given network.
 	// These are included in the supported response to help clients understand
@@ -95,7 +95,7 @@ type SchemeNetworkClient interface {
 // can enrich the payload (e.g., EIP-2612 gas sponsoring).
 type ExtensionAwareClient interface {
 	SchemeNetworkClient
-	CreatePaymentPayloadWithExtensions(ctx context.Context, requirements types.PaymentRequirements, extensions map[string]interface{}) (types.PaymentPayload, error)
+	CreatePaymentPayloadWithExtensions(ctx context.Context, requirements types.PaymentRequirements, extensions map[string]any) (types.PaymentPayload, error)
 }
 
 // PaymentResponseContext is passed to PaymentResponseHandler implementations after
@@ -258,7 +258,7 @@ type SchemeNetworkFacilitator interface {
 	//
 	// Returns:
 	//   Extra data map or nil if no extra data is needed
-	GetExtra(network Network) map[string]interface{}
+	GetExtra(network Network) map[string]any
 
 	// GetSigners returns signer addresses used by this facilitator for a given network.
 	// These are included in the supported response to help clients understand

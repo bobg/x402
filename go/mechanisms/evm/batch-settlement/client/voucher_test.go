@@ -19,11 +19,11 @@ type mockSigner struct {
 	lastDomain      evm.TypedDataDomain
 	lastTypes       map[string][]evm.TypedDataField
 	lastPrimaryType string
-	lastMessage     map[string]interface{}
+	lastMessage     map[string]any
 }
 
 func (m *mockSigner) Address() string { return m.address }
-func (m *mockSigner) SignTypedData(_ context.Context, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]interface{}) ([]byte, error) {
+func (m *mockSigner) SignTypedData(_ context.Context, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]any) ([]byte, error) {
 	m.lastDomain = domain
 	m.lastTypes = types
 	m.lastPrimaryType = primaryType

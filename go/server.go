@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math/big"
 	"regexp"
 	"strconv"
@@ -428,13 +429,13 @@ func (s *x402ResourceServer) RegisterExtension(extension types.ResourceServerExt
 	// `bindExtensionHookAdapter`.
 	hooks := hp.ResourceServerExtensionHooks()
 	handles := &hookAdapterHandles{
-		BeforeVerify:              gateExtensionHook(key, hooks.OnBeforeVerify, func(c VerifyContext) map[string]interface{} { return c.DeclaredExtensions }),
-		AfterVerify:               gateExtensionHook(key, hooks.OnAfterVerify, func(c VerifyResultContext) map[string]interface{} { return c.DeclaredExtensions }),
-		OnVerifyFailure:           gateExtensionHook(key, hooks.OnVerifyFailure, func(c VerifyFailureContext) map[string]interface{} { return c.DeclaredExtensions }),
-		BeforeSettle:              gateExtensionHook(key, hooks.OnBeforeSettle, func(c SettleContext) map[string]interface{} { return c.DeclaredExtensions }),
-		AfterSettle:               gateExtensionVoidHook(key, hooks.OnAfterSettle, func(c SettleResultContext) map[string]interface{} { return c.DeclaredExtensions }),
-		OnSettleFailure:           gateExtensionHook(key, hooks.OnSettleFailure, func(c SettleFailureContext) map[string]interface{} { return c.DeclaredExtensions }),
-		OnVerifiedPaymentCanceled: gateExtensionVoidHook(key, hooks.OnVerifiedPaymentCanceled, func(c VerifiedPaymentCanceledContext) map[string]interface{} { return c.DeclaredExtensions }),
+		BeforeVerify:              gateExtensionHook(key, hooks.OnBeforeVerify, func(c VerifyContext) map[string]any { return c.DeclaredExtensions }),
+		AfterVerify:               gateExtensionHook(key, hooks.OnAfterVerify, func(c VerifyResultContext) map[string]any { return c.DeclaredExtensions }),
+		OnVerifyFailure:           gateExtensionHook(key, hooks.OnVerifyFailure, func(c VerifyFailureContext) map[string]any { return c.DeclaredExtensions }),
+		BeforeSettle:              gateExtensionHook(key, hooks.OnBeforeSettle, func(c SettleContext) map[string]any { return c.DeclaredExtensions }),
+		AfterSettle:               gateExtensionVoidHook(key, hooks.OnAfterSettle, func(c SettleResultContext) map[string]any { return c.DeclaredExtensions }),
+		OnSettleFailure:           gateExtensionHook(key, hooks.OnSettleFailure, func(c SettleFailureContext) map[string]any { return c.DeclaredExtensions }),
+		OnVerifiedPaymentCanceled: gateExtensionVoidHook(key, hooks.OnVerifiedPaymentCanceled, func(c VerifiedPaymentCanceledContext) map[string]any { return c.DeclaredExtensions }),
 	}
 	if handles.isEmpty() {
 		delete(s.extensionHookAdapters, key)
@@ -451,7 +452,7 @@ func (s *x402ResourceServer) RegisterExtension(extension types.ResourceServerExt
 func gateExtensionHook[Ctx any, Result any](
 	key string,
 	impl func(Ctx) (*Result, error),
-	declared func(Ctx) map[string]interface{},
+	declared func(Ctx) map[string]any,
 ) func(Ctx) (*Result, error) {
 	if impl == nil {
 		return nil
@@ -473,7 +474,7 @@ func gateExtensionHook[Ctx any, Result any](
 func gateExtensionVoidHook[Ctx any](
 	key string,
 	impl func(Ctx) error,
-	declared func(Ctx) map[string]interface{},
+	declared func(Ctx) map[string]any,
 ) func(Ctx) error {
 	if impl == nil {
 		return nil
@@ -565,7 +566,7 @@ func orderedHooks[F any](
 	phase string,
 	manual []F,
 	scheme *hookAdapterHandles,
-	declaredExtensions map[string]interface{},
+	declaredExtensions map[string]any,
 	pickPhase func(*hookAdapterHandles) F,
 	isNil func(F) bool,
 ) []labeledHook[F] {
@@ -611,7 +612,7 @@ func (s *x402ResourceServer) CreatePaymentCancellationDispatcherWithExtensions(
 	ctx context.Context,
 	payload types.PaymentPayload,
 	requirements types.PaymentRequirements,
-	declaredExtensions map[string]interface{},
+	declaredExtensions map[string]any,
 ) *PaymentCancellationDispatcher {
 	payloadBytes, _ := json.Marshal(payload)
 	requirementsBytes, _ := json.Marshal(requirements)
@@ -648,18 +649,14 @@ func (s *x402ResourceServer) CreatePaymentCancellationDispatcherWithExtensions(
 // Core Payment Methods (V2 Only)
 // ============================================================================
 
-func mergeExtraFields(parsedExtra map[string]interface{}, configExtra map[string]interface{}) map[string]interface{} {
+func mergeExtraFields(parsedExtra map[string]any, configExtra map[string]any) map[string]any {
 	if len(parsedExtra) == 0 && len(configExtra) == 0 {
 		return nil
 	}
 
-	merged := make(map[string]interface{}, len(parsedExtra)+len(configExtra))
-	for key, value := range parsedExtra {
-		merged[key] = value
-	}
-	for key, value := range configExtra {
-		merged[key] = value
-	}
+	merged := make(map[string]any, len(parsedExtra)+len(configExtra))
+	maps.Copy(merged, parsedExtra)
+	maps.Copy(merged, configExtra)
 
 	return merged
 }
@@ -746,7 +743,7 @@ type ExtensionValidationResult struct {
 // fields and may omit extension keys entirely, but may not drop or change a
 // server-advertised value.
 func (s *x402ResourceServer) ValidateExtensions(
-	serverExtensions map[string]interface{},
+	serverExtensions map[string]any,
 	payload types.PaymentPayload,
 ) ExtensionValidationResult {
 	if payload.X402Version != 2 {
@@ -759,17 +756,17 @@ func (s *x402ResourceServer) ValidateExtensions(
 	// pair carries an advertised value and its client echo while a worklist walks
 	// nested objects: the echo must contain every advertised field (objects may
 	// add fields; arrays/primitives must match exactly via DeepEqual).
-	type pair struct{ advertised, echoed interface{} }
+	type pair struct{ advertised, echoed any }
 
 	// normalize converts a server-declared value (which may be a typed struct)
 	// into the generic JSON shape the echoed payload already uses.
 	// Falls back to the original value when it is not JSON-encodable.
-	normalize := func(v interface{}) interface{} {
+	normalize := func(v any) any {
 		encoded, err := json.Marshal(v)
 		if err != nil {
 			return v
 		}
-		var decoded interface{}
+		var decoded any
 		if err := json.Unmarshal(encoded, &decoded); err != nil {
 			return v
 		}
@@ -784,13 +781,13 @@ func (s *x402ResourceServer) ValidateExtensions(
 
 		// Compare the `info` envelope when present, otherwise the flat value.
 		advertised := normalize(serverValue)
-		if m, ok := advertised.(map[string]interface{}); ok {
+		if m, ok := advertised.(map[string]any); ok {
 			if info, has := m["info"]; has {
 				advertised = info
 			}
 		}
 		echoed := echoedValue
-		if m, ok := echoedValue.(map[string]interface{}); ok {
+		if m, ok := echoedValue.(map[string]any); ok {
 			if info, has := m["info"]; has {
 				echoed = info
 			}
@@ -806,12 +803,12 @@ func (s *x402ResourceServer) ValidateExtensions(
 		mismatch := false
 		pending := []pair{{advertised, echoed}}
 		for i := 0; i < len(pending) && !mismatch; i++ {
-			advertisedMap, isObject := pending[i].advertised.(map[string]interface{})
+			advertisedMap, isObject := pending[i].advertised.(map[string]any)
 			if !isObject {
 				mismatch = !DeepEqual(pending[i].advertised, pending[i].echoed)
 				continue
 			}
-			echoedMap, ok := pending[i].echoed.(map[string]interface{})
+			echoedMap, ok := pending[i].echoed.(map[string]any)
 			if !ok {
 				mismatch = true
 				continue
@@ -860,18 +857,16 @@ func (s *x402ResourceServer) dynamicInfoFields(key string) []string {
 // omitFields returns a copy of an extension info object without the named
 // dynamic fields. The value is returned unchanged when no fields apply or when
 // it is not a JSON object. Mirrors TS `omitFields`.
-func omitFields(value interface{}, fields []string) interface{} {
+func omitFields(value any, fields []string) any {
 	if len(fields) == 0 {
 		return value
 	}
-	original, ok := value.(map[string]interface{})
+	original, ok := value.(map[string]any)
 	if !ok {
 		return value
 	}
-	copied := make(map[string]interface{}, len(original))
-	for k, v := range original {
-		copied[k] = v
-	}
+	copied := make(map[string]any, len(original))
+	maps.Copy(copied, original)
 	for _, field := range fields {
 		delete(copied, field)
 	}
@@ -892,7 +887,7 @@ func (s *x402ResourceServer) VerifyPaymentWithExtensions(
 	ctx context.Context,
 	payload types.PaymentPayload,
 	requirements types.PaymentRequirements,
-	declaredExtensions map[string]interface{},
+	declaredExtensions map[string]any,
 ) (*VerifyResponse, error) {
 	// Reject client extension echoes that drop or alter server-advertised
 	// extension info before doing any verification work.
@@ -1053,7 +1048,7 @@ func (s *x402ResourceServer) SettlePaymentWithExtensions(
 	payload types.PaymentPayload,
 	requirements types.PaymentRequirements,
 	overrides *SettlementOverrides,
-	declaredExtensions map[string]interface{},
+	declaredExtensions map[string]any,
 ) (*SettleResponse, error) {
 	effectiveRequirements := requirements
 	if overrides != nil && overrides.Amount != "" {
@@ -1148,9 +1143,7 @@ func (s *x402ResourceServer) SettlePaymentWithExtensions(
 			if err := AssertAdditivePayloadEnrichment(rawPayload, enrichment, fmt.Sprintf(`scheme %q`, scheme)); err != nil {
 				return nil, NewSettleError("scheme_enrich_settlement_payload_policy_violation", "", network, "", err.Error())
 			}
-			for k, v := range enrichment {
-				rawPayload[k] = v
-			}
+			maps.Copy(rawPayload, enrichment)
 		}
 	}
 
@@ -1199,7 +1192,7 @@ func (s *x402ResourceServer) SettlePaymentWithExtensions(
 		if len(enrichment) > 0 {
 			extra := settleResult.Extra
 			if extra == nil {
-				extra = map[string]interface{}{}
+				extra = map[string]any{}
 			}
 			if err := AssertAdditiveSettlementExtra(extra, enrichment, fmt.Sprintf(`scheme %q`, scheme)); err != nil {
 				return settleResult, NewSettleError("scheme_enrich_settlement_response_policy_violation", "", network, "", err.Error())
@@ -1213,13 +1206,13 @@ func (s *x402ResourceServer) SettlePaymentWithExtensions(
 
 // EnrichExtensions enriches declared extensions using registered extension hooks.
 func (s *x402ResourceServer) EnrichExtensions(
-	declaredExtensions map[string]interface{},
-	transportContext interface{},
-) map[string]interface{} {
+	declaredExtensions map[string]any,
+	transportContext any,
+) map[string]any {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
-	enriched := make(map[string]interface{})
+	enriched := make(map[string]any)
 	for key, declaration := range declaredExtensions {
 		ext, ok := s.registeredExtensions[key]
 		if ok {
@@ -1239,7 +1232,7 @@ func (s *x402ResourceServer) CreatePaymentRequiredResponse(
 	requirements []types.PaymentRequirements,
 	resourceInfo *types.ResourceInfo,
 	errorMsg string,
-	extensions map[string]interface{},
+	extensions map[string]any,
 ) types.PaymentRequired {
 	return s.CreatePaymentRequiredResponseWithPayload(requirements, resourceInfo, errorMsg, extensions, nil)
 }
@@ -1253,7 +1246,7 @@ func (s *x402ResourceServer) CreatePaymentRequiredResponseWithPayload(
 	requirements []types.PaymentRequirements,
 	resourceInfo *types.ResourceInfo,
 	errorMsg string,
-	extensions map[string]interface{},
+	extensions map[string]any,
 	paymentPayload *types.PaymentPayload,
 ) types.PaymentRequired {
 	response := types.PaymentRequired{
@@ -1348,7 +1341,7 @@ func (s *x402ResourceServer) BuildPaymentRequirementsFromConfig(ctx context.Cont
 		supportedKind = types.SupportedKind{
 			Scheme:  config.Scheme,
 			Network: string(config.Network),
-			Extra:   make(map[string]interface{}),
+			Extra:   make(map[string]any),
 		}
 	}
 

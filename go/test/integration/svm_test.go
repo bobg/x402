@@ -158,7 +158,7 @@ func (s *realFacilitatorSvmSigner) ConfirmTransaction(ctx context.Context, signa
 	}
 
 	// Wait for confirmation with retries
-	for attempt := 0; attempt < svm.MaxConfirmAttempts; attempt++ {
+	for range svm.MaxConfirmAttempts {
 		// Check for context cancellation
 		select {
 		case <-ctx.Done():
@@ -305,7 +305,7 @@ func TestSVMIntegrationV2(t *testing.T) {
 				Asset:   svm.USDCDevnetAddress,
 				Amount:  "1000", // 0.001 USDC in smallest unit (6 decimals)
 				PayTo:   resourceServerAddress,
-				Extra: map[string]interface{}{
+				Extra: map[string]any{
 					"feePayer": facilitatorAddress,
 				},
 			},

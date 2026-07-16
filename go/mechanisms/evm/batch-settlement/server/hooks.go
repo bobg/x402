@@ -53,7 +53,7 @@ func (s *BatchSettlementEvmScheme) BeforeVerifyHook() x402.BeforeVerifyHook {
 			return nil, nil
 		}
 
-		voucherFields, _ := payload["voucher"].(map[string]interface{})
+		voucherFields, _ := payload["voucher"].(map[string]any)
 		if voucherFields == nil {
 			return nil, nil
 		}
@@ -141,13 +141,7 @@ func (s *BatchSettlementEvmScheme) BeforeVerifyHook() x402.BeforeVerifyHook {
 				next = prov
 			}
 			// Compute the reservation expiry as now + clamp(maxTimeoutSeconds*1000, [min,max]) ms.
-			ttl := int64(ctx.Requirements.GetMaxTimeoutSeconds()) * 1000
-			if ttl < minPendingTtlMs {
-				ttl = minPendingTtlMs
-			}
-			if ttl > maxPendingTtlMs {
-				ttl = maxPendingTtlMs
-			}
+			ttl := min(max(int64(ctx.Requirements.GetMaxTimeoutSeconds())*1000, minPendingTtlMs), maxPendingTtlMs)
 			next.PendingRequest = &PendingRequest{
 				PendingId:          pendingId,
 				SignedMaxClaimable: signedMaxStr,
@@ -209,7 +203,7 @@ func (s *BatchSettlementEvmScheme) BeforeVerifyHook() x402.BeforeVerifyHook {
 // signed by a non-zero EOA payerAuthorizer are the only candidates.
 func (s *BatchSettlementEvmScheme) verifyVoucherLocally(
 	requirements x402.PaymentRequirementsView,
-	payload map[string]interface{},
+	payload map[string]any,
 	channel *ChannelSession,
 	now int64,
 ) *x402.VerifyResponse {
@@ -274,7 +268,7 @@ func (s *BatchSettlementEvmScheme) verifyVoucherLocally(
 			batchsettlement.GetBatchSettlementEip712Domain(chainID),
 			batchsettlement.VoucherTypes,
 			"Voucher",
-			map[string]interface{}{
+			map[string]any{
 				"channelId":          vp.Voucher.ChannelId,
 				"maxClaimableAmount": maxClaimable,
 			},
@@ -314,7 +308,7 @@ func (s *BatchSettlementEvmScheme) verifyVoucherLocally(
 	return &x402.VerifyResponse{
 		IsValid: true,
 		Payer:   payer,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"channelId":           vp.Voucher.ChannelId,
 			"balance":             channel.Balance,
 			"totalClaimed":        channel.TotalClaimed,
@@ -338,12 +332,12 @@ func invalidLocalVerifyResponse(payer, invalidReason string) *x402.VerifyRespons
 // needed to host a pending reservation when storage has no row yet.
 func buildProvisionalChannelFromPayload(
 	channelId, signedMax, signature string,
-	payload map[string]interface{},
+	payload map[string]any,
 	chargedCumulativeAmount string,
 	now int64,
 ) *ChannelSession {
 	cfg := batchsettlement.ChannelConfig{}
-	if cfgMap, ok := payload["channelConfig"].(map[string]interface{}); ok {
+	if cfgMap, ok := payload["channelConfig"].(map[string]any); ok {
 		if parsed, err := batchsettlement.ChannelConfigFromMap(cfgMap); err == nil {
 			cfg = parsed
 		}
@@ -470,7 +464,7 @@ func (s *BatchSettlementEvmScheme) AfterVerifyHook() x402.AfterVerifyHook {
 					SkipHandler: true,
 					Response: &x402.SkipHandlerDirective{
 						ContentType: "application/json",
-						Body: map[string]interface{}{
+						Body: map[string]any{
 							"message":   "Refund acknowledged",
 							"channelId": normalizedId,
 						},
@@ -524,7 +518,7 @@ func (s *BatchSettlementEvmScheme) AfterVerifyHook() x402.AfterVerifyHook {
 				SkipHandler: true,
 				Response: &x402.SkipHandlerDirective{
 					ContentType: "application/json",
-					Body: map[string]interface{}{
+					Body: map[string]any{
 						"message":   "Refund acknowledged",
 						"channelId": normalizedId,
 					},
@@ -571,7 +565,7 @@ func (s *BatchSettlementEvmScheme) BeforeSettleHook() x402.BeforeSettleHook {
 
 		// --- Voucher path: short-circuit on-chain settlement ---
 
-		voucherMap, _ := payload["voucher"].(map[string]interface{})
+		voucherMap, _ := payload["voucher"].(map[string]any)
 		if voucherMap == nil {
 			return nil, nil
 		}
@@ -719,7 +713,7 @@ func (s *BatchSettlementEvmScheme) OnSettleFailureHook() x402.OnSettleFailureHoo
 // Returns nil for non-refund payloads. Returns a structured error on
 // validation failure; the framework converts it into a settle abort with
 // the error string as the reason.
-func (s *BatchSettlementEvmScheme) EnrichSettlementPayload(ctx x402.SettleContext) (map[string]interface{}, error) {
+func (s *BatchSettlementEvmScheme) EnrichSettlementPayload(ctx x402.SettleContext) (map[string]any, error) {
 	if ctx.Requirements.GetScheme() != batchsettlement.SchemeBatched {
 		return nil, nil
 	}
@@ -728,9 +722,9 @@ func (s *BatchSettlementEvmScheme) EnrichSettlementPayload(ctx x402.SettleContex
 		return nil, nil
 	}
 
-	voucherMap, _ := payload["voucher"].(map[string]interface{})
+	voucherMap, _ := payload["voucher"].(map[string]any)
 	if voucherMap == nil {
-		voucherMap = map[string]interface{}{}
+		voucherMap = map[string]any{}
 	}
 	channelIdStr, _ := voucherMap["channelId"].(string)
 	normalizedId := batchsettlement.NormalizeChannelId(channelIdStr)
@@ -798,7 +792,7 @@ func (s *BatchSettlementEvmScheme) EnrichSettlementPayload(ctx x402.SettleContex
 
 	nonce := fmt.Sprintf("%d", session.RefundNonce)
 
-	enrichment := map[string]interface{}{
+	enrichment := map[string]any{
 		"refundNonce": nonce,
 		"claims":      []batchsettlement.BatchSettlementVoucherClaim{claimEntry},
 	}
@@ -1017,7 +1011,7 @@ func (s *BatchSettlementEvmScheme) AfterSettleHook() x402.AfterSettleHook {
 //
 // The snapshot is set by EnrichSettlementPayload (refund) or by
 // AfterSettleHook (deposit) via RememberChannelSnapshot.
-func (s *BatchSettlementEvmScheme) EnrichSettlementResponse(ctx x402.SettleResultContext) (map[string]interface{}, error) {
+func (s *BatchSettlementEvmScheme) EnrichSettlementResponse(ctx x402.SettleResultContext) (map[string]any, error) {
 	if ctx.Requirements.GetScheme() != batchsettlement.SchemeBatched {
 		return nil, nil
 	}
@@ -1029,8 +1023,8 @@ func (s *BatchSettlementEvmScheme) EnrichSettlementResponse(ctx x402.SettleResul
 	if channel == nil {
 		return nil, nil
 	}
-	out := map[string]interface{}{
-		"channelState": map[string]interface{}{
+	out := map[string]any{
+		"channelState": map[string]any{
 			"chargedCumulativeAmount": channel.ChargedCumulativeAmount,
 		},
 	}
@@ -1042,11 +1036,11 @@ func (s *BatchSettlementEvmScheme) EnrichSettlementResponse(ctx x402.SettleResul
 
 // readChannelStateFromExtra extracts the nested channelState map from a
 // settle-response extra. Returns nil when absent or wrong-typed.
-func readChannelStateFromExtra(extra map[string]interface{}) *batchsettlement.BatchSettlementChannelStateExtra {
+func readChannelStateFromExtra(extra map[string]any) *batchsettlement.BatchSettlementChannelStateExtra {
 	if extra == nil {
 		return nil
 	}
-	raw, ok := extra["channelState"].(map[string]interface{})
+	raw, ok := extra["channelState"].(map[string]any)
 	if !ok {
 		return nil
 	}
@@ -1078,7 +1072,7 @@ func readChannelStateFromExtra(extra map[string]interface{}) *batchsettlement.Ba
 }
 
 // mapStringField extracts a string field from a map with a default.
-func mapStringField(m map[string]interface{}, key string, defaultVal string) string {
+func mapStringField(m map[string]any, key string, defaultVal string) string {
 	if m == nil {
 		return defaultVal
 	}
@@ -1092,7 +1086,7 @@ func mapStringField(m map[string]interface{}, key string, defaultVal string) str
 }
 
 // mapIntField extracts an int field from a map with a default.
-func mapIntField(m map[string]interface{}, key string, defaultVal int) int {
+func mapIntField(m map[string]any, key string, defaultVal int) int {
 	if m == nil {
 		return defaultVal
 	}

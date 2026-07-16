@@ -115,7 +115,7 @@ func (s *batchedAuthorizerSigner) SignTypedData(
 	domain evmmech.TypedDataDomain,
 	allTypes map[string][]evmmech.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	td := buildBatchedTypedData(domain, allTypes, primaryType, message)
 	return s.signEIP712(td)
@@ -135,19 +135,19 @@ func (s *batchedAuthorizerSigner) SignClaimBatch(
 		"ClaimBatch": batchsettlement.ClaimBatchTypes["ClaimBatch"],
 		"ClaimEntry": batchsettlement.ClaimBatchTypes["ClaimEntry"],
 	}
-	entries := make([]map[string]interface{}, len(claims))
+	entries := make([]map[string]any, len(claims))
 	for i, claim := range claims {
 		channelId, _ := batchsettlement.ComputeChannelId(claim.Voucher.Channel, network)
 		channelIdBytes, _ := evmmech.HexToBytes(channelId)
 		maxClaimable, _ := new(big.Int).SetString(claim.Voucher.MaxClaimableAmount, 10)
 		totalClaimed, _ := new(big.Int).SetString(claim.TotalClaimed, 10)
-		entries[i] = map[string]interface{}{
+		entries[i] = map[string]any{
 			"channelId":          channelIdBytes,
 			"maxClaimableAmount": maxClaimable,
 			"totalClaimed":       totalClaimed,
 		}
 	}
-	td := buildBatchedTypedData(domain, allTypes, "ClaimBatch", map[string]interface{}{"claims": entries})
+	td := buildBatchedTypedData(domain, allTypes, "ClaimBatch", map[string]any{"claims": entries})
 	return s.signEIP712(td)
 }
 
@@ -173,7 +173,7 @@ func (s *batchedAuthorizerSigner) SignRefund(
 	}
 	domain := batchsettlement.GetBatchSettlementEip712Domain(chainId)
 	allTypes := map[string][]evmmech.TypedDataField{"Refund": batchsettlement.RefundTypes["Refund"]}
-	td := buildBatchedTypedData(domain, allTypes, "Refund", map[string]interface{}{
+	td := buildBatchedTypedData(domain, allTypes, "Refund", map[string]any{
 		"channelId": channelIdBytes,
 		"nonce":     non,
 		"amount":    amt,
@@ -203,7 +203,7 @@ func buildBatchedTypedData(
 	domain evmmech.TypedDataDomain,
 	allTypes map[string][]evmmech.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) apitypes.TypedData {
 	td := apitypes.TypedData{
 		Types:       apitypes.Types{},
@@ -336,7 +336,7 @@ func (p *batchedPipeline) requirements(amount string) types.PaymentRequirements 
 		Amount:            amount,
 		PayTo:             p.receiverAddress,
 		MaxTimeoutSeconds: 3600,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"name":                "USDC",
 			"version":             "2",
 			"assetTransferMethod": "eip3009",
@@ -352,7 +352,7 @@ func onChainChannel(ctx context.Context, signer *realFacilitatorEvmSigner, chann
 	if err != nil {
 		return nil, nil, err
 	}
-	results, ok := result.([]interface{})
+	results, ok := result.([]any)
 	if !ok || len(results) < 2 {
 		return nil, nil, fmt.Errorf("unexpected channels() result: %v", result)
 	}
@@ -528,11 +528,11 @@ func TestBatchSettlementIntegration_DepositThenVoucher(t *testing.T) {
 }
 
 // asMap converts a *Extra-like value (map or interface) to map[string]interface{}.
-func asMap(v interface{}) map[string]interface{} {
+func asMap(v any) map[string]any {
 	if v == nil {
 		return nil
 	}
-	if m, ok := v.(map[string]interface{}); ok {
+	if m, ok := v.(map[string]any); ok {
 		return m
 	}
 	return nil
@@ -556,7 +556,7 @@ func startBatchedHTTPServer(t *testing.T, pipe *batchedPipeline, route string, p
 					Price:   price,
 					Network: batchedTestNetwork,
 					PayTo:   pipe.receiverAddress,
-					Extra: map[string]interface{}{
+					Extra: map[string]any{
 						"name":                "USDC",
 						"version":             "2",
 						"assetTransferMethod": "eip3009",
@@ -679,7 +679,7 @@ func TestBatchSettlementIntegration_MultiVoucherClaimSettle(t *testing.T) {
 	_ = pipe.clientScheme.ProcessSettleResponse(asMap(depositSettle.Extra))
 
 	// Vouchers 2..4 (no chain tx — accumulates session.signedMaxClaimable).
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		voucher, err := pipe.x402Client.CreatePaymentPayload(ctx, accepts[0], resource, nil)
 		if err != nil {
 			t.Fatalf("voucher %d: %v", i, err)
@@ -957,7 +957,7 @@ func TestBatchSettlementIntegration_AutoClaimTick(t *testing.T) {
 	if d := makePaidRequest(ctx, t, pipe, url); d == nil || d.Transaction == "" {
 		t.Fatal("deposit tx missing")
 	}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		_ = makePaidRequest(ctx, t, pipe, url)
 	}
 
@@ -1010,7 +1010,7 @@ func TestBatchSettlementIntegration_AutoClaimAndSettleTick(t *testing.T) {
 	if d := makePaidRequest(ctx, t, pipe, url); d == nil || d.Transaction == "" {
 		t.Fatal("deposit tx missing")
 	}
-	for i := 0; i < 2; i++ {
+	for range 2 {
 		_ = makePaidRequest(ctx, t, pipe, url)
 	}
 

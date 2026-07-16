@@ -16,14 +16,14 @@ type MulticallCall struct {
 	Address      string
 	ABI          []byte
 	FunctionName string
-	Args         []interface{}
+	Args         []any
 	CallData     []byte
 }
 
 // MulticallResult is the decoded outcome of one batched call.
 type MulticallResult struct {
 	Status string
-	Result interface{}
+	Result any
 	Error  error
 }
 
@@ -141,7 +141,7 @@ func multicallCallData(call MulticallCall) ([]byte, error) {
 	return data, nil
 }
 
-func decodeMulticallResult(call MulticallCall, returnData []byte) (interface{}, error) {
+func decodeMulticallResult(call MulticallCall, returnData []byte) (any, error) {
 	contractABI, err := abi.JSON(strings.NewReader(string(call.ABI)))
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse ABI for multicall decode: %w", err)
@@ -162,7 +162,7 @@ func decodeMulticallResult(call MulticallCall, returnData []byte) (interface{}, 
 	return outputs, nil
 }
 
-func normalizeMulticallResults(raw interface{}) ([]multicallTryAggregateResult, error) {
+func normalizeMulticallResults(raw any) ([]multicallTryAggregateResult, error) {
 	value := reflect.ValueOf(raw)
 	if !value.IsValid() {
 		return nil, fmt.Errorf("multicall returned nil results")

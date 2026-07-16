@@ -10,11 +10,11 @@ func PaymentIdentifierSchema() types.JSONSchema {
 	return types.JSONSchema{
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"type":    "object",
-		"properties": map[string]interface{}{
-			"required": map[string]interface{}{
+		"properties": map[string]any{
+			"required": map[string]any{
 				"type": "boolean",
 			},
-			"id": map[string]interface{}{
+			"id": map[string]any{
 				"type":      "string",
 				"minLength": PAYMENT_ID_MIN_LENGTH,
 				"maxLength": PAYMENT_ID_MAX_LENGTH,

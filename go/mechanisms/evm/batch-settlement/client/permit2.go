@@ -83,15 +83,15 @@ func CreateBatchedPermit2DepositPayload(
 		"DepositWitness":            batchsettlement.BatchPermit2WitnessTypes["DepositWitness"],
 	}
 
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  tokenAddress,
 			"amount": depositBig,
 		},
 		"spender":  spenderAddress,
 		"nonce":    nonceBig,
 		"deadline": deadlineBig,
-		"witness": map[string]interface{}{
+		"witness": map[string]any{
 			"channelId": channelIdBytes,
 		},
 	}

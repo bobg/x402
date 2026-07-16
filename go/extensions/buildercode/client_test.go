@@ -30,7 +30,7 @@ func TestClientExtensionAttachesServiceCode(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	want := map[string]interface{}{"info": map[string]interface{}{"s": []string{serviceCode}}}
+	want := map[string]any{"info": map[string]any{"s": []string{serviceCode}}}
 	if !reflect.DeepEqual(enriched.Extensions[BUILDER_CODE], want) {
 		t.Fatalf("expected %v, got %v", want, enriched.Extensions[BUILDER_CODE])
 	}
@@ -43,7 +43,7 @@ func TestClientExtensionAttachesMultipleServiceCodes(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	want := map[string]interface{}{"info": map[string]interface{}{"s": []string{serviceCode, "bc_other"}}}
+	want := map[string]any{"info": map[string]any{"s": []string{serviceCode, "bc_other"}}}
 	if !reflect.DeepEqual(enriched.Extensions[BUILDER_CODE], want) {
 		t.Fatalf("expected %v, got %v", want, enriched.Extensions[BUILDER_CODE])
 	}
@@ -53,7 +53,7 @@ func TestClientExtensionPreservesUnrelatedExtensions(t *testing.T) {
 	ext := NewBuilderCodeClientExtension(serviceCode)
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Extensions:  map[string]interface{}{"other": map[string]interface{}{"kept": true}},
+		Extensions:  map[string]any{"other": map[string]any{"kept": true}},
 	}
 
 	enriched, err := ext.EnrichPaymentPayload(context.Background(), payload, types.PaymentRequired{})
@@ -61,10 +61,10 @@ func TestClientExtensionPreservesUnrelatedExtensions(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if !reflect.DeepEqual(enriched.Extensions["other"], map[string]interface{}{"kept": true}) {
+	if !reflect.DeepEqual(enriched.Extensions["other"], map[string]any{"kept": true}) {
 		t.Fatalf("unrelated extension not preserved: %v", enriched.Extensions["other"])
 	}
-	want := map[string]interface{}{"info": map[string]interface{}{"s": []string{serviceCode}}}
+	want := map[string]any{"info": map[string]any{"s": []string{serviceCode}}}
 	if !reflect.DeepEqual(enriched.Extensions[BUILDER_CODE], want) {
 		t.Fatalf("expected %v, got %v", want, enriched.Extensions[BUILDER_CODE])
 	}
@@ -81,11 +81,11 @@ func TestDeclareBuilderCodeExtensionRejectsInvalidCode(t *testing.T) {
 
 func TestDeclareBuilderCodeExtensionShape(t *testing.T) {
 	declared := DeclareBuilderCodeExtension(appCode)
-	ext, ok := declared[BUILDER_CODE].(map[string]interface{})
+	ext, ok := declared[BUILDER_CODE].(map[string]any)
 	if !ok {
 		t.Fatalf("expected builder-code map, got %T", declared[BUILDER_CODE])
 	}
-	info, ok := ext["info"].(map[string]interface{})
+	info, ok := ext["info"].(map[string]any)
 	if !ok || info["a"] != appCode {
 		t.Fatalf("expected info.a=%q, got %+v", appCode, ext["info"])
 	}

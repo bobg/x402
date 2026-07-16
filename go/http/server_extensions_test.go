@@ -83,8 +83,8 @@ func TestProcessHTTPRequestWithExtensions(t *testing.T) {
 
 	bazaarDecl, err := bazaar.DeclareDiscoveryExtension(
 		bazaar.MethodGET,
-		map[string]interface{}{},
-		bazaar.JSONSchema{"properties": map[string]interface{}{}},
+		map[string]any{},
+		bazaar.JSONSchema{"properties": map[string]any{}},
 		"",
 		nil,
 	)
@@ -105,7 +105,7 @@ func TestProcessHTTPRequestWithExtensions(t *testing.T) {
 			Description: "Data endpoint with bazaar extension",
 			// Extensions are enriched at request time via EnrichExtensions,
 			// which was previously disabled and is now active in this PR.
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): bazaarDecl,
 			},
 		},
@@ -179,7 +179,7 @@ func TestProcessHTTPRequestWithPaymentIdentifierExtension(t *testing.T) {
 				},
 			},
 			Description: "Data endpoint with payment-identifier extension",
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				paymentidentifier.PAYMENT_IDENTIFIER: piDecl,
 			},
 		},

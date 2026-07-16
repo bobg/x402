@@ -25,7 +25,7 @@ func depositPayloadWith(permit2, erc3009 bool) *batchsettlement.BatchSettlementD
 // payment verify on one and revert on another.
 func TestResolveDepositTransferMethodPrecedence(t *testing.T) {
 	hint := func(v string) types.PaymentRequirements {
-		return types.PaymentRequirements{Extra: map[string]interface{}{"assetTransferMethod": v}}
+		return types.PaymentRequirements{Extra: map[string]any{"assetTransferMethod": v}}
 	}
 	noHint := types.PaymentRequirements{}
 

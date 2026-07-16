@@ -68,19 +68,19 @@ func ReadChannelState(
 			Address:      batchsettlement.BatchSettlementAddress,
 			ABI:          batchsettlement.BatchSettlementChannelsABI,
 			FunctionName: "channels",
-			Args:         []interface{}{channelIdBytes},
+			Args:         []any{channelIdBytes},
 		},
 		{
 			Address:      batchsettlement.BatchSettlementAddress,
 			ABI:          batchsettlement.BatchSettlementPendingWithdrawalsABI,
 			FunctionName: "pendingWithdrawals",
-			Args:         []interface{}{channelIdBytes},
+			Args:         []any{channelIdBytes},
 		},
 		{
 			Address:      batchsettlement.BatchSettlementAddress,
 			ABI:          batchsettlement.BatchSettlementRefundNonceABI,
 			FunctionName: "refundNonce",
-			Args:         []interface{}{channelIdBytes},
+			Args:         []any{channelIdBytes},
 		},
 	})
 	if err != nil {
@@ -98,7 +98,7 @@ func ReadChannelState(
 	}
 
 	// Parse channels result: [balance (uint128), totalClaimed (uint128)]
-	if channelResult, ok := results[0].Result.([]interface{}); ok && len(channelResult) >= 2 {
+	if channelResult, ok := results[0].Result.([]any); ok && len(channelResult) >= 2 {
 		if bal, ok := channelResult[0].(*big.Int); ok {
 			state.Balance = bal
 		}
@@ -108,7 +108,7 @@ func ReadChannelState(
 	}
 
 	// Parse pendingWithdrawals result: [amount (uint128), initiatedAt (uint40)]
-	if wdResult, ok := results[1].Result.([]interface{}); ok && len(wdResult) >= 2 {
+	if wdResult, ok := results[1].Result.([]any); ok && len(wdResult) >= 2 {
 		if initiatedAt, ok := wdResult[1].(*big.Int); ok {
 			state.WithdrawRequestedAt = int(initiatedAt.Int64())
 		}
@@ -225,7 +225,7 @@ func VerifyBatchedVoucherTypedData(
 		return false, fmt.Errorf("invalid signature: %w", err)
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"channelId":          channelIdBytes,
 		"maxClaimableAmount": maxClaimable,
 	}
@@ -264,8 +264,8 @@ func VerifyBatchedVoucherTypedData(
 // `chargedCumulativeAmount` because the resource server adds that field during
 // settlement-response enrichment; the additive enrichment policy rejects
 // duplicates emitted by the facilitator.
-func channelStateFields(channelId string, state *batchsettlement.ChannelState) map[string]interface{} {
-	return map[string]interface{}{
+func channelStateFields(channelId string, state *batchsettlement.ChannelState) map[string]any {
+	return map[string]any{
 		"channelId":           channelId,
 		"balance":             state.Balance.String(),
 		"totalClaimed":        state.TotalClaimed.String(),
@@ -281,7 +281,7 @@ func channelStateFields(channelId string, state *batchsettlement.ChannelState) m
 // Server-side `AfterVerifyHook` reads these fields directly off `extra` (e.g.
 // `extra["balance"]`); wrapping them in `channelState` like the settle
 // response would silently break state tracking.
-func BuildVerifyExtra(channelId string, state *batchsettlement.ChannelState) map[string]interface{} {
+func BuildVerifyExtra(channelId string, state *batchsettlement.ChannelState) map[string]any {
 	return channelStateFields(channelId, state)
 }
 
@@ -293,8 +293,8 @@ func BuildVerifyExtra(channelId string, state *batchsettlement.ChannelState) map
 // Server-side `AfterSettleHook` reads `extra.channelState.*` and the resource
 // server's `enrichSettlementResponse` hook then adds `chargedCumulativeAmount`
 // (and, for deposits, `chargedAmount`) on top via additive enrichment.
-func BuildSettleExtra(channelId string, state *batchsettlement.ChannelState) map[string]interface{} {
-	return map[string]interface{}{
+func BuildSettleExtra(channelId string, state *batchsettlement.ChannelState) map[string]any {
+	return map[string]any{
 		"channelState": channelStateFields(channelId, state),
 	}
 }

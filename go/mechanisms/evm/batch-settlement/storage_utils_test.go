@@ -27,7 +27,7 @@ func TestIsNotExist(t *testing.T) {
 func TestReadJSONFile_Missing(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "missing.json")
-	var out map[string]interface{}
+	var out map[string]any
 	exists, err := ReadJSONFile(path, &out)
 	if err != nil {
 		t.Fatalf("err: %v", err)
@@ -41,12 +41,12 @@ func TestReadJSONFile_RoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "data.json")
 
-	in := map[string]interface{}{"k": "v", "n": float64(42)}
+	in := map[string]any{"k": "v", "n": float64(42)}
 	if err := WriteJSONAtomic(path, in); err != nil {
 		t.Fatalf("WriteJSONAtomic: %v", err)
 	}
 
-	var out map[string]interface{}
+	var out map[string]any
 	exists, err := ReadJSONFile(path, &out)
 	if err != nil {
 		t.Fatalf("ReadJSONFile: %v", err)
@@ -65,7 +65,7 @@ func TestReadJSONFile_Malformed(t *testing.T) {
 	if err := os.WriteFile(path, []byte("not json{"), 0o644); err != nil {
 		t.Fatalf("setup: %v", err)
 	}
-	var out map[string]interface{}
+	var out map[string]any
 	if _, err := ReadJSONFile(path, &out); err == nil {
 		t.Fatal("expected error")
 	}
@@ -74,7 +74,7 @@ func TestReadJSONFile_Malformed(t *testing.T) {
 func TestWriteJSONAtomic_CreatesParentDirs(t *testing.T) {
 	dir := t.TempDir()
 	nested := filepath.Join(dir, "a", "b", "c", "data.json")
-	if err := WriteJSONAtomic(nested, map[string]interface{}{"x": 1}); err != nil {
+	if err := WriteJSONAtomic(nested, map[string]any{"x": 1}); err != nil {
 		t.Fatalf("err: %v", err)
 	}
 	if _, err := os.Stat(nested); err != nil {
@@ -86,14 +86,14 @@ func TestWriteJSONAtomic_Overwrites(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "data.json")
 
-	if err := WriteJSONAtomic(path, map[string]interface{}{"v": 1}); err != nil {
+	if err := WriteJSONAtomic(path, map[string]any{"v": 1}); err != nil {
 		t.Fatalf("first write: %v", err)
 	}
-	if err := WriteJSONAtomic(path, map[string]interface{}{"v": 2}); err != nil {
+	if err := WriteJSONAtomic(path, map[string]any{"v": 2}); err != nil {
 		t.Fatalf("overwrite: %v", err)
 	}
 
-	var out map[string]interface{}
+	var out map[string]any
 	if _, err := ReadJSONFile(path, &out); err != nil {
 		t.Fatalf("read: %v", err)
 	}
@@ -105,7 +105,7 @@ func TestWriteJSONAtomic_Overwrites(t *testing.T) {
 func TestWriteJSONAtomic_NoTempLeaks(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "data.json")
-	if err := WriteJSONAtomic(path, map[string]interface{}{"x": 1}); err != nil {
+	if err := WriteJSONAtomic(path, map[string]any{"x": 1}); err != nil {
 		t.Fatalf("err: %v", err)
 	}
 	entries, err := os.ReadDir(dir)

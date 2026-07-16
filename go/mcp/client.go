@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	x402 "github.com/x402-foundation/x402/go/v2"
@@ -79,7 +80,7 @@ func (c *X402MCPClient) OnAfterPayment(hook AfterPaymentHook) *X402MCPClient {
 }
 
 // CallTool calls a tool with automatic payment handling.
-func (c *X402MCPClient) CallTool(ctx context.Context, name string, args map[string]interface{}) (*MCPToolCallResult, error) {
+func (c *X402MCPClient) CallTool(ctx context.Context, name string, args map[string]any) (*MCPToolCallResult, error) {
 	params := &mcp.CallToolParams{
 		Name:      name,
 		Arguments: args,
@@ -185,11 +186,11 @@ func (c *X402MCPClient) CallTool(ctx context.Context, name string, args map[stri
 }
 
 // CallToolWithPayment calls a tool with a pre-created payment payload.
-func (c *X402MCPClient) CallToolWithPayment(ctx context.Context, name string, args map[string]interface{}, payload types.PaymentPayload) (*MCPToolCallResult, error) {
+func (c *X402MCPClient) CallToolWithPayment(ctx context.Context, name string, args map[string]any, payload types.PaymentPayload) (*MCPToolCallResult, error) {
 	return c.callToolWithPayload(ctx, name, args, payload)
 }
 
-func (c *X402MCPClient) callToolWithPayload(ctx context.Context, name string, args map[string]interface{}, payload types.PaymentPayload) (*MCPToolCallResult, error) {
+func (c *X402MCPClient) callToolWithPayload(ctx context.Context, name string, args map[string]any, payload types.PaymentPayload) (*MCPToolCallResult, error) {
 	params := &mcp.CallToolParams{
 		Name:      name,
 		Arguments: args,
@@ -223,7 +224,7 @@ func (c *X402MCPClient) callToolWithPayload(ctx context.Context, name string, ar
 func (c *X402MCPClient) callToolWithV1Payment(
 	ctx context.Context,
 	name string,
-	args map[string]interface{},
+	args map[string]any,
 	paymentRequired *types.PaymentRequiredV1,
 ) (*MCPToolCallResult, error) {
 	view := paymentRequiredV1ToView(paymentRequired)
@@ -283,7 +284,7 @@ func (c *X402MCPClient) callToolWithV1Payment(
 }
 
 // callToolWithPayloadV1 retries a tool call with a v1 payment attached in _meta.
-func (c *X402MCPClient) callToolWithPayloadV1(ctx context.Context, name string, args map[string]interface{}, payload types.PaymentPayloadV1) (*MCPToolCallResult, error) {
+func (c *X402MCPClient) callToolWithPayloadV1(ctx context.Context, name string, args map[string]any, payload types.PaymentPayloadV1) (*MCPToolCallResult, error) {
 	params := &mcp.CallToolParams{
 		Name:      name,
 		Arguments: args,
@@ -316,7 +317,7 @@ func (c *X402MCPClient) callToolWithPayloadV1(ctx context.Context, name string, 
 }
 
 // GetToolPaymentRequirements fetches payment requirements for a tool without paying.
-func (c *X402MCPClient) GetToolPaymentRequirements(ctx context.Context, name string, args map[string]interface{}) (*types.PaymentRequired, error) {
+func (c *X402MCPClient) GetToolPaymentRequirements(ctx context.Context, name string, args map[string]any) (*types.PaymentRequired, error) {
 	params := &mcp.CallToolParams{
 		Name:      name,
 		Arguments: args,
@@ -365,14 +366,12 @@ func callToolResultToMCPToolResult(result *mcp.CallToolResult) MCPToolResult {
 	if result.Meta != nil {
 		metaMap := result.GetMeta()
 		if len(metaMap) > 0 {
-			mcpResult.Meta = make(map[string]interface{}, len(metaMap))
-			for k, v := range metaMap {
-				mcpResult.Meta[k] = v
-			}
+			mcpResult.Meta = make(map[string]any, len(metaMap))
+			maps.Copy(mcpResult.Meta, metaMap)
 		}
 	}
 	if result.StructuredContent != nil {
-		if sc, ok := result.StructuredContent.(map[string]interface{}); ok {
+		if sc, ok := result.StructuredContent.(map[string]any); ok {
 			mcpResult.StructuredContent = sc
 		}
 	}

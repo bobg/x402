@@ -23,7 +23,7 @@ func TestFacilitatorBeforeVerifyHook_Abort(t *testing.T) {
 	})
 
 	// Try to verify (should be aborted by hook)
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -76,7 +76,7 @@ func TestFacilitatorAfterVerifyHook(t *testing.T) {
 	})
 
 	// Verify payment (marshal to bytes for facilitator API)
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -127,7 +127,7 @@ func TestFacilitatorOnVerifyFailureHook_Recover(t *testing.T) {
 	})
 
 	// Verify payment (should be recovered by hook)
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -165,7 +165,7 @@ func TestFacilitatorBeforeSettleHook_Abort(t *testing.T) {
 	})
 
 	// Try to settle (should be aborted by hook)
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -208,7 +208,7 @@ func TestFacilitatorAfterSettleHook(t *testing.T) {
 	})
 
 	// Settle payment
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -261,7 +261,7 @@ func TestFacilitatorOnSettleFailureHook_Recover(t *testing.T) {
 	})
 
 	// Settle payment (should be recovered by hook)
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -323,7 +323,7 @@ func TestFacilitatorMultipleHooks_ExecutionOrder(t *testing.T) {
 	})
 
 	// Verify payment
-	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]interface{}{}}
+	payload := types.PaymentPayload{X402Version: 2, Payload: map[string]any{}}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"}
 
 	payloadBytes, _ := json.Marshal(payload)
@@ -364,7 +364,7 @@ func (m *mockSchemeFacilitator) CaipFamily() string {
 	return "test:*"
 }
 
-func (m *mockSchemeFacilitator) GetExtra(_ Network) map[string]interface{} {
+func (m *mockSchemeFacilitator) GetExtra(_ Network) map[string]any {
 	return nil
 }
 

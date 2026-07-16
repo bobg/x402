@@ -290,15 +290,15 @@ func TestHTTPIntegration_FacilitatorReturnsIsValidFalse(t *testing.T) {
 				w.Header().Set("Content-Type", "application/json")
 				switch r.URL.Path {
 				case "/supported":
-					json.NewEncoder(w).Encode(map[string]interface{}{
-						"kinds": []map[string]interface{}{
+					json.NewEncoder(w).Encode(map[string]any{
+						"kinds": []map[string]any{
 							{"x402Version": 2, "scheme": "cash", "network": "x402:cash"},
 						},
 						"extensions": []string{},
 						"signers":    map[string][]string{},
 					})
 				case "/verify":
-					resp := map[string]interface{}{"isValid": false}
+					resp := map[string]any{"isValid": false}
 					if tc.invalidReason != "" {
 						resp["invalidReason"] = tc.invalidReason
 					}

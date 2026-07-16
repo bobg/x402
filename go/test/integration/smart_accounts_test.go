@@ -45,7 +45,7 @@ func (s *coinbaseSmartWalletSigner) SignTypedData(
 	domain x402evm.TypedDataDomain,
 	types map[string][]x402evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	originalHash, err := hashTypedDataDigest(domain, types, primaryType, message)
 	if err != nil {
@@ -61,7 +61,7 @@ func (s *coinbaseSmartWalletSigner) SignTypedData(
 	replayTypes := map[string][]x402evm.TypedDataField{
 		"CoinbaseSmartWalletMessage": {{Name: "hash", Type: "bytes32"}},
 	}
-	replayMessage := map[string]interface{}{
+	replayMessage := map[string]any{
 		"hash": originalHash,
 	}
 
@@ -101,7 +101,7 @@ func (s *nexusSmartAccountSigner) SignTypedData(
 	domain x402evm.TypedDataDomain,
 	types map[string][]x402evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([]byte, error) {
 	nestedTypes := cloneTypes(types)
 	nestedTypes["TypedDataSign"] = []x402evm.TypedDataField{
@@ -112,7 +112,7 @@ func (s *nexusSmartAccountSigner) SignTypedData(
 		{Name: "verifyingContract", Type: "address"},
 		{Name: "salt", Type: "bytes32"},
 	}
-	nestedMessage := map[string]interface{}{
+	nestedMessage := map[string]any{
 		"contents":          message,
 		"name":              s.verifierDomain.Name,
 		"version":           s.verifierDomain.Version,
@@ -140,7 +140,7 @@ func hashTypedDataDigest(
 	domain x402evm.TypedDataDomain,
 	types map[string][]x402evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([32]byte, error) {
 	td, err := toApitypes(domain, types, primaryType, message)
 	if err != nil {
@@ -163,7 +163,7 @@ func toApitypes(
 	domain x402evm.TypedDataDomain,
 	types map[string][]x402evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) (apitypes.TypedData, error) {
 	td := apitypes.TypedData{
 		Types:       make(apitypes.Types),
@@ -226,7 +226,7 @@ func wrapErc7739TypedDataSignature(
 	domain x402evm.TypedDataDomain,
 	types map[string][]x402evm.TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) ([]byte, error) {
 	td, err := toApitypes(domain, types, primaryType, message)
@@ -320,7 +320,7 @@ func fetchNexusVerifierDomain(ctx context.Context, signer *realFacilitatorEvmSig
 	if err != nil {
 		return apitypes.TypedDataDomain{}, err
 	}
-	outputs, ok := result.([]interface{})
+	outputs, ok := result.([]any)
 	if !ok || len(outputs) < 6 {
 		return apitypes.TypedDataDomain{}, fmt.Errorf("unexpected eip712Domain result")
 	}

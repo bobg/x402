@@ -54,7 +54,7 @@ func HashEIP712TypedData(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 ) ([32]byte, error) {
 	td := apitypes.TypedData{
 		Types:       make(apitypes.Types),
@@ -113,7 +113,7 @@ func VerifyTypedDataStrict(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) (bool, error) {
 	hash, err := HashEIP712TypedData(domain, types, primaryType, message)
@@ -131,7 +131,7 @@ func VerifyEOATypedData(
 	domain TypedDataDomain,
 	types map[string][]TypedDataField,
 	primaryType string,
-	message map[string]interface{},
+	message map[string]any,
 	signature []byte,
 ) (bool, error) {
 	hash, err := HashEIP712TypedData(domain, types, primaryType, message)

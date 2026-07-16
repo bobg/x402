@@ -40,7 +40,7 @@ type extReadSigner struct {
 // ReadContract dispatches based on the function name so we can stub both the
 // allowance lookup (for short-circuit checks) and the EIP-2612 nonces() call
 // from the same fake signer.
-func (r *extReadSigner) ReadContract(_ context.Context, _ string, _ []byte, function string, _ ...interface{}) (interface{}, error) {
+func (r *extReadSigner) ReadContract(_ context.Context, _ string, _ []byte, function string, _ ...any) (any, error) {
 	switch function {
 	case "allowance":
 		if r.allowanceErr != nil {
@@ -59,7 +59,7 @@ func (r *extReadSigner) ReadContract(_ context.Context, _ string, _ []byte, func
 // SignTransaction satisfies ClientEvmSignerWithSignTransaction. The exact
 // content doesn't matter — we only assert that the extension info ends up
 // attached to the payload, not the binary correctness of the signed tx.
-func (r *extReadSigner) SignTransaction(_ context.Context, _ interface{}) ([]byte, error) {
+func (r *extReadSigner) SignTransaction(_ context.Context, _ any) ([]byte, error) {
 	if r.signTxErr != nil {
 		return nil, r.signTxErr
 	}
@@ -90,7 +90,7 @@ func extRequirementsPermit2() types.PaymentRequirements {
 		Asset:   extTestAsset,
 		Amount:  "100",
 		PayTo:   extTestPayTo,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"name":                "USDC",
 			"version":             "2",
 			"assetTransferMethod": "permit2",
@@ -100,16 +100,16 @@ func extRequirementsPermit2() types.PaymentRequirements {
 	}
 }
 
-func eip2612OnlyDeclared() map[string]interface{} {
-	return map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{},
+func eip2612OnlyDeclared() map[string]any {
+	return map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{},
 	}
 }
 
-func bothExtensionsDeclared() map[string]interface{} {
-	return map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key():             map[string]interface{}{},
-		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]interface{}{},
+func bothExtensionsDeclared() map[string]any {
+	return map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key():             map[string]any{},
+		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]any{},
 	}
 }
 
@@ -189,7 +189,7 @@ func TestCreatePaymentPayloadWithExtensions_Eip2612SignedWhenAllowanceZero(t *te
 	if !ok {
 		t.Fatalf("eip2612GasSponsoring missing from extensions: %+v", out.Extensions)
 	}
-	wrapper, ok := raw.(map[string]interface{})
+	wrapper, ok := raw.(map[string]any)
 	if !ok {
 		t.Fatalf("extension wrapper has wrong shape: %T", raw)
 	}
@@ -283,16 +283,16 @@ func TestCreatePaymentPayloadWithExtensions_Eip2612DeadlineFromPermit2(t *testin
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	wrapper := out.Extensions[eip2612gassponsor.EIP2612GasSponsoring.Key()].(map[string]interface{})
+	wrapper := out.Extensions[eip2612gassponsor.EIP2612GasSponsoring.Key()].(map[string]any)
 	info := wrapper["info"].(*eip2612gassponsor.Info)
 	// Read the deadline straight off the deposit payload — the alignment
 	// invariant being tested is that whatever value lands in the Permit2
 	// authorization (`payload.deposit.authorization.permit2Authorization.deadline`)
 	// is reused for the EIP-2612 permit. Inlined here because the helper
 	// was removed (single-call site) and the path is short.
-	dep, _ := out.Payload["deposit"].(map[string]interface{})
-	auth, _ := dep["authorization"].(map[string]interface{})
-	permit2, _ := auth["permit2Authorization"].(map[string]interface{})
+	dep, _ := out.Payload["deposit"].(map[string]any)
+	auth, _ := dep["authorization"].(map[string]any)
+	permit2, _ := auth["permit2Authorization"].(map[string]any)
 	depDeadline, _ := permit2["deadline"].(string)
 	if depDeadline == "" {
 		t.Fatal("permit2 deadline missing from deposit payload")

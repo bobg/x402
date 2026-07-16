@@ -56,7 +56,7 @@ func resolvePermit2DepositBranch(
 	auth *batchsettlement.BatchSettlementPermit2Authorization,
 	depositAmount string,
 	requirements payerAssetView,
-	extensions map[string]interface{},
+	extensions map[string]any,
 	fctx *x402.FacilitatorContext,
 	network string,
 ) (*permit2DepositBranch, string, error) {

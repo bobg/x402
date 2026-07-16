@@ -317,7 +317,7 @@ func TestHashTypedData(t *testing.T) {
 			},
 		}
 
-		message := map[string]interface{}{
+		message := map[string]any{
 			"content": "Hello, world!",
 		}
 
@@ -341,15 +341,15 @@ func TestHashTypedData(t *testing.T) {
 
 		types := evm.GetPermit2EIP712Types()
 
-		message := map[string]interface{}{
-			"permitted": map[string]interface{}{
+		message := map[string]any{
+			"permitted": map[string]any{
 				"token":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
 				"amount": big.NewInt(1000000),
 			},
 			"spender":  evm.X402ExactPermit2ProxyAddress,
 			"nonce":    big.NewInt(1),
 			"deadline": big.NewInt(9999999999),
-			"witness": map[string]interface{}{
+			"witness": map[string]any{
 				"to":         "0x9876543210987654321098765432109876543210",
 				"validAfter": big.NewInt(0),
 			},

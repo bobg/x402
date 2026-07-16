@@ -24,7 +24,7 @@ func reqsFor(network string) types.PaymentRequirements {
 		PayTo:   "0x3333333333333333333333333333333333333333",
 		Asset:   "0x5555555555555555555555555555555555555555",
 		Amount:  "100",
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"receiverAuthorizer": "0x4444444444444444444444444444444444444444",
 		},
 	}
@@ -179,7 +179,7 @@ func TestExecuteRefundWithSignature_NoBalance(t *testing.T) {
 	cfg.ReceiverAuthorizer = "0xauthorizer"
 	signer := &fakeFacilitatorSigner{
 		addresses: []string{"0xfacilitator"},
-		readContract: func(functionName string, _ ...interface{}) (interface{}, error) {
+		readContract: func(functionName string, _ ...any) (any, error) {
 			if functionName == evm.FunctionTryAggregate {
 				return multicallChannelStateResult(t, big.NewInt(10000), big.NewInt(10000), 0, big.NewInt(0)), nil
 			}
@@ -230,9 +230,9 @@ func TestExecuteRefundWithSignature_BadProvidedClaimSig(t *testing.T) {
 func TestExecuteSettle_SimulationFailed(t *testing.T) {
 	signer := &fakeFacilitatorSigner{
 		addresses: []string{"0xfacilitator"},
-		readContract: func(functionName string, _ ...interface{}) (interface{}, error) {
+		readContract: func(functionName string, _ ...any) (any, error) {
 			if functionName == "receivers" {
-				return []interface{}{big.NewInt(2500), big.NewInt(0)}, nil
+				return []any{big.NewInt(2500), big.NewInt(0)}, nil
 			}
 			return nil, errors.New("revert")
 		},
@@ -254,9 +254,9 @@ func TestExecuteSettle_SimulationFailed(t *testing.T) {
 func TestExecuteSettle_NothingToSettle(t *testing.T) {
 	signer := &fakeFacilitatorSigner{
 		addresses: []string{"0xfacilitator"},
-		readContract: func(functionName string, _ ...interface{}) (interface{}, error) {
+		readContract: func(functionName string, _ ...any) (any, error) {
 			if functionName == "receivers" {
-				return []interface{}{big.NewInt(2500), big.NewInt(2500)}, nil
+				return []any{big.NewInt(2500), big.NewInt(2500)}, nil
 			}
 			return nil, errors.New("unexpected rpc")
 		},
@@ -599,7 +599,7 @@ func TestBuildRefundResponse(t *testing.T) {
 	if _, hasLegacy := resp.Extra["refund"]; hasLegacy {
 		t.Fatalf("extra.refund must NOT be emitted; got %+v", resp.Extra)
 	}
-	cs, ok := resp.Extra["channelState"].(map[string]interface{})
+	cs, ok := resp.Extra["channelState"].(map[string]any)
 	if !ok {
 		t.Fatalf("extra.channelState missing or wrong shape: %+v", resp.Extra)
 	}
@@ -719,7 +719,7 @@ func TestBuildVoucherClaimArgs_Length(t *testing.T) {
 	// The result is a slice of unexported struct values; assert via reflection.
 	if v, ok := out.([]struct {
 		Voucher struct {
-			Channel            interface{}
+			Channel            any
 			MaxClaimableAmount *big.Int
 		}
 		Signature    []byte

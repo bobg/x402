@@ -18,7 +18,7 @@ var (
 //
 // Returns the info if the extension is present and contains the required
 // client-populated fields, or nil if not present or incomplete.
-func ExtractInfo(extensions map[string]interface{}) (*Info, error) {
+func ExtractInfo(extensions map[string]any) (*Info, error) {
 	if extensions == nil {
 		return nil, nil
 	}

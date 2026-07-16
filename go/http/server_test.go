@@ -272,7 +272,7 @@ func TestBuildPaymentRequirementsFromOptionsPreservesOptionExtra(t *testing.T) {
 					PayTo:   "0xtest",
 					Price:   "$1.00",
 					Network: "eip155:1",
-					Extra: map[string]interface{}{
+					Extra: map[string]any{
 						"assetTransferMethod": "permit2",
 						"merchantNote":        "route-level-extra",
 					},
@@ -451,14 +451,14 @@ func TestProcessHTTPRequestWithPaymentVerified(t *testing.T) {
 		Amount:            "1000000",
 		PayTo:             "0xtest",
 		MaxTimeoutSeconds: 300,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"resourceUrl": "http://example.com/api",
 		},
 	}
 
 	paymentPayload := x402.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 		Accepted:    acceptedRequirements,
 	}
 
@@ -489,7 +489,7 @@ func TestProcessHTTPRequestWithPaymentVerified(t *testing.T) {
 			if result.Response.Body != nil {
 				if bodyStr, ok := result.Response.Body.(string); ok {
 					errMsg = bodyStr
-				} else if bodyJSON, ok := result.Response.Body.(map[string]interface{}); ok {
+				} else if bodyJSON, ok := result.Response.Body.(map[string]any); ok {
 					if jsonBytes, err := json.Marshal(bodyJSON); err == nil {
 						errMsg = string(jsonBytes)
 					}
@@ -537,7 +537,7 @@ func TestProcessSettlement(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Test settlement processing
@@ -584,7 +584,7 @@ func TestProcessSettlement_Failure(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	result := server.ProcessSettlement(ctx, payload, requirements, nil, nil, nil)
@@ -600,7 +600,7 @@ func TestProcessSettlement_Failure(t *testing.T) {
 	if result.Response.Status != 402 {
 		t.Errorf("Expected status 402, got %d", result.Response.Status)
 	}
-	body, ok := result.Response.Body.(map[string]interface{})
+	body, ok := result.Response.Body.(map[string]any)
 	if !ok || len(body) != 0 {
 		t.Errorf("Expected empty body {}, got %v", result.Response.Body)
 	}
@@ -634,7 +634,7 @@ func TestProcessSettlement_OverridesFromTransportContext(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	t.Run("reads overrides from response headers", func(t *testing.T) {
@@ -1212,7 +1212,7 @@ func (m *mockEnricherSchemeServer) EnrichPaymentRequiredResponse(ctx x402.Paymen
 	m.lastPayloadSeen = ctx.PaymentPayload != nil
 	for i := range ctx.Requirements {
 		if ctx.Requirements[i].Extra == nil {
-			ctx.Requirements[i].Extra = map[string]interface{}{}
+			ctx.Requirements[i].Extra = map[string]any{}
 		}
 		ctx.Requirements[i].Extra["EnrichedBy"] = "mock-enricher"
 	}
@@ -1251,7 +1251,7 @@ func TestProcessHTTPRequest_VerifyFailureRunsEnricherWithPayload(t *testing.T) {
 
 	pp := x402.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 		Accepted: x402.PaymentRequirements{
 			Scheme: "exact", Network: "eip155:1", Asset: "USDC",
 			Amount: "1000000", PayTo: "0xtest", MaxTimeoutSeconds: 300,
@@ -1281,7 +1281,7 @@ func TestProcessHTTPRequest_VerifyFailureRunsEnricherWithPayload(t *testing.T) {
 	}
 }
 
-func mustMarshal(t *testing.T, v interface{}) []byte {
+func mustMarshal(t *testing.T, v any) []byte {
 	t.Helper()
 	b, err := json.Marshal(v)
 	if err != nil {
@@ -1576,7 +1576,7 @@ func TestOnProtectedRequest_UnmatchedRoute_HookNotCalled(t *testing.T) {
 func TestRegisterExtension_ProtectedRequestHookScopedToDeclaredRoutes(t *testing.T) {
 	routes := RoutesConfig{
 		"GET /with-extension": {
-			Extensions: map[string]interface{}{"test-extension": map[string]interface{}{}},
+			Extensions: map[string]any{"test-extension": map[string]any{}},
 		},
 		"GET /without-extension": {},
 	}
@@ -1648,7 +1648,7 @@ type testProtectedRequestExtension struct {
 
 func (e testProtectedRequestExtension) Key() string { return e.key }
 
-func (e testProtectedRequestExtension) EnrichDeclaration(declaration interface{}, _ interface{}) interface{} {
+func (e testProtectedRequestExtension) EnrichDeclaration(declaration any, _ any) any {
 	return declaration
 }
 

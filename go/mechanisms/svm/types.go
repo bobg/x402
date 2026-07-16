@@ -76,14 +76,14 @@ type ClientConfig struct {
 }
 
 // ToMap converts an ExactSvmPayload to a map for JSON marshaling
-func (p *ExactSvmPayload) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (p *ExactSvmPayload) ToMap() map[string]any {
+	return map[string]any{
 		"transaction": p.Transaction,
 	}
 }
 
 // PayloadFromMap creates an ExactSvmPayload from a map
-func PayloadFromMap(data map[string]interface{}) (*ExactSvmPayload, error) {
+func PayloadFromMap(data map[string]any) (*ExactSvmPayload, error) {
 	// Try to convert to JSON and back for type safety
 	jsonBytes, err := json.Marshal(data)
 	if err != nil {

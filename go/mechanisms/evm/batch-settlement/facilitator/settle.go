@@ -113,7 +113,7 @@ func readReceiverSettlementTotals(
 		return nil, nil, err
 	}
 
-	outputs, ok := raw.([]interface{})
+	outputs, ok := raw.([]any)
 	if !ok || len(outputs) < 2 {
 		return nil, nil, fmt.Errorf("receivers returned %T, want two uint128 values", raw)
 	}

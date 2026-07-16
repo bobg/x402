@@ -180,8 +180,8 @@ func (w *PaymentWrapper) Wrap(handler ToolHandler) ToolHandler {
 }
 
 // parseArgsFromRequest extracts arguments from the request as map[string]interface{}.
-func parseArgsFromRequest(request *mcp.CallToolRequest) map[string]interface{} {
-	args := make(map[string]interface{})
+func parseArgsFromRequest(request *mcp.CallToolRequest) map[string]any {
+	args := make(map[string]any)
 	if request.Params.Arguments != nil {
 		if err := json.Unmarshal(request.Params.Arguments, &args); err != nil {
 			return args
@@ -233,7 +233,7 @@ func (w *PaymentWrapper) settlementFailedResult(errorMsg string) *mcp.CallToolRe
 }
 
 // extractPaymentFromRequest extracts x402/payment from the request's _meta.
-func extractPaymentFromRequest(request *mcp.CallToolRequest) interface{} {
+func extractPaymentFromRequest(request *mcp.CallToolRequest) any {
 	meta := request.Params.Meta
 	if meta == nil {
 		return nil

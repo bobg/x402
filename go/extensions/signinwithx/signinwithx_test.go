@@ -466,7 +466,7 @@ func TestNewUniversalEVMVerifierSupportsEIP1271(t *testing.T) {
 }
 
 type testFacilitatorSigner struct {
-	readContractResult interface{}
+	readContractResult any
 	readContractError  error
 	getCodeResult      []byte
 	getCodeError       error
@@ -481,8 +481,8 @@ func (s *testFacilitatorSigner) ReadContract(
 	string,
 	[]byte,
 	string,
-	...interface{},
-) (interface{}, error) {
+	...any,
+) (any, error) {
 	if s.readContractError != nil {
 		return nil, s.readContractError
 	}
@@ -495,7 +495,7 @@ func (s *testFacilitatorSigner) VerifyTypedData(
 	evm.TypedDataDomain,
 	map[string][]evm.TypedDataField,
 	string,
-	map[string]interface{},
+	map[string]any,
 	[]byte,
 ) (bool, error) {
 	return false, errors.New("not implemented")
@@ -507,7 +507,7 @@ func (s *testFacilitatorSigner) WriteContract(
 	[]byte,
 	string,
 	[]byte,
-	...interface{},
+	...any,
 ) (string, error) {
 	return "", errors.New("not implemented")
 }

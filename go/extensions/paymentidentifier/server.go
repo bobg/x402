@@ -13,9 +13,9 @@ func (e *paymentIdentifierResourceServerExtension) Key() string {
 // Unlike bazaar which needs to enrich with HTTP method, payment-identifier
 // has no dynamic content that depends on the transport context.
 func (e *paymentIdentifierResourceServerExtension) EnrichDeclaration(
-	declaration interface{},
-	transportContext interface{},
-) interface{} {
+	declaration any,
+	transportContext any,
+) any {
 	// No enrichment needed - the declaration is static
 	return declaration
 }

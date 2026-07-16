@@ -29,8 +29,8 @@ func TestNewx402HTTPClient(t *testing.T) {
 func TestPaymentRoundTripper_OnPaymentRequiredHeaderRetry(t *testing.T) {
 	required := types.PaymentRequired{
 		X402Version: 2,
-		Extensions: map[string]interface{}{
-			"sign-in-with-x": map[string]interface{}{"info": map[string]interface{}{"nonce": "abc"}},
+		Extensions: map[string]any{
+			"sign-in-with-x": map[string]any{"info": map[string]any{"nonce": "abc"}},
 		},
 		Accepts: []types.PaymentRequirements{
 			{Scheme: "exact", Network: "eip155:1"},
@@ -130,8 +130,8 @@ func TestPaymentRoundTripper_OnPaymentRequiredHookSkippedWithoutHeaders(t *testi
 func TestPaymentRoundTripper_RegisteredExtensionHookRetry(t *testing.T) {
 	required := types.PaymentRequired{
 		X402Version: 2,
-		Extensions: map[string]interface{}{
-			"test-extension": map[string]interface{}{"info": map[string]interface{}{"nonce": "abc"}},
+		Extensions: map[string]any{
+			"test-extension": map[string]any{"info": map[string]any{"nonce": "abc"}},
 		},
 		Accepts: []types.PaymentRequirements{
 			{Scheme: "exact", Network: "eip155:1"},
@@ -190,8 +190,8 @@ func TestPaymentRoundTripper_RegisteredExtensionHookRetry(t *testing.T) {
 func TestPaymentRoundTripper_RegisteredExtensionHookSkippedWithoutDeclaration(t *testing.T) {
 	required := types.PaymentRequired{
 		X402Version: 2,
-		Extensions: map[string]interface{}{
-			"other-extension": map[string]interface{}{},
+		Extensions: map[string]any{
+			"other-extension": map[string]any{},
 		},
 		Accepts: []types.PaymentRequirements{
 			{Scheme: "unsupported", Network: "eip155:1"},
@@ -253,7 +253,7 @@ func TestEncodePaymentSignatureHeader(t *testing.T) {
 					Scheme:  "exact",
 					Network: "eip155:1",
 				},
-				Payload: map[string]interface{}{"sig": "test"},
+				Payload: map[string]any{"sig": "test"},
 			},
 			expected: "PAYMENT-SIGNATURE",
 		},
@@ -265,7 +265,7 @@ func TestEncodePaymentSignatureHeader(t *testing.T) {
 					Scheme:  "exact",
 					Network: "eip155:1",
 				},
-				Payload: map[string]interface{}{"sig": "test"},
+				Payload: map[string]any{"sig": "test"},
 			},
 			expected: "X-PAYMENT",
 		},
@@ -469,8 +469,8 @@ func TestEncodePaymentResponseHeader_ChannelStateOrder(t *testing.T) {
 		Transaction: "0xtx",
 		Network:     "eip155:1",
 		Amount:      "1000",
-		Extra: map[string]interface{}{
-			"channelState": map[string]interface{}{
+		Extra: map[string]any{
+			"channelState": map[string]any{
 				"balance":                 "5000",
 				"channelId":               "0xchan",
 				"chargedCumulativeAmount": "3000",
@@ -685,7 +685,7 @@ func (m *mockSchemeClient) Scheme() string {
 func (m *mockSchemeClient) CreatePaymentPayload(ctx context.Context, requirements types.PaymentRequirements) (types.PaymentPayload, error) {
 	return types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"mock": "payload"},
+		Payload:     map[string]any{"mock": "payload"},
 	}, nil
 }
 
@@ -705,7 +705,7 @@ func (m *hookSchemeClient) CreatePaymentPayload(ctx context.Context, requirement
 	m.createPayloadCnt++
 	return types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"voucher": m.createPayloadCnt},
+		Payload:     map[string]any{"voucher": m.createPayloadCnt},
 	}, nil
 }
 
@@ -766,7 +766,7 @@ func TestPaymentRoundTripper_DispatchesOnPaymentResponseOnSuccess(t *testing.T) 
 			Success:     true,
 			Transaction: "0xtx",
 			Network:     "eip155:1",
-			Extra:       map[string]interface{}{"channelId": "0xabc", "balance": "999"},
+			Extra:       map[string]any{"channelId": "0xabc", "balance": "999"},
 		}))
 		w.WriteHeader(http.StatusOK)
 	}))

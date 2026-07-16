@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -33,9 +34,9 @@ func mockSolanaRPCHandler(t *testing.T, blockhashFunc func() string) http.Handle
 func mockSolanaRPCHandlerWithAccountInfoCount(t *testing.T, blockhashFunc func() string, accountInfoCalls *int32) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Method string        `json:"method"`
-			ID     interface{}   `json:"id"`
-			Params []interface{} `json:"params"`
+			Method string `json:"method"`
+			ID     any    `json:"id"`
+			Params []any  `json:"params"`
 		}
 
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -44,8 +45,8 @@ func mockSolanaRPCHandlerWithAccountInfoCount(t *testing.T, blockhashFunc func()
 
 		w.Header().Set("Content-Type", "application/json")
 
-		writeResult := func(result interface{}) {
-			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		writeResult := func(result any) {
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"jsonrpc": "2.0",
 				"id":      req.ID,
 				"result":  result,
@@ -53,10 +54,10 @@ func mockSolanaRPCHandlerWithAccountInfoCount(t *testing.T, blockhashFunc func()
 		}
 
 		writeError := func(code int, message string) {
-			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"jsonrpc": "2.0",
 				"id":      req.ID,
-				"error": map[string]interface{}{
+				"error": map[string]any{
 					"code":    code,
 					"message": message,
 				},
@@ -66,9 +67,9 @@ func mockSolanaRPCHandlerWithAccountInfoCount(t *testing.T, blockhashFunc func()
 		switch req.Method {
 		case "getLatestBlockhash":
 			blockhash := blockhashFunc()
-			writeResult(map[string]interface{}{
-				"context": map[string]interface{}{"slot": 1234},
-				"value": map[string]interface{}{
+			writeResult(map[string]any{
+				"context": map[string]any{"slot": 1234},
+				"value": map[string]any{
 					"blockhash":            blockhash,
 					"lastValidBlockHeight": 12345678,
 				},
@@ -97,10 +98,10 @@ func mockSolanaRPCHandlerWithAccountInfoCount(t *testing.T, blockhashFunc func()
 			}
 
 			mintDataB64 := base64.StdEncoding.EncodeToString(buf.Bytes())
-			writeResult(map[string]interface{}{
-				"context": map[string]interface{}{"slot": 1234},
-				"value": map[string]interface{}{
-					"data":       []interface{}{mintDataB64, "base64"},
+			writeResult(map[string]any{
+				"context": map[string]any{"slot": 1234},
+				"value": map[string]any{
+					"data":       []any{mintDataB64, "base64"},
 					"executable": false,
 					"lamports":   1000000000,
 					"owner":      solana.TokenProgramID.String(),
@@ -184,7 +185,7 @@ func TestMintMetadataCacheAvoidsRepeatedMintRPC(t *testing.T) {
 		Amount:            "100000",
 		PayTo:             solana.NewWallet().PublicKey().String(),
 		MaxTimeoutSeconds: 3600,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"feePayer": solana.NewWallet().PublicKey().String(),
 		},
 	}
@@ -223,7 +224,7 @@ func TestFixedBlockhashProducesDistinctTransactions(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             payTo.String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": feePayer.String(),
 			},
 		}
@@ -286,7 +287,7 @@ func TestFixedBlockhashProducesDistinctTransactions(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             payTo.String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": feePayer.String(),
 			},
 		}
@@ -335,7 +336,7 @@ func TestFixedBlockhashProducesDistinctTransactions(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             payTo.String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": feePayer.String(),
 			},
 		}
@@ -345,7 +346,7 @@ func TestFixedBlockhashProducesDistinctTransactions(t *testing.T) {
 		transactions := make([]string, numConcurrent)
 		var wg sync.WaitGroup
 
-		for i := 0; i < numConcurrent; i++ {
+		for i := range numConcurrent {
 			wg.Add(1)
 			go func(idx int) {
 				defer wg.Done()
@@ -439,7 +440,7 @@ func TestMemoDataIsValidUTF8(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             payTo.String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": feePayer.String(),
 			},
 		}
@@ -507,7 +508,7 @@ func TestMemoInstructionHasNoSigners(t *testing.T) {
 		Amount:            "100000",
 		PayTo:             solana.NewWallet().PublicKey().String(),
 		MaxTimeoutSeconds: 3600,
-		Extra:             map[string]interface{}{"feePayer": solana.NewWallet().PublicKey().String()},
+		Extra:             map[string]any{"feePayer": solana.NewWallet().PublicKey().String()},
 	}
 
 	payload, err := client.CreatePaymentPayload(context.Background(), requirements)
@@ -543,7 +544,7 @@ func TestSellerMemo(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             solana.NewWallet().PublicKey().String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": solana.NewWallet().PublicKey().String(),
 				"memo":     sellerMemo,
 			},
@@ -586,7 +587,7 @@ func TestSellerMemo(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             payTo.String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": feePayer.String(),
 				"memo":     sellerMemo,
 			},
@@ -620,9 +621,9 @@ func TestSellerMemo(t *testing.T) {
 		signer := &mockClientSigner{keypair: solana.NewWallet().PrivateKey}
 		client := NewExactSvmScheme(signer, &svm.ClientConfig{RPCURL: server.URL})
 
-		longMemo := ""
-		for i := 0; i < 257; i++ {
-			longMemo += "x"
+		var longMemo strings.Builder
+		for range 257 {
+			longMemo.WriteString("x")
 		}
 
 		requirements := types.PaymentRequirements{
@@ -632,9 +633,9 @@ func TestSellerMemo(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             solana.NewWallet().PublicKey().String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": solana.NewWallet().PublicKey().String(),
-				"memo":     longMemo,
+				"memo":     longMemo.String(),
 			},
 		}
 
@@ -662,7 +663,7 @@ func TestSellerMemo(t *testing.T) {
 			Amount:            "100000",
 			PayTo:             payTo.String(),
 			MaxTimeoutSeconds: 3600,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"feePayer": feePayer.String(),
 				// no memo
 			},

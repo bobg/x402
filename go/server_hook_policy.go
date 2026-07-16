@@ -2,6 +2,7 @@ package x402
 
 import (
 	"fmt"
+	"maps"
 	"reflect"
 	"strings"
 
@@ -187,7 +188,7 @@ func AssertSettleResponseCoreUnchanged(before SettleResponseCoreSnapshot, after 
 
 // AssertAdditivePayloadEnrichment ensures a scheme's
 // `EnrichSettlementPayload` only ADDS new keys to the existing payload.
-func AssertAdditivePayloadEnrichment(payload, enrichment map[string]interface{}, callerLabel string) error {
+func AssertAdditivePayloadEnrichment(payload, enrichment map[string]any, callerLabel string) error {
 	for key := range enrichment {
 		if _, exists := payload[key]; exists {
 			return fmt.Errorf(`[x402] %s violated settlement payload enrichment policy: %q already exists on the client payload`, callerLabel, key)
@@ -199,35 +200,35 @@ func AssertAdditivePayloadEnrichment(payload, enrichment map[string]interface{},
 // AssertAdditiveSettlementExtra ensures a scheme's
 // `EnrichSettlementResponse` only ADDS new fields to the response extra,
 // recursively for nested plain objects.
-func AssertAdditiveSettlementExtra(extra, enrichment map[string]interface{}, callerLabel string) error {
+func AssertAdditiveSettlementExtra(extra, enrichment map[string]any, callerLabel string) error {
 	return assertAdditiveRecord(extra, enrichment, callerLabel, "extra")
 }
 
 // MergeAdditiveSettlementExtra deep-merges `enrichment` into `extra` after
 // the additive policy has been validated.
-func MergeAdditiveSettlementExtra(extra, enrichment map[string]interface{}) map[string]interface{} {
+func MergeAdditiveSettlementExtra(extra, enrichment map[string]any) map[string]any {
 	return mergeAdditiveRecord(extra, enrichment)
 }
 
 // ----- internal helpers -----
 
-func cloneStringAnyMap(m map[string]interface{}) map[string]interface{} {
+func cloneStringAnyMap(m map[string]any) map[string]any {
 	if m == nil {
 		return nil
 	}
-	out := make(map[string]interface{}, len(m))
+	out := make(map[string]any, len(m))
 	for k, v := range m {
 		out[k] = deepCloneAny(v)
 	}
 	return out
 }
 
-func deepCloneAny(v interface{}) interface{} {
+func deepCloneAny(v any) any {
 	switch t := v.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		return cloneStringAnyMap(t)
-	case []interface{}:
-		out := make([]interface{}, len(t))
+	case []any:
+		out := make([]any, len(t))
 		for i, item := range t {
 			out[i] = deepCloneAny(item)
 		}
@@ -237,12 +238,12 @@ func deepCloneAny(v interface{}) interface{} {
 	}
 }
 
-func isPlainRecord(v interface{}) (map[string]interface{}, bool) {
-	m, ok := v.(map[string]interface{})
+func isPlainRecord(v any) (map[string]any, bool) {
+	m, ok := v.(map[string]any)
 	return m, ok
 }
 
-func assertAdditiveRecord(target, enrichment map[string]interface{}, callerLabel, path string) error {
+func assertAdditiveRecord(target, enrichment map[string]any, callerLabel, path string) error {
 	for key, enrichmentValue := range enrichment {
 		nextPath := fmt.Sprintf("%s[%q]", path, key)
 		targetValue, exists := target[key]
@@ -262,11 +263,9 @@ func assertAdditiveRecord(target, enrichment map[string]interface{}, callerLabel
 	return nil
 }
 
-func mergeAdditiveRecord(target, enrichment map[string]interface{}) map[string]interface{} {
-	merged := make(map[string]interface{}, len(target)+len(enrichment))
-	for k, v := range target {
-		merged[k] = v
-	}
+func mergeAdditiveRecord(target, enrichment map[string]any) map[string]any {
+	merged := make(map[string]any, len(target)+len(enrichment))
+	maps.Copy(merged, target)
 	for key, enrichmentValue := range enrichment {
 		targetValue, exists := merged[key]
 		if exists {

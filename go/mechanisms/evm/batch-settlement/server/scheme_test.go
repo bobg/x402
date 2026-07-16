@@ -21,7 +21,7 @@ type mockAuthorizerSigner struct {
 }
 
 func (m *mockAuthorizerSigner) Address() string { return m.address }
-func (m *mockAuthorizerSigner) SignTypedData(_ context.Context, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]interface{}) ([]byte, error) {
+func (m *mockAuthorizerSigner) SignTypedData(_ context.Context, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]any) ([]byte, error) {
 	m.calls++
 	return m.sig, m.err
 }
@@ -73,10 +73,10 @@ func TestNewBatchSettlementEvmScheme_ZeroWithdrawDelayFallsBackToMin(t *testing.
 
 func TestParsePrice_AssetAmountMap(t *testing.T) {
 	s := NewBatchSettlementEvmScheme("0xreceiver", nil)
-	got, err := s.ParsePrice(map[string]interface{}{
+	got, err := s.ParsePrice(map[string]any{
 		"amount": "1000",
 		"asset":  "0xtoken",
-		"extra":  map[string]interface{}{"name": "USDC"},
+		"extra":  map[string]any{"name": "USDC"},
 	}, x402.Network("eip155:8453"))
 	if err != nil {
 		t.Fatalf("err: %v", err)
@@ -91,7 +91,7 @@ func TestParsePrice_AssetAmountMap(t *testing.T) {
 
 func TestParsePrice_AssetAmountMap_AmountNotString(t *testing.T) {
 	s := NewBatchSettlementEvmScheme("0xreceiver", nil)
-	_, err := s.ParsePrice(map[string]interface{}{
+	_, err := s.ParsePrice(map[string]any{
 		"amount": 1000,
 		"asset":  "0xtoken",
 	}, x402.Network("eip155:8453"))
@@ -102,7 +102,7 @@ func TestParsePrice_AssetAmountMap_AmountNotString(t *testing.T) {
 
 func TestParsePrice_AssetAmountMap_MissingAsset(t *testing.T) {
 	s := NewBatchSettlementEvmScheme("0xreceiver", nil)
-	_, err := s.ParsePrice(map[string]interface{}{"amount": "1000"}, x402.Network("eip155:8453"))
+	_, err := s.ParsePrice(map[string]any{"amount": "1000"}, x402.Network("eip155:8453"))
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -179,7 +179,7 @@ func TestEnhancePaymentRequirements_FallsBackToFacilitatorAuthorizerInDelegatedM
 		Amount:  "1000",
 	}
 	supported := types.SupportedKind{
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"receiverAuthorizer": "0xCFA51eEAF6B2831d2A7e09829477E88154647cbB",
 		},
 	}
@@ -203,7 +203,7 @@ func TestEnhancePaymentRequirements_LocalAuthorizerWinsOverFacilitator(t *testin
 		Amount:  "1000",
 	}
 	supported := types.SupportedKind{
-		Extra: map[string]interface{}{"receiverAuthorizer": "0xFacilitator"},
+		Extra: map[string]any{"receiverAuthorizer": "0xFacilitator"},
 	}
 	out, err := s.EnhancePaymentRequirements(context.Background(), req, supported, nil)
 	if err != nil {
@@ -223,7 +223,7 @@ func TestEnhancePaymentRequirements_PassesThroughAssetTransferMethod(t *testing.
 		Network: "eip155:8453",
 		Asset:   "0x1234567890abcdef1234567890abcdef12345678",
 		Amount:  "1000",
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"assetTransferMethod": "permit2",
 			"receiverAuthorizer":  "0x4444444444444444444444444444444444444444",
 		},
@@ -243,7 +243,7 @@ func TestEnhancePaymentRequirements_DecimalAmountNormalized(t *testing.T) {
 		Network: "eip155:8453",
 		Asset:   "0x1234567890abcdef1234567890abcdef12345678",
 		Amount:  "1.5",
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"receiverAuthorizer": "0x4444444444444444444444444444444444444444",
 		},
 	}
@@ -456,9 +456,9 @@ func nowMs() int64 {
 func makeBatchedPayload(channelId string) *types.PaymentPayload {
 	return &types.PaymentPayload{
 		X402Version: 2,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"type": "voucher",
-			"voucher": map[string]interface{}{
+			"voucher": map[string]any{
 				"channelId":          channelId,
 				"maxClaimableAmount": "100",
 				"signature":          "0xsig",
@@ -540,7 +540,7 @@ func TestEnrichPaymentRequiredResponse_FromSnapshot(t *testing.T) {
 	reqs := enrich(s, pp, batchsettlement.ErrCumulativeAmountMismatch,
 		[]types.PaymentRequirements{{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}})
 
-	channelState, ok := reqs[0].Extra["channelState"].(map[string]interface{})
+	channelState, ok := reqs[0].Extra["channelState"].(map[string]any)
 	if !ok {
 		t.Fatalf("expected channelState map, got %+v", reqs[0].Extra)
 	}
@@ -553,7 +553,7 @@ func TestEnrichPaymentRequiredResponse_FromSnapshot(t *testing.T) {
 	if channelState["balance"] == "" {
 		t.Fatalf("expected balance present, got %+v", channelState)
 	}
-	voucherState, ok := reqs[0].Extra["voucherState"].(map[string]interface{})
+	voucherState, ok := reqs[0].Extra["voucherState"].(map[string]any)
 	if !ok {
 		t.Fatalf("expected voucherState map, got %+v", reqs[0].Extra)
 	}
@@ -577,7 +577,7 @@ func TestEnrichPaymentRequiredResponse_FallsBackToStorage(t *testing.T) {
 	reqs := enrich(s, pp, batchsettlement.ErrCumulativeAmountMismatch,
 		[]types.PaymentRequirements{{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}})
 
-	state, ok := reqs[0].Extra["channelState"].(map[string]interface{})
+	state, ok := reqs[0].Extra["channelState"].(map[string]any)
 	if !ok {
 		t.Fatalf("expected channelState map from storage fallback, got %+v", reqs[0].Extra)
 	}
@@ -622,7 +622,7 @@ func TestEnrichPaymentRequiredResponse_MissingChannelIdNoOp(t *testing.T) {
 	s := NewBatchSettlementEvmScheme("0xreceiver", nil)
 	pp := &types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"type": "voucher"},
+		Payload:     map[string]any{"type": "voucher"},
 		Accepted:    types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"},
 	}
 	reqs := enrich(s, pp, batchsettlement.ErrCumulativeAmountMismatch,
@@ -636,19 +636,19 @@ func TestExtractChannelIdFromPayload(t *testing.T) {
 	if got := extractChannelIdFromPayload(nil); got != "" {
 		t.Fatalf("nil payload: got %q", got)
 	}
-	if got := extractChannelIdFromPayload(map[string]interface{}{}); got != "" {
+	if got := extractChannelIdFromPayload(map[string]any{}); got != "" {
 		t.Fatalf("missing voucher: got %q", got)
 	}
-	if got := extractChannelIdFromPayload(map[string]interface{}{"voucher": "not-a-map"}); got != "" {
+	if got := extractChannelIdFromPayload(map[string]any{"voucher": "not-a-map"}); got != "" {
 		t.Fatalf("voucher non-map: got %q", got)
 	}
-	if got := extractChannelIdFromPayload(map[string]interface{}{
-		"voucher": map[string]interface{}{"channelId": 123},
+	if got := extractChannelIdFromPayload(map[string]any{
+		"voucher": map[string]any{"channelId": 123},
 	}); got != "" {
 		t.Fatalf("channelId non-string: got %q", got)
 	}
-	if got := extractChannelIdFromPayload(map[string]interface{}{
-		"voucher": map[string]interface{}{"channelId": "0xabcd"},
+	if got := extractChannelIdFromPayload(map[string]any{
+		"voucher": map[string]any{"channelId": "0xabcd"},
 	}); got != "0xabcd" {
 		t.Fatalf("got %q", got)
 	}

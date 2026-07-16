@@ -19,7 +19,7 @@ func IsNotExist(err error) bool {
 // ReadJSONFile reads filePath and unmarshals the JSON into out.
 // Returns (false, nil) if the file does not exist; (true, nil) on success.
 // Other errors (permissions, malformed JSON) are returned as-is.
-func ReadJSONFile(filePath string, out interface{}) (bool, error) {
+func ReadJSONFile(filePath string, out any) (bool, error) {
 	raw, err := os.ReadFile(filePath)
 	if err != nil {
 		if IsNotExist(err) {
@@ -35,7 +35,7 @@ func ReadJSONFile(filePath string, out interface{}) (bool, error) {
 
 // WriteJSONAtomic writes value as JSON to filePath atomically (write to temp file
 // in the same directory, then rename). Creates parent directories as needed.
-func WriteJSONAtomic(filePath string, value interface{}) error {
+func WriteJSONAtomic(filePath string, value any) error {
 	dir := filepath.Dir(filePath)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return fmt.Errorf("mkdir %s: %w", dir, err)

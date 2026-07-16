@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -51,9 +52,7 @@ func mcpToolResultToCallToolResult(r MCPToolResult) *mcp.CallToolResult {
 	}
 	if len(r.Meta) > 0 {
 		result.Meta = mcp.Meta{}
-		for k, v := range r.Meta {
-			result.Meta[k] = v
-		}
+		maps.Copy(result.Meta, r.Meta)
 	}
 	if r.StructuredContent != nil {
 		result.StructuredContent = r.StructuredContent
@@ -75,7 +74,7 @@ func TestX402MCPClient_CallTool_FreeTool(t *testing.T) {
 	x402Client := NewX402MCPClient(mockMCPCaller, paymentClient, Options{})
 
 	ctx := context.Background()
-	result, err := x402Client.CallTool(ctx, "ping", map[string]interface{}{})
+	result, err := x402Client.CallTool(ctx, "ping", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -105,7 +104,7 @@ func TestX402MCPClient_CallTool_PaymentRequired(t *testing.T) {
 
 	// Create result with payment required
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -127,7 +126,7 @@ func TestX402MCPClient_CallTool_PaymentRequired(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err == nil {
 		t.Fatal("Expected error for payment required")
 	}
@@ -186,7 +185,7 @@ func (m *mockSchemeNetworkClient) CreatePaymentPayload(ctx context.Context, requ
 	return types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{"signature": "0xmock"},
+		Payload:     map[string]any{"signature": "0xmock"},
 	}, nil
 }
 
@@ -260,8 +259,8 @@ func TestX402MCPClient_CallToolWithPayment(t *testing.T) {
 				{Type: "text", Text: "success"},
 			},
 			IsError: false,
-			Meta: map[string]interface{}{
-				MCP_PAYMENT_RESPONSE_META_KEY: map[string]interface{}{
+			Meta: map[string]any{
+				MCP_PAYMENT_RESPONSE_META_KEY: map[string]any{
 					"success":     true,
 					"transaction": "0xtxhash123",
 					"network":     "eip155:84532",
@@ -275,13 +274,13 @@ func TestX402MCPClient_CallToolWithPayment(t *testing.T) {
 
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "0x123",
 		},
 	}
 
 	ctx := context.Background()
-	result, err := x402Client.CallToolWithPayment(ctx, "paid_tool", map[string]interface{}{"arg": "value"}, payload)
+	result, err := x402Client.CallToolWithPayment(ctx, "paid_tool", map[string]any{"arg": "value"}, payload)
 
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -311,8 +310,8 @@ func TestX402MCPClient_CallToolWithPayment_AfterPaymentHook(t *testing.T) {
 				{Type: "text", Text: "success"},
 			},
 			IsError: false,
-			Meta: map[string]interface{}{
-				MCP_PAYMENT_RESPONSE_META_KEY: map[string]interface{}{
+			Meta: map[string]any{
+				MCP_PAYMENT_RESPONSE_META_KEY: map[string]any{
 					"success":     true,
 					"transaction": "0xtxhash123",
 					"network":     "eip155:84532",
@@ -338,13 +337,13 @@ func TestX402MCPClient_CallToolWithPayment_AfterPaymentHook(t *testing.T) {
 
 	payload := types.PaymentPayload{
 		X402Version: 2,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "0x123",
 		},
 	}
 
 	ctx := context.Background()
-	_, err := x402Client.CallToolWithPayment(ctx, "paid_tool", map[string]interface{}{}, payload)
+	_, err := x402Client.CallToolWithPayment(ctx, "paid_tool", map[string]any{}, payload)
 
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -377,10 +376,10 @@ func TestX402MCPClient_GetToolPaymentRequirements(t *testing.T) {
 				{Type: "text", Text: string(paymentRequiredBytes)},
 			},
 			IsError: true,
-			StructuredContent: map[string]interface{}{
+			StructuredContent: map[string]any{
 				"x402Version": 2,
-				"accepts": []interface{}{
-					map[string]interface{}{
+				"accepts": []any{
+					map[string]any{
 						"scheme":  "exact",
 						"network": "eip155:84532",
 						"amount":  "1000",
@@ -396,7 +395,7 @@ func TestX402MCPClient_GetToolPaymentRequirements(t *testing.T) {
 	x402Client := NewX402MCPClient(mockMCPCaller, paymentClient, Options{})
 
 	ctx := context.Background()
-	result, err := x402Client.GetToolPaymentRequirements(ctx, "paid_tool", map[string]interface{}{})
+	result, err := x402Client.GetToolPaymentRequirements(ctx, "paid_tool", map[string]any{})
 
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
@@ -436,7 +435,7 @@ func TestX402MCPClient_CallTool_AutoPaymentE2E(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -455,8 +454,8 @@ func TestX402MCPClient_CallTool_AutoPaymentE2E(t *testing.T) {
 					{Type: "text", Text: "success"},
 				},
 				IsError: false,
-				Meta: map[string]interface{}{
-					MCP_PAYMENT_RESPONSE_META_KEY: map[string]interface{}{
+				Meta: map[string]any{
+					MCP_PAYMENT_RESPONSE_META_KEY: map[string]any{
 						"success":     true,
 						"transaction": "0xtxhash",
 						"network":     "eip155:84532",
@@ -475,7 +474,7 @@ func TestX402MCPClient_CallTool_AutoPaymentE2E(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	result, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	result, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -504,7 +503,7 @@ func TestX402MCPClient_CallTool_SelectsSupportedNonFirstAccept(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -515,8 +514,8 @@ func TestX402MCPClient_CallTool_SelectsSupportedNonFirstAccept(t *testing.T) {
 			{
 				Content: []MCPContentItem{{Type: "text", Text: "success"}},
 				IsError: false,
-				Meta: map[string]interface{}{
-					MCP_PAYMENT_RESPONSE_META_KEY: map[string]interface{}{
+				Meta: map[string]any{
+					MCP_PAYMENT_RESPONSE_META_KEY: map[string]any{
 						"success":     true,
 						"transaction": "0xtxhash",
 						"network":     "eip155:84532",
@@ -535,7 +534,7 @@ func TestX402MCPClient_CallTool_SelectsSupportedNonFirstAccept(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	result, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	result, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -563,7 +562,7 @@ func TestX402MCPClient_CallTool_HookAbort(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -589,7 +588,7 @@ func TestX402MCPClient_CallTool_HookAbort(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err == nil {
 		t.Fatal("Expected error from hook abort")
 	}
@@ -615,7 +614,7 @@ func TestX402MCPClient_CallTool_HookCustomPayment(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -631,8 +630,8 @@ func TestX402MCPClient_CallTool_HookCustomPayment(t *testing.T) {
 					{Type: "text", Text: "success from custom payment"},
 				},
 				IsError: false,
-				Meta: map[string]interface{}{
-					MCP_PAYMENT_RESPONSE_META_KEY: map[string]interface{}{
+				Meta: map[string]any{
+					MCP_PAYMENT_RESPONSE_META_KEY: map[string]any{
 						"success":     true,
 						"transaction": "0xcustom",
 						"network":     "eip155:84532",
@@ -660,14 +659,14 @@ func TestX402MCPClient_CallTool_HookCustomPayment(t *testing.T) {
 			Asset:   "USDC",
 			PayTo:   "0xrecipient",
 		},
-		Payload: map[string]interface{}{"signature": "0xcustom_sig"},
+		Payload: map[string]any{"signature": "0xcustom_sig"},
 	}
 	x402Client.OnPaymentRequired(func(ctx PaymentRequiredContext) (*PaymentRequiredHookResult, error) {
 		return &PaymentRequiredHookResult{Payment: &customPayload}, nil
 	})
 
 	ctx := context.Background()
-	result, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	result, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -692,7 +691,7 @@ func TestX402MCPClient_CallTool_OnPaymentRequestedApproved(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -726,7 +725,7 @@ func TestX402MCPClient_CallTool_OnPaymentRequestedApproved(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -751,7 +750,7 @@ func TestX402MCPClient_CallTool_OnPaymentRequestedDenied(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -775,7 +774,7 @@ func TestX402MCPClient_CallTool_OnPaymentRequestedDenied(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err == nil {
 		t.Fatal("Expected error when payment denied")
 	}
@@ -801,7 +800,7 @@ func TestX402MCPClient_CallTool_BeforePaymentHookCalled(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -839,7 +838,7 @@ func TestX402MCPClient_CallTool_BeforePaymentHookCalled(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
@@ -864,7 +863,7 @@ func TestX402MCPClient_CallTool_BeforePaymentHookError(t *testing.T) {
 	}
 
 	structuredBytes, _ := json.Marshal(paymentRequired)
-	var structuredContent map[string]interface{}
+	var structuredContent map[string]any
 	if err := json.Unmarshal(structuredBytes, &structuredContent); err != nil {
 		t.Fatalf("Failed to unmarshal structured content: %v", err)
 	}
@@ -889,7 +888,7 @@ func TestX402MCPClient_CallTool_BeforePaymentHookError(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "paid_tool", map[string]any{})
 	if err == nil {
 		t.Fatal("Expected error from before payment hook")
 	}
@@ -907,7 +906,7 @@ func TestX402MCPClient_CallTool_UnderlyingError(t *testing.T) {
 	x402Client := NewX402MCPClient(mockMCPCaller, paymentClient, Options{})
 
 	ctx := context.Background()
-	_, err := x402Client.CallTool(ctx, "test_tool", map[string]interface{}{})
+	_, err := x402Client.CallTool(ctx, "test_tool", map[string]any{})
 	if err == nil {
 		t.Fatal("Expected error from underlying client")
 	}

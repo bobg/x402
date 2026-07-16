@@ -113,7 +113,7 @@ func ExecuteClaimWithSignature(
 }
 
 // buildVoucherClaimArgs builds the Solidity-compatible VoucherClaim[] argument for claim calls.
-func buildVoucherClaimArgs(claims []batchsettlement.BatchSettlementVoucherClaim) interface{} {
+func buildVoucherClaimArgs(claims []batchsettlement.BatchSettlementVoucherClaim) any {
 	type VoucherStruct struct {
 		Channel            ContractChannelConfigTuple
 		MaxClaimableAmount *big.Int

@@ -7,46 +7,46 @@ import (
 // PaymentPayload represents a v2 payment payload structure
 // V2 has accepted field with nested scheme/network/requirements
 type PaymentPayload struct {
-	X402Version int                    `json:"x402Version"`
-	Payload     map[string]interface{} `json:"payload"`
-	Accepted    PaymentRequirements    `json:"accepted"`
-	Resource    *ResourceInfo          `json:"resource,omitempty"`
-	Extensions  map[string]interface{} `json:"extensions,omitempty"`
+	X402Version int                 `json:"x402Version"`
+	Payload     map[string]any      `json:"payload"`
+	Accepted    PaymentRequirements `json:"accepted"`
+	Resource    *ResourceInfo       `json:"resource,omitempty"`
+	Extensions  map[string]any      `json:"extensions,omitempty"`
 }
 
 // PaymentPayloadView interface implementation for V2
-func (p PaymentPayload) GetVersion() int                    { return p.X402Version }
-func (p PaymentPayload) GetScheme() string                  { return p.Accepted.Scheme }
-func (p PaymentPayload) GetNetwork() string                 { return p.Accepted.Network }
-func (p PaymentPayload) GetPayload() map[string]interface{} { return p.Payload }
+func (p PaymentPayload) GetVersion() int            { return p.X402Version }
+func (p PaymentPayload) GetScheme() string          { return p.Accepted.Scheme }
+func (p PaymentPayload) GetNetwork() string         { return p.Accepted.Network }
+func (p PaymentPayload) GetPayload() map[string]any { return p.Payload }
 
 // PaymentRequirements represents v2 payment requirements structure
 type PaymentRequirements struct {
-	Scheme            string                 `json:"scheme"`
-	Network           string                 `json:"network"`
-	Asset             string                 `json:"asset"`
-	Amount            string                 `json:"amount"`
-	PayTo             string                 `json:"payTo"`
-	MaxTimeoutSeconds int                    `json:"maxTimeoutSeconds"`
-	Extra             map[string]interface{} `json:"extra,omitempty"`
+	Scheme            string         `json:"scheme"`
+	Network           string         `json:"network"`
+	Asset             string         `json:"asset"`
+	Amount            string         `json:"amount"`
+	PayTo             string         `json:"payTo"`
+	MaxTimeoutSeconds int            `json:"maxTimeoutSeconds"`
+	Extra             map[string]any `json:"extra,omitempty"`
 }
 
 // PaymentRequirementsView interface implementation for V2
-func (r PaymentRequirements) GetScheme() string                { return r.Scheme }
-func (r PaymentRequirements) GetNetwork() string               { return r.Network }
-func (r PaymentRequirements) GetAsset() string                 { return r.Asset }
-func (r PaymentRequirements) GetAmount() string                { return r.Amount }
-func (r PaymentRequirements) GetPayTo() string                 { return r.PayTo }
-func (r PaymentRequirements) GetMaxTimeoutSeconds() int        { return r.MaxTimeoutSeconds }
-func (r PaymentRequirements) GetExtra() map[string]interface{} { return r.Extra }
+func (r PaymentRequirements) GetScheme() string         { return r.Scheme }
+func (r PaymentRequirements) GetNetwork() string        { return r.Network }
+func (r PaymentRequirements) GetAsset() string          { return r.Asset }
+func (r PaymentRequirements) GetAmount() string         { return r.Amount }
+func (r PaymentRequirements) GetPayTo() string          { return r.PayTo }
+func (r PaymentRequirements) GetMaxTimeoutSeconds() int { return r.MaxTimeoutSeconds }
+func (r PaymentRequirements) GetExtra() map[string]any  { return r.Extra }
 
 // PaymentRequired represents a v2 402 response structure
 type PaymentRequired struct {
-	X402Version int                    `json:"x402Version"`
-	Error       string                 `json:"error,omitempty"`
-	Resource    *ResourceInfo          `json:"resource,omitempty"`
-	Accepts     []PaymentRequirements  `json:"accepts"`
-	Extensions  map[string]interface{} `json:"extensions,omitempty"`
+	X402Version int                   `json:"x402Version"`
+	Error       string                `json:"error,omitempty"`
+	Resource    *ResourceInfo         `json:"resource,omitempty"`
+	Accepts     []PaymentRequirements `json:"accepts"`
+	Extensions  map[string]any        `json:"extensions,omitempty"`
 }
 
 // ResourceInfo describes the resource being accessed.
@@ -65,10 +65,10 @@ type ResourceInfo struct {
 
 // SupportedKind represents a supported payment configuration
 type SupportedKind struct {
-	X402Version int                    `json:"x402Version"`
-	Scheme      string                 `json:"scheme"`
-	Network     string                 `json:"network"`
-	Extra       map[string]interface{} `json:"extra,omitempty"`
+	X402Version int            `json:"x402Version"`
+	Scheme      string         `json:"scheme"`
+	Network     string         `json:"network"`
+	Extra       map[string]any `json:"extra,omitempty"`
 }
 
 // SupportedResponse describes what payment kinds a facilitator supports

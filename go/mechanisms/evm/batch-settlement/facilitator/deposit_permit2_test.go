@@ -144,7 +144,7 @@ func TestVerifyPermit2_ValidAuthorizationReturnsEmpty(t *testing.T) {
 	// Strict primitive: GetCode → code present → EIP-1271 → isValidSignature returns magic.
 	signer := &fakeFacilitatorSigner{
 		getCode: func(_ string) ([]byte, error) { return []byte{0x60, 0x80}, nil },
-		readContract: func(fn string, _ ...interface{}) (interface{}, error) {
+		readContract: func(fn string, _ ...any) (any, error) {
 			if fn == "isValidSignature" {
 				return [4]byte{0x16, 0x26, 0xba, 0x7e}, nil
 			}

@@ -60,7 +60,7 @@ func (f *ExactEvmScheme) CaipFamily() string {
 
 // GetExtra returns mechanism-specific extra data for the supported kinds endpoint.
 // For EVM, no extra data is needed.
-func (f *ExactEvmScheme) GetExtra(_ x402.Network) map[string]interface{} {
+func (f *ExactEvmScheme) GetExtra(_ x402.Network) map[string]any {
 	return nil
 }
 

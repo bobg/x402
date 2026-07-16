@@ -98,7 +98,7 @@ func CreateBatchedEIP3009DepositPayload(
 		"ReceiveWithAuthorization": batchsettlement.ReceiveAuthorizationTypes["ReceiveWithAuthorization"],
 	}
 
-	erc3009Message := map[string]interface{}{
+	erc3009Message := map[string]any{
 		"from":        signer.Address(),
 		"to":          batchsettlement.ERC3009DepositCollectorAddress,
 		"value":       deposit,

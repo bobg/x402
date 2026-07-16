@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-func validChannelConfigMap() map[string]interface{} {
-	return map[string]interface{}{
+func validChannelConfigMap() map[string]any {
+	return map[string]any{
 		"payer":              "0x1111111111111111111111111111111111111111",
 		"payerAuthorizer":    "0x2222222222222222222222222222222222222222",
 		"receiver":           "0x3333333333333333333333333333333333333333",
@@ -17,23 +17,23 @@ func validChannelConfigMap() map[string]interface{} {
 	}
 }
 
-func validVoucherSubMap() map[string]interface{} {
-	return map[string]interface{}{
+func validVoucherSubMap() map[string]any {
+	return map[string]any{
 		"channelId":          "0xabc",
 		"maxClaimableAmount": "1000",
 		"signature":          "0xsig",
 	}
 }
 
-func validDepositPayloadMap() map[string]interface{} {
-	return map[string]interface{}{
+func validDepositPayloadMap() map[string]any {
+	return map[string]any{
 		"type":          "deposit",
 		"channelConfig": validChannelConfigMap(),
 		"voucher":       validVoucherSubMap(),
-		"deposit": map[string]interface{}{
+		"deposit": map[string]any{
 			"amount": "1000",
-			"authorization": map[string]interface{}{
-				"erc3009Authorization": map[string]interface{}{
+			"authorization": map[string]any{
+				"erc3009Authorization": map[string]any{
 					"validAfter":  "0",
 					"validBefore": "9999999999",
 					"salt":        "0x01",
@@ -44,16 +44,16 @@ func validDepositPayloadMap() map[string]interface{} {
 	}
 }
 
-func validVoucherPayloadMap() map[string]interface{} {
-	return map[string]interface{}{
+func validVoucherPayloadMap() map[string]any {
+	return map[string]any{
 		"type":          "voucher",
 		"channelConfig": validChannelConfigMap(),
 		"voucher":       validVoucherSubMap(),
 	}
 }
 
-func validRefundPayloadMap() map[string]interface{} {
-	return map[string]interface{}{
+func validRefundPayloadMap() map[string]any {
+	return map[string]any{
 		"type":          "refund",
 		"channelConfig": validChannelConfigMap(),
 		"voucher":       validVoucherSubMap(),
@@ -65,15 +65,15 @@ func validRefundPayloadMap() map[string]interface{} {
 func TestIsDepositPayload(t *testing.T) {
 	tests := []struct {
 		name string
-		in   map[string]interface{}
+		in   map[string]any
 		want bool
 	}{
 		{"valid", validDepositPayloadMap(), true},
-		{"wrong type", map[string]interface{}{"type": "voucher", "channelConfig": 1, "voucher": 1, "deposit": 1}, false},
-		{"missing deposit", map[string]interface{}{"type": "deposit", "channelConfig": 1, "voucher": 1}, false},
-		{"missing voucher", map[string]interface{}{"type": "deposit", "channelConfig": 1, "deposit": 1}, false},
-		{"missing channelConfig", map[string]interface{}{"type": "deposit", "voucher": 1, "deposit": 1}, false},
-		{"empty", map[string]interface{}{}, false},
+		{"wrong type", map[string]any{"type": "voucher", "channelConfig": 1, "voucher": 1, "deposit": 1}, false},
+		{"missing deposit", map[string]any{"type": "deposit", "channelConfig": 1, "voucher": 1}, false},
+		{"missing voucher", map[string]any{"type": "deposit", "channelConfig": 1, "deposit": 1}, false},
+		{"missing channelConfig", map[string]any{"type": "deposit", "voucher": 1, "deposit": 1}, false},
+		{"empty", map[string]any{}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -87,13 +87,13 @@ func TestIsDepositPayload(t *testing.T) {
 func TestIsVoucherPayload(t *testing.T) {
 	tests := []struct {
 		name string
-		in   map[string]interface{}
+		in   map[string]any
 		want bool
 	}{
 		{"valid", validVoucherPayloadMap(), true},
-		{"wrong type", map[string]interface{}{"type": "deposit", "channelConfig": 1, "voucher": 1}, false},
-		{"missing config", map[string]interface{}{"type": "voucher", "voucher": 1}, false},
-		{"missing voucher", map[string]interface{}{"type": "voucher", "channelConfig": 1}, false},
+		{"wrong type", map[string]any{"type": "deposit", "channelConfig": 1, "voucher": 1}, false},
+		{"missing config", map[string]any{"type": "voucher", "voucher": 1}, false},
+		{"missing voucher", map[string]any{"type": "voucher", "channelConfig": 1}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -107,12 +107,12 @@ func TestIsVoucherPayload(t *testing.T) {
 func TestIsRefundPayload(t *testing.T) {
 	tests := []struct {
 		name string
-		in   map[string]interface{}
+		in   map[string]any
 		want bool
 	}{
 		{"valid", validRefundPayloadMap(), true},
-		{"wrong type", map[string]interface{}{"type": "voucher", "channelConfig": 1, "voucher": 1}, false},
-		{"missing config", map[string]interface{}{"type": "refund", "voucher": 1}, false},
+		{"wrong type", map[string]any{"type": "voucher", "channelConfig": 1, "voucher": 1}, false},
+		{"missing config", map[string]any{"type": "refund", "voucher": 1}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -126,12 +126,12 @@ func TestIsRefundPayload(t *testing.T) {
 func TestIsClaimPayload(t *testing.T) {
 	tests := []struct {
 		name string
-		in   map[string]interface{}
+		in   map[string]any
 		want bool
 	}{
-		{"valid", map[string]interface{}{"type": "claim", "claims": []interface{}{}}, true},
-		{"wrong type", map[string]interface{}{"type": "settle", "claims": []interface{}{}}, false},
-		{"missing claims", map[string]interface{}{"type": "claim"}, false},
+		{"valid", map[string]any{"type": "claim", "claims": []any{}}, true},
+		{"wrong type", map[string]any{"type": "settle", "claims": []any{}}, false},
+		{"missing claims", map[string]any{"type": "claim"}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -145,13 +145,13 @@ func TestIsClaimPayload(t *testing.T) {
 func TestIsSettlePayload(t *testing.T) {
 	tests := []struct {
 		name string
-		in   map[string]interface{}
+		in   map[string]any
 		want bool
 	}{
-		{"valid", map[string]interface{}{"type": "settle", "receiver": "0x1", "token": "0x2"}, true},
-		{"wrong type", map[string]interface{}{"type": "claim", "receiver": "0x1", "token": "0x2"}, false},
-		{"missing receiver", map[string]interface{}{"type": "settle", "token": "0x2"}, false},
-		{"missing token", map[string]interface{}{"type": "settle", "receiver": "0x1"}, false},
+		{"valid", map[string]any{"type": "settle", "receiver": "0x1", "token": "0x2"}, true},
+		{"wrong type", map[string]any{"type": "claim", "receiver": "0x1", "token": "0x2"}, false},
+		{"missing receiver", map[string]any{"type": "settle", "token": "0x2"}, false},
+		{"missing token", map[string]any{"type": "settle", "receiver": "0x1"}, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -166,7 +166,7 @@ func TestIsEnrichedRefundPayload(t *testing.T) {
 	enriched := validRefundPayloadMap()
 	enriched["amount"] = "100"
 	enriched["refundNonce"] = "0"
-	enriched["claims"] = []interface{}{}
+	enriched["claims"] = []any{}
 	if !IsEnrichedRefundPayload(enriched) {
 		t.Fatal("expected enriched refund to be detected")
 	}
@@ -185,7 +185,7 @@ func TestIsBatchedPayload(t *testing.T) {
 	if !IsBatchedPayload(validRefundPayloadMap()) {
 		t.Fatal("refund map should be batched")
 	}
-	if IsBatchedPayload(map[string]interface{}{"type": "other"}) {
+	if IsBatchedPayload(map[string]any{"type": "other"}) {
 		t.Fatal("unrelated map should not be batched")
 	}
 }
@@ -193,7 +193,7 @@ func TestIsBatchedPayload(t *testing.T) {
 // ---------- ChannelConfigFromMap ----------
 
 func TestChannelConfigFromMap_AllNumericTypes(t *testing.T) {
-	for _, delay := range []interface{}{float64(900), int(900), int64(900)} {
+	for _, delay := range []any{float64(900), int(900), int64(900)} {
 		m := validChannelConfigMap()
 		m["withdrawDelay"] = delay
 		cc, err := ChannelConfigFromMap(m)
@@ -251,14 +251,14 @@ func TestDepositPayloadFromMap_ToMap_RoundTrip(t *testing.T) {
 	if out["type"] != "deposit" {
 		t.Fatalf("ToMap type = %v", out["type"])
 	}
-	voucher := out["voucher"].(map[string]interface{})
+	voucher := out["voucher"].(map[string]any)
 	if voucher["channelId"] != "0xabc" {
 		t.Fatalf("ToMap voucher = %v", voucher)
 	}
 }
 
 func TestDepositPayloadFromMap_MissingDeposit(t *testing.T) {
-	in := map[string]interface{}{
+	in := map[string]any{
 		"type":          "deposit",
 		"channelConfig": validChannelConfigMap(),
 		"voucher":       validVoucherSubMap(),
@@ -269,10 +269,10 @@ func TestDepositPayloadFromMap_MissingDeposit(t *testing.T) {
 }
 
 func TestDepositPayloadFromMap_MissingChannelConfig(t *testing.T) {
-	in := map[string]interface{}{
+	in := map[string]any{
 		"type":    "deposit",
 		"voucher": validVoucherSubMap(),
-		"deposit": map[string]interface{}{"amount": "1"},
+		"deposit": map[string]any{"amount": "1"},
 	}
 	if _, err := DepositPayloadFromMap(in); err == nil {
 		t.Fatal("expected error")
@@ -282,11 +282,11 @@ func TestDepositPayloadFromMap_MissingChannelConfig(t *testing.T) {
 func TestDepositPayloadFromMap_InvalidChannelConfig(t *testing.T) {
 	bad := validChannelConfigMap()
 	delete(bad, "payer")
-	in := map[string]interface{}{
+	in := map[string]any{
 		"type":          "deposit",
 		"channelConfig": bad,
 		"voucher":       validVoucherSubMap(),
-		"deposit":       map[string]interface{}{"amount": "1"},
+		"deposit":       map[string]any{"amount": "1"},
 	}
 	if _, err := DepositPayloadFromMap(in); err == nil {
 		t.Fatal("expected error")
@@ -311,7 +311,7 @@ func TestVoucherPayloadFromMap_ToMap_RoundTrip(t *testing.T) {
 }
 
 func TestVoucherPayloadFromMap_MissingConfig(t *testing.T) {
-	if _, err := VoucherPayloadFromMap(map[string]interface{}{"type": "voucher"}); err == nil {
+	if _, err := VoucherPayloadFromMap(map[string]any{"type": "voucher"}); err == nil {
 		t.Fatal("expected error")
 	}
 }
@@ -319,7 +319,7 @@ func TestVoucherPayloadFromMap_MissingConfig(t *testing.T) {
 func TestVoucherPayloadFromMap_InvalidConfig(t *testing.T) {
 	bad := validChannelConfigMap()
 	delete(bad, "payer")
-	if _, err := VoucherPayloadFromMap(map[string]interface{}{"channelConfig": bad}); err == nil {
+	if _, err := VoucherPayloadFromMap(map[string]any{"channelConfig": bad}); err == nil {
 		t.Fatal("expected error")
 	}
 }
@@ -327,8 +327,8 @@ func TestVoucherPayloadFromMap_InvalidConfig(t *testing.T) {
 // ---------- VoucherClaim & list ----------
 
 func TestVoucherClaimFromMap_ToMap_RoundTrip(t *testing.T) {
-	in := map[string]interface{}{
-		"voucher": map[string]interface{}{
+	in := map[string]any{
+		"voucher": map[string]any{
 			"channel":            validChannelConfigMap(),
 			"maxClaimableAmount": "1000",
 		},
@@ -349,29 +349,29 @@ func TestVoucherClaimFromMap_ToMap_RoundTrip(t *testing.T) {
 }
 
 func TestVoucherClaimFromMap_Errors(t *testing.T) {
-	if _, err := VoucherClaimFromMap(map[string]interface{}{}); err == nil {
+	if _, err := VoucherClaimFromMap(map[string]any{}); err == nil {
 		t.Fatal("expected error: missing voucher")
 	}
-	if _, err := VoucherClaimFromMap(map[string]interface{}{"voucher": map[string]interface{}{}}); err == nil {
+	if _, err := VoucherClaimFromMap(map[string]any{"voucher": map[string]any{}}); err == nil {
 		t.Fatal("expected error: missing channel")
 	}
 	bad := validChannelConfigMap()
 	delete(bad, "payer")
-	if _, err := VoucherClaimFromMap(map[string]interface{}{"voucher": map[string]interface{}{"channel": bad}}); err == nil {
+	if _, err := VoucherClaimFromMap(map[string]any{"voucher": map[string]any{"channel": bad}}); err == nil {
 		t.Fatal("expected error: invalid channel")
 	}
 }
 
 func TestVoucherClaimsFromList_RoundTrip(t *testing.T) {
-	item := map[string]interface{}{
-		"voucher": map[string]interface{}{
+	item := map[string]any{
+		"voucher": map[string]any{
 			"channel":            validChannelConfigMap(),
 			"maxClaimableAmount": "1",
 		},
 		"signature":    "0xs",
 		"totalClaimed": "0",
 	}
-	in := []interface{}{item, item}
+	in := []any{item, item}
 	claims, err := VoucherClaimsFromList(in)
 	if err != nil {
 		t.Fatalf("VoucherClaimsFromList: %v", err)
@@ -386,10 +386,10 @@ func TestVoucherClaimsFromList_RoundTrip(t *testing.T) {
 }
 
 func TestVoucherClaimsFromList_Errors(t *testing.T) {
-	if _, err := VoucherClaimsFromList([]interface{}{"not a map"}); err == nil {
+	if _, err := VoucherClaimsFromList([]any{"not a map"}); err == nil {
 		t.Fatal("expected error")
 	}
-	if _, err := VoucherClaimsFromList([]interface{}{map[string]interface{}{}}); err == nil {
+	if _, err := VoucherClaimsFromList([]any{map[string]any{}}); err == nil {
 		t.Fatal("expected error")
 	}
 }
@@ -397,9 +397,9 @@ func TestVoucherClaimsFromList_Errors(t *testing.T) {
 // ---------- ClaimPayloadFromMap ----------
 
 func TestClaimPayloadFromMap(t *testing.T) {
-	in := map[string]interface{}{
+	in := map[string]any{
 		"type":                     "claim",
-		"claims":                   []interface{}{},
+		"claims":                   []any{},
 		"claimAuthorizerSignature": "0xauth",
 	}
 	p, err := ClaimPayloadFromMap(in)
@@ -409,10 +409,10 @@ func TestClaimPayloadFromMap(t *testing.T) {
 	if p.Type != "claim" || p.ClaimAuthorizerSignature != "0xauth" {
 		t.Fatalf("parsed = %+v", p)
 	}
-	if _, err := ClaimPayloadFromMap(map[string]interface{}{}); err == nil {
+	if _, err := ClaimPayloadFromMap(map[string]any{}); err == nil {
 		t.Fatal("expected error: missing claims")
 	}
-	bad := map[string]interface{}{"claims": []interface{}{"not a map"}}
+	bad := map[string]any{"claims": []any{"not a map"}}
 	if _, err := ClaimPayloadFromMap(bad); err == nil {
 		t.Fatal("expected error: bad claim")
 	}
@@ -421,7 +421,7 @@ func TestClaimPayloadFromMap(t *testing.T) {
 // ---------- SettlePayloadFromMap ----------
 
 func TestSettlePayloadFromMap(t *testing.T) {
-	p, err := SettlePayloadFromMap(map[string]interface{}{"type": "settle", "receiver": "0x1", "token": "0x2"})
+	p, err := SettlePayloadFromMap(map[string]any{"type": "settle", "receiver": "0x1", "token": "0x2"})
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
@@ -433,7 +433,7 @@ func TestSettlePayloadFromMap(t *testing.T) {
 // ---------- EnrichedRefundPayloadFromMap ----------
 
 func TestEnrichedRefundPayloadFromMap(t *testing.T) {
-	in := map[string]interface{}{
+	in := map[string]any{
 		"type":                      "refund",
 		"channelConfig":             validChannelConfigMap(),
 		"voucher":                   validVoucherSubMap(),
@@ -441,9 +441,9 @@ func TestEnrichedRefundPayloadFromMap(t *testing.T) {
 		"refundNonce":               "1",
 		"refundAuthorizerSignature": "0xrefund",
 		"claimAuthorizerSignature":  "0xclaim",
-		"claims": []interface{}{
-			map[string]interface{}{
-				"voucher": map[string]interface{}{
+		"claims": []any{
+			map[string]any{
+				"voucher": map[string]any{
 					"channel":            validChannelConfigMap(),
 					"maxClaimableAmount": "1",
 				},
@@ -460,12 +460,12 @@ func TestEnrichedRefundPayloadFromMap(t *testing.T) {
 		t.Fatalf("parsed = %+v", p)
 	}
 
-	if _, err := EnrichedRefundPayloadFromMap(map[string]interface{}{}); err == nil {
+	if _, err := EnrichedRefundPayloadFromMap(map[string]any{}); err == nil {
 		t.Fatal("expected error: missing channelConfig")
 	}
 	bad := validChannelConfigMap()
 	delete(bad, "payer")
-	if _, err := EnrichedRefundPayloadFromMap(map[string]interface{}{"channelConfig": bad}); err == nil {
+	if _, err := EnrichedRefundPayloadFromMap(map[string]any{"channelConfig": bad}); err == nil {
 		t.Fatal("expected error: invalid channelConfig")
 	}
 }
@@ -527,9 +527,9 @@ func TestPaymentResponseExtra_RoundTrip(t *testing.T) {
 }
 
 func TestPaymentResponseExtra_FromMap_NumericWithdrawRequestedAt(t *testing.T) {
-	for _, v := range []interface{}{float64(1234), int(1234)} {
-		m := map[string]interface{}{
-			"channelState": map[string]interface{}{
+	for _, v := range []any{float64(1234), int(1234)} {
+		m := map[string]any{
+			"channelState": map[string]any{
 				"channelId":           "0xabc",
 				"withdrawRequestedAt": v,
 			},
@@ -560,7 +560,7 @@ func TestRefundPayloadFromMap_ToMap_RoundTrip(t *testing.T) {
 	if out["type"] != "refund" || out["amount"] != "250" {
 		t.Fatalf("ToMap = %+v", out)
 	}
-	if _, ok := out["channelConfig"].(map[string]interface{}); !ok {
+	if _, ok := out["channelConfig"].(map[string]any); !ok {
 		t.Fatalf("missing channelConfig in %+v", out)
 	}
 
@@ -572,14 +572,14 @@ func TestRefundPayloadFromMap_ToMap_RoundTrip(t *testing.T) {
 }
 
 func TestRefundPayloadFromMap_Errors(t *testing.T) {
-	if _, err := RefundPayloadFromMap(map[string]interface{}{}); err == nil {
+	if _, err := RefundPayloadFromMap(map[string]any{}); err == nil {
 		t.Fatal("expected error: missing channelConfig")
 	}
-	bad := map[string]interface{}{"channelConfig": map[string]interface{}{}}
+	bad := map[string]any{"channelConfig": map[string]any{}}
 	if _, err := RefundPayloadFromMap(bad); err == nil {
 		t.Fatal("expected error: invalid channelConfig")
 	}
-	noVoucher := map[string]interface{}{"channelConfig": validChannelConfigMap()}
+	noVoucher := map[string]any{"channelConfig": validChannelConfigMap()}
 	if _, err := RefundPayloadFromMap(noVoucher); err == nil {
 		t.Fatal("expected error: missing voucher")
 	}
@@ -643,7 +643,7 @@ func TestEnrichedRefundPayload_ToMap(t *testing.T) {
 // ---------- ChannelState / VoucherState requirements ----------
 
 func TestChannelStateRequirements_FromMapAndToMap(t *testing.T) {
-	in := map[string]interface{}{
+	in := map[string]any{
 		"channelId":               "0xabc",
 		"balance":                 "1000",
 		"totalClaimed":            "100",
@@ -665,7 +665,7 @@ func TestChannelStateRequirements_FromMapAndToMap(t *testing.T) {
 	}
 
 	// Missing channelId returns nil.
-	if got := ChannelStateRequirementsFromMap(map[string]interface{}{}); got != nil {
+	if got := ChannelStateRequirementsFromMap(map[string]any{}); got != nil {
 		t.Fatalf("expected nil for empty map, got %+v", got)
 	}
 	// Nil input returns nil.
@@ -686,7 +686,7 @@ func TestChannelStateRequirements_FromMapAndToMap(t *testing.T) {
 }
 
 func TestVoucherStateRequirements_FromMapAndToMap(t *testing.T) {
-	in := map[string]interface{}{
+	in := map[string]any{
 		"signedMaxClaimable": "1000",
 		"signature":          "0xsig",
 	}
@@ -699,7 +699,7 @@ func TestVoucherStateRequirements_FromMapAndToMap(t *testing.T) {
 		t.Fatalf("ToMap = %+v", out)
 	}
 	// Empty inputs return nil.
-	if got := VoucherStateRequirementsFromMap(map[string]interface{}{}); got != nil {
+	if got := VoucherStateRequirementsFromMap(map[string]any{}); got != nil {
 		t.Fatalf("expected nil for empty map, got %+v", got)
 	}
 	// Receiver-nil ToMap returns nil.

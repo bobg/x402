@@ -27,7 +27,7 @@ func (m *mockSchemeNetworkServer) ParsePrice(price Price, network Network) (Asse
 	return AssetAmount{
 		Asset:  "USDC",
 		Amount: "1000000",
-		Extra:  map[string]interface{}{},
+		Extra:  map[string]any{},
 	}, nil
 }
 
@@ -37,7 +37,7 @@ func (m *mockSchemeNetworkServer) EnhancePaymentRequirements(ctx context.Context
 	}
 	enhanced := base
 	if enhanced.Extra == nil {
-		enhanced.Extra = make(map[string]interface{})
+		enhanced.Extra = make(map[string]any)
 	}
 	enhanced.Extra["enhanced"] = true
 	return enhanced, nil
@@ -190,7 +190,7 @@ func TestServerInitializeWithMultipleFacilitators(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    types.PaymentRequirements{Scheme: "exact", Network: "eip155:1"},
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 	requirements := types.PaymentRequirements{Scheme: "exact", Network: "eip155:1"}
 
@@ -209,7 +209,7 @@ func TestServerBuildPaymentRequirements(t *testing.T) {
 			return AssetAmount{
 				Asset:  "USDC",
 				Amount: "5000000",
-				Extra:  map[string]interface{}{"decimals": 6},
+				Extra:  map[string]any{"decimals": 6},
 			}, nil
 		},
 	}
@@ -232,7 +232,7 @@ func TestServerBuildPaymentRequirements(t *testing.T) {
 		Price:             "$5.00",
 		Network:           "eip155:1",
 		MaxTimeoutSeconds: 600,
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"assetTransferMethod": "permit2",
 			"merchantNote":        "custom-scheme-data",
 		},
@@ -325,7 +325,7 @@ func TestServerCreatePaymentRequiredResponse(t *testing.T) {
 		requirements,
 		info,
 		"Custom error message",
-		map[string]interface{}{"custom": "extension"},
+		map[string]any{"custom": "extension"},
 	)
 
 	if response.X402Version != 2 {
@@ -374,7 +374,7 @@ func (s *stubEnricherScheme) EnrichPaymentRequiredResponse(ctx PaymentRequiredCo
 			continue
 		}
 		if ctx.Requirements[i].Extra == nil {
-			ctx.Requirements[i].Extra = map[string]interface{}{}
+			ctx.Requirements[i].Extra = map[string]any{}
 		}
 		ctx.Requirements[i].Extra["EnrichedBy"] = "stub-enricher"
 	}
@@ -450,7 +450,7 @@ func TestServerVerifyPayment(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Server uses typed API now
@@ -513,7 +513,7 @@ func TestServerVerifyPayment_InvalidFacilitatorResponse(t *testing.T) {
 			payload := types.PaymentPayload{
 				X402Version: 2,
 				Accepted:    requirements,
-				Payload:     map[string]interface{}{},
+				Payload:     map[string]any{},
 			}
 
 			_, err := server.VerifyPayment(ctx, payload, requirements)
@@ -564,7 +564,7 @@ func TestServerSettlePayment(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Server uses typed API now
@@ -870,7 +870,7 @@ type dynamicFieldExtension struct {
 
 func (e dynamicFieldExtension) Key() string { return e.key }
 
-func (e dynamicFieldExtension) EnrichDeclaration(declaration interface{}, _ interface{}) interface{} {
+func (e dynamicFieldExtension) EnrichDeclaration(declaration any, _ any) any {
 	return declaration
 }
 
@@ -879,18 +879,18 @@ func (e dynamicFieldExtension) DynamicInfoFields() []string { return e.fields }
 // ValidateExtensions must reject client echoes that drop or alter server fields
 // while allowing additive fields, omitted keys, and client-only keys.
 func TestValidateExtensions(t *testing.T) {
-	serverExtensions := map[string]interface{}{
-		"bazaar":  map[string]interface{}{"info": map[string]interface{}{"tool": "search", "version": 1}},
-		"builder": map[string]interface{}{"info": map[string]interface{}{"code": "abc"}},
+	serverExtensions := map[string]any{
+		"bazaar":  map[string]any{"info": map[string]any{"tool": "search", "version": 1}},
+		"builder": map[string]any{"info": map[string]any{"code": "abc"}},
 	}
 	server := Newx402ResourceServer()
 
-	payloadWith := func(extensions map[string]interface{}) types.PaymentPayload {
+	payloadWith := func(extensions map[string]any) types.PaymentPayload {
 		return types.PaymentPayload{X402Version: 2, Extensions: extensions}
 	}
 
 	t.Run("passes when server has no extensions", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{"bazaar": map[string]interface{}{"info": map[string]interface{}{"tool": "wrong"}}})
+		p := payloadWith(map[string]any{"bazaar": map[string]any{"info": map[string]any{"tool": "wrong"}}})
 		if r := server.ValidateExtensions(nil, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
 		}
@@ -903,8 +903,8 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("passes with additive info fields", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"bazaar": map[string]interface{}{"info": map[string]interface{}{"tool": "search", "version": 1, "extraField": "ok"}},
+		p := payloadWith(map[string]any{
+			"bazaar": map[string]any{"info": map[string]any{"tool": "search", "version": 1, "extraField": "ok"}},
 		})
 		if r := server.ValidateExtensions(serverExtensions, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
@@ -912,8 +912,8 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("passes when client echoes subset of keys", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"bazaar": map[string]interface{}{"info": map[string]interface{}{"tool": "search", "version": 1}},
+		p := payloadWith(map[string]any{
+			"bazaar": map[string]any{"info": map[string]any{"tool": "search", "version": 1}},
 		})
 		if r := server.ValidateExtensions(serverExtensions, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
@@ -921,8 +921,8 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("passes with client-only extension key", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"clientOnly": map[string]interface{}{"info": map[string]interface{}{"anything": true}},
+		p := payloadWith(map[string]any{
+			"clientOnly": map[string]any{"info": map[string]any{"anything": true}},
 		})
 		if r := server.ValidateExtensions(serverExtensions, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
@@ -930,16 +930,16 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("passes with flat extension values", func(t *testing.T) {
-		flat := map[string]interface{}{"bazaar": map[string]interface{}{"tool": "search", "version": 1}}
-		p := payloadWith(map[string]interface{}{"bazaar": map[string]interface{}{"tool": "search", "version": 1, "extra": "ok"}})
+		flat := map[string]any{"bazaar": map[string]any{"tool": "search", "version": 1}}
+		p := payloadWith(map[string]any{"bazaar": map[string]any{"tool": "search", "version": 1, "extra": "ok"}})
 		if r := server.ValidateExtensions(flat, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
 		}
 	})
 
 	t.Run("fails when client changes a server field", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"bazaar": map[string]interface{}{"info": map[string]interface{}{"tool": "search", "version": 2}},
+		p := payloadWith(map[string]any{
+			"bazaar": map[string]any{"info": map[string]any{"tool": "search", "version": 2}},
 		})
 		r := server.ValidateExtensions(serverExtensions, p)
 		if r.Valid || r.InvalidReason != "extension_echo_mismatch" || r.ExtensionKey != "bazaar" {
@@ -948,8 +948,8 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("fails when client deletes a server field", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"bazaar": map[string]interface{}{"info": map[string]interface{}{"tool": "search"}},
+		p := payloadWith(map[string]any{
+			"bazaar": map[string]any{"info": map[string]any{"tool": "search"}},
 		})
 		r := server.ValidateExtensions(serverExtensions, p)
 		if r.Valid || r.InvalidReason != "extension_echo_mismatch" || r.ExtensionKey != "bazaar" {
@@ -960,7 +960,7 @@ func TestValidateExtensions(t *testing.T) {
 	t.Run("passes for v1 payloads", func(t *testing.T) {
 		p := types.PaymentPayload{
 			X402Version: 1,
-			Extensions:  map[string]interface{}{"bazaar": map[string]interface{}{"info": map[string]interface{}{"tool": "wrong"}}},
+			Extensions:  map[string]any{"bazaar": map[string]any{"info": map[string]any{"tool": "wrong"}}},
 		}
 		if r := server.ValidateExtensions(serverExtensions, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
@@ -976,20 +976,20 @@ func TestValidateExtensions(t *testing.T) {
 		Version     string `json:"version"`
 	}
 	type srvExt struct {
-		Info   interface{}            `json:"info"`
-		Schema map[string]interface{} `json:"schema"`
+		Info   any            `json:"info"`
+		Schema map[string]any `json:"schema"`
 	}
-	structExtensions := map[string]interface{}{
+	structExtensions := map[string]any{
 		"eip2612GasSponsoring": srvExt{
 			Info:   srvInfo{Description: "gasless permit", Version: "1"},
-			Schema: map[string]interface{}{"type": "object"},
+			Schema: map[string]any{"type": "object"},
 		},
 	}
 
 	t.Run("passes with struct-declared extension and merged echo", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info": map[string]interface{}{
+		p := payloadWith(map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info": map[string]any{
 					"description": "gasless permit",
 					"version":     "1",
 					"from":        "0xabc",
@@ -1003,9 +1003,9 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("fails when struct-declared field is dropped", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info": map[string]interface{}{"version": "1", "from": "0xabc"},
+		p := payloadWith(map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info": map[string]any{"version": "1", "from": "0xabc"},
 			},
 		})
 		r := server.ValidateExtensions(structExtensions, p)
@@ -1015,9 +1015,9 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("fails when struct-declared field is changed", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"eip2612GasSponsoring": map[string]interface{}{
-				"info": map[string]interface{}{"description": "gasless permit", "version": "2"},
+		p := payloadWith(map[string]any{
+			"eip2612GasSponsoring": map[string]any{
+				"info": map[string]any{"description": "gasless permit", "version": "2"},
 			},
 		})
 		r := server.ValidateExtensions(structExtensions, p)
@@ -1029,11 +1029,11 @@ func TestValidateExtensions(t *testing.T) {
 	t.Run("passes when only a declared dynamic info field differs", func(t *testing.T) {
 		dynServer := Newx402ResourceServer()
 		dynServer.RegisterExtension(dynamicFieldExtension{key: "siwx", fields: []string{"nonce"}})
-		advertised := map[string]interface{}{
-			"siwx": map[string]interface{}{"info": map[string]interface{}{"domain": "example.com", "nonce": "fresh"}},
+		advertised := map[string]any{
+			"siwx": map[string]any{"info": map[string]any{"domain": "example.com", "nonce": "fresh"}},
 		}
-		p := payloadWith(map[string]interface{}{
-			"siwx": map[string]interface{}{"info": map[string]interface{}{"domain": "example.com", "nonce": "stale"}},
+		p := payloadWith(map[string]any{
+			"siwx": map[string]any{"info": map[string]any{"domain": "example.com", "nonce": "stale"}},
 		})
 		if r := dynServer.ValidateExtensions(advertised, p); !r.Valid {
 			t.Fatalf("expected valid, got %+v", r)
@@ -1043,11 +1043,11 @@ func TestValidateExtensions(t *testing.T) {
 	t.Run("fails when a static info field differs despite a declared dynamic field", func(t *testing.T) {
 		dynServer := Newx402ResourceServer()
 		dynServer.RegisterExtension(dynamicFieldExtension{key: "siwx", fields: []string{"nonce"}})
-		advertised := map[string]interface{}{
-			"siwx": map[string]interface{}{"info": map[string]interface{}{"domain": "example.com", "nonce": "fresh"}},
+		advertised := map[string]any{
+			"siwx": map[string]any{"info": map[string]any{"domain": "example.com", "nonce": "fresh"}},
 		}
-		p := payloadWith(map[string]interface{}{
-			"siwx": map[string]interface{}{"info": map[string]interface{}{"domain": "evil.com", "nonce": "stale"}},
+		p := payloadWith(map[string]any{
+			"siwx": map[string]any{"info": map[string]any{"domain": "evil.com", "nonce": "stale"}},
 		})
 		r := dynServer.ValidateExtensions(advertised, p)
 		if r.Valid || r.InvalidReason != "extension_echo_mismatch" || r.ExtensionKey != "siwx" {
@@ -1056,8 +1056,8 @@ func TestValidateExtensions(t *testing.T) {
 	})
 
 	t.Run("keeps strict comparison when no dynamic fields are declared", func(t *testing.T) {
-		p := payloadWith(map[string]interface{}{
-			"builder": map[string]interface{}{"info": map[string]interface{}{"code": "tampered"}},
+		p := payloadWith(map[string]any{
+			"builder": map[string]any{"info": map[string]any{"code": "tampered"}},
 		})
 		r := server.ValidateExtensions(serverExtensions, p)
 		if r.Valid || r.InvalidReason != "extension_echo_mismatch" || r.ExtensionKey != "builder" {

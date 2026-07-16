@@ -20,8 +20,8 @@ type fakeFacilitatorSigner struct {
 
 	// Optional overrides for signer behavior used by focused execution tests.
 	verifyTypedData func(address string) (bool, error)
-	readContract    func(functionName string, args ...interface{}) (interface{}, error)
-	writeContract   func(functionName string, args ...interface{}) (string, error)
+	readContract    func(functionName string, args ...any) (any, error)
+	writeContract   func(functionName string, args ...any) (string, error)
 	getCode         func(address string) ([]byte, error)
 	sendTransaction func(to string, data []byte) (string, error)
 	waitForReceipt  func(txHash string) (*evm.TransactionReceipt, error)
@@ -32,13 +32,13 @@ type fakeFacilitatorSigner struct {
 }
 
 func (f *fakeFacilitatorSigner) GetAddresses() []string { return f.addresses }
-func (f *fakeFacilitatorSigner) ReadContract(_ context.Context, _ string, _ []byte, functionName string, args ...interface{}) (interface{}, error) {
+func (f *fakeFacilitatorSigner) ReadContract(_ context.Context, _ string, _ []byte, functionName string, args ...any) (any, error) {
 	if f.readContract != nil {
 		return f.readContract(functionName, args...)
 	}
 	return nil, errors.New("no rpc")
 }
-func (f *fakeFacilitatorSigner) VerifyTypedData(_ context.Context, address string, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]interface{}, _ []byte) (bool, error) {
+func (f *fakeFacilitatorSigner) VerifyTypedData(_ context.Context, address string, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]any, _ []byte) (bool, error) {
 	f.verifyCalls++
 	f.verifyAddrs = append(f.verifyAddrs, address)
 	if f.verifyTypedData != nil {
@@ -46,7 +46,7 @@ func (f *fakeFacilitatorSigner) VerifyTypedData(_ context.Context, address strin
 	}
 	return false, errors.New("no rpc")
 }
-func (f *fakeFacilitatorSigner) WriteContract(_ context.Context, _ string, _ []byte, functionName string, _ []byte, args ...interface{}) (string, error) {
+func (f *fakeFacilitatorSigner) WriteContract(_ context.Context, _ string, _ []byte, functionName string, _ []byte, args ...any) (string, error) {
 	f.writeCalls++
 	if f.writeContract != nil {
 		return f.writeContract(functionName, args...)
@@ -126,7 +126,7 @@ func TestScheme_GetSigners(t *testing.T) {
 	}
 }
 
-func payloadEnvelope(network string, payload map[string]interface{}) types.PaymentPayload {
+func payloadEnvelope(network string, payload map[string]any) types.PaymentPayload {
 	return types.PaymentPayload{
 		X402Version: 2,
 		Payload:     payload,
@@ -139,7 +139,7 @@ func payloadEnvelope(network string, payload map[string]interface{}) types.Payme
 
 func TestVerify_BadScheme(t *testing.T) {
 	s := newScheme()
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{"type": "voucher"})
+	pp := payloadEnvelope("eip155:8453", map[string]any{"type": "voucher"})
 	pp.Accepted.Scheme = "exact"
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	resp, err := s.Verify(context.Background(), pp, req, nil)
@@ -153,7 +153,7 @@ func TestVerify_BadScheme(t *testing.T) {
 
 func TestVerify_NetworkMismatch(t *testing.T) {
 	s := newScheme()
-	pp := payloadEnvelope("eip155:1", map[string]interface{}{"type": "voucher"})
+	pp := payloadEnvelope("eip155:1", map[string]any{"type": "voucher"})
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	resp, err := s.Verify(context.Background(), pp, req, nil)
 	if err != nil {
@@ -166,7 +166,7 @@ func TestVerify_NetworkMismatch(t *testing.T) {
 
 func TestVerify_UnknownPayload(t *testing.T) {
 	s := newScheme()
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{"type": "mystery"})
+	pp := payloadEnvelope("eip155:8453", map[string]any{"type": "mystery"})
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	resp, err := s.Verify(context.Background(), pp, req, nil)
 	if err != nil {
@@ -181,11 +181,11 @@ func TestVerify_MalformedDepositPayload(t *testing.T) {
 	s := newScheme()
 	// IsDepositPayload requires type=deposit + channelConfig + voucher + deposit.
 	// Pass them, but with channelConfig as a non-map so DepositPayloadFromMap errors.
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{
+	pp := payloadEnvelope("eip155:8453", map[string]any{
 		"type":          "deposit",
 		"channelConfig": "not-a-map",
-		"voucher":       map[string]interface{}{},
-		"deposit":       map[string]interface{}{},
+		"voucher":       map[string]any{},
+		"deposit":       map[string]any{},
 	})
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	_, err := s.Verify(context.Background(), pp, req, nil)
@@ -199,10 +199,10 @@ func TestVerify_MalformedVoucherPayload(t *testing.T) {
 	s := newScheme()
 	// IsVoucherPayload requires type=voucher + channelConfig + voucher. Pass them,
 	// but with channelConfig as a non-map so VoucherPayloadFromMap errors.
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{
+	pp := payloadEnvelope("eip155:8453", map[string]any{
 		"type":          "voucher",
 		"channelConfig": "not-a-map",
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          "0xabc",
 			"maxClaimableAmount": "1",
 			"signature":          "0xsig",
@@ -218,7 +218,7 @@ func TestVerify_MalformedVoucherPayload(t *testing.T) {
 
 func TestSettle_UnknownAction(t *testing.T) {
 	s := newScheme()
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{"settleAction": "no-such-thing"})
+	pp := payloadEnvelope("eip155:8453", map[string]any{"settleAction": "no-such-thing"})
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	_, err := s.Settle(context.Background(), pp, req, nil)
 	var se *x402.SettleError
@@ -229,11 +229,11 @@ func TestSettle_UnknownAction(t *testing.T) {
 
 func TestSettle_MalformedDepositPayload(t *testing.T) {
 	s := newScheme()
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{
+	pp := payloadEnvelope("eip155:8453", map[string]any{
 		"type":          "deposit",
 		"channelConfig": "not-a-map",
-		"voucher":       map[string]interface{}{},
-		"deposit":       map[string]interface{}{},
+		"voucher":       map[string]any{},
+		"deposit":       map[string]any{},
 	})
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	_, err := s.Settle(context.Background(), pp, req, nil)
@@ -247,7 +247,7 @@ func TestSettle_MalformedClaimPayload(t *testing.T) {
 	s := newScheme()
 	// IsClaimPayload requires type=claim + claims. Pass a non-list claims so
 	// ClaimPayloadFromMap errors.
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{
+	pp := payloadEnvelope("eip155:8453", map[string]any{
 		"type":   "claim",
 		"claims": "not-a-list",
 	})
@@ -264,10 +264,10 @@ func TestSettle_MalformedClaimPayload(t *testing.T) {
 // `invalid_batch_settlement_evm_refund_payload`, not the generic invalid type.
 func TestVerify_MalformedRefundPayload(t *testing.T) {
 	s := newScheme()
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{
+	pp := payloadEnvelope("eip155:8453", map[string]any{
 		"type":          "refund",
 		"channelConfig": "not-a-map",
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          "0xabc",
 			"maxClaimableAmount": "0",
 			"signature":          "0xsig",
@@ -286,13 +286,13 @@ func TestSettle_MalformedRefundPayload(t *testing.T) {
 	// IsEnrichedRefundPayload requires type=refund + channelConfig + voucher +
 	// amount + refundNonce + claims. Pass them, but with channelConfig as a
 	// non-map so EnrichedRefundPayloadFromMap errors.
-	pp := payloadEnvelope("eip155:8453", map[string]interface{}{
+	pp := payloadEnvelope("eip155:8453", map[string]any{
 		"type":          "refund",
 		"channelConfig": "not-a-map",
-		"voucher":       map[string]interface{}{},
+		"voucher":       map[string]any{},
 		"amount":        "1",
 		"refundNonce":   "1",
-		"claims":        []interface{}{},
+		"claims":        []any{},
 	})
 	req := types.PaymentRequirements{Scheme: batchsettlement.SchemeBatched, Network: "eip155:8453"}
 	_, err := s.Settle(context.Background(), pp, req, nil)

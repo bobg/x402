@@ -110,8 +110,8 @@ func signPermit2Authorization(
 	}
 
 	// Create message with nested structs
-	message := map[string]interface{}{
-		"permitted": map[string]interface{}{
+	message := map[string]any{
+		"permitted": map[string]any{
 			"token":  authorization.Permitted.Token,
 			"amount": amount,
 		},
@@ -132,19 +132,19 @@ type Permit2AllowanceParams struct {
 
 // GetPermit2AllowanceReadParams returns contract read parameters for checking Permit2 allowance.
 // Use with a signer's ReadContract method to check if the user has approved Permit2.
-func GetPermit2AllowanceReadParams(params Permit2AllowanceParams) (address string, abi []byte, functionName string, args []interface{}) {
+func GetPermit2AllowanceReadParams(params Permit2AllowanceParams) (address string, abi []byte, functionName string, args []any) {
 	return evm.NormalizeAddress(params.TokenAddress),
 		evm.ERC20AllowanceABI,
 		"allowance",
-		[]interface{}{params.OwnerAddress, evm.PERMIT2Address}
+		[]any{params.OwnerAddress, evm.PERMIT2Address}
 }
 
 // CreatePermit2ApprovalTxData creates transaction data to approve Permit2 to spend tokens.
 // The user sends this transaction (paying gas) before using Permit2 flow.
 // Returns the target address and calldata.
-func CreatePermit2ApprovalTxData(tokenAddress string) (to string, abi []byte, functionName string, args []interface{}) {
+func CreatePermit2ApprovalTxData(tokenAddress string) (to string, abi []byte, functionName string, args []any) {
 	return evm.NormalizeAddress(tokenAddress),
 		evm.ERC20ApproveABI,
 		"approve",
-		[]interface{}{evm.PERMIT2Address, evm.MaxUint256()}
+		[]any{evm.PERMIT2Address, evm.MaxUint256()}
 }

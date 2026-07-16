@@ -2,6 +2,7 @@ package bazaar_test
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -21,14 +22,14 @@ func TestDeclareDiscoveryExtension_GET(t *testing.T) {
 	t.Run("should create a valid GET extension with query params", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{
+			map[string]any{
 				"query": "test",
 				"limit": 10,
 			},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
-					"limit": map[string]interface{}{"type": "number"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
+					"limit": map[string]any{"type": "number"},
 				},
 				"required": []string{"query"},
 			},
@@ -50,17 +51,17 @@ func TestDeclareDiscoveryExtension_GET(t *testing.T) {
 	})
 
 	t.Run("should create a GET extension with output example", func(t *testing.T) {
-		outputExample := map[string]interface{}{
-			"results": []interface{}{},
+		outputExample := map[string]any{
+			"results": []any{},
 			"total":   0,
 		}
 
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
+			map[string]any{"query": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -79,14 +80,14 @@ func TestDeclareDiscoveryExtension_POST(t *testing.T) {
 	t.Run("should create a valid POST extension with JSON body", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{
+			map[string]any{
 				"name": "John",
 				"age":  30,
 			},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"name": map[string]interface{}{"type": "string"},
-					"age":  map[string]interface{}{"type": "number"},
+				"properties": map[string]any{
+					"name": map[string]any{"type": "string"},
+					"age":  map[string]any{"type": "number"},
 				},
 				"required": []string{"name"},
 			},
@@ -102,7 +103,7 @@ func TestDeclareDiscoveryExtension_POST(t *testing.T) {
 		assert.Equal(t, "http", bodyInput.Type)
 		assert.Equal(t, bazaar.BodyTypeJSON, bodyInput.BodyType)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, "John", bodyMap["name"])
 		assert.Equal(t, 30, bodyMap["age"])
@@ -111,10 +112,10 @@ func TestDeclareDiscoveryExtension_POST(t *testing.T) {
 	t.Run("should default to JSON body type if not specified", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"data": "test"},
+			map[string]any{"data": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"data": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"data": map[string]any{"type": "string"},
 				},
 			},
 			"", // empty bodyType
@@ -131,10 +132,10 @@ func TestDeclareDiscoveryExtension_POST(t *testing.T) {
 	t.Run("should support form-data body type", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"file": "upload.pdf"},
+			map[string]any{"file": "upload.pdf"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"file": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"file": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeFormData,
@@ -153,14 +154,14 @@ func TestDeclareDiscoveryExtension_OtherMethods(t *testing.T) {
 	t.Run("should create a valid PUT extension", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPUT,
-			map[string]interface{}{
+			map[string]any{
 				"id":   "123",
 				"name": "Updated",
 			},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"id":   map[string]interface{}{"type": "string"},
-					"name": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"id":   map[string]any{"type": "string"},
+					"name": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -177,10 +178,10 @@ func TestDeclareDiscoveryExtension_OtherMethods(t *testing.T) {
 	t.Run("should create a valid PATCH extension", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPATCH,
-			map[string]interface{}{"status": "active"},
+			map[string]any{"status": "active"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"status": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"status": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -197,10 +198,10 @@ func TestDeclareDiscoveryExtension_OtherMethods(t *testing.T) {
 	t.Run("should create a valid DELETE extension", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodDELETE,
-			map[string]interface{}{"id": "123"},
+			map[string]any{"id": "123"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"id": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"id": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -248,10 +249,10 @@ func TestValidateDiscoveryExtension(t *testing.T) {
 	t.Run("should validate a correct GET extension", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
+			map[string]any{"query": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -266,10 +267,10 @@ func TestValidateDiscoveryExtension(t *testing.T) {
 	t.Run("should validate a correct POST extension", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"name": "John"},
+			map[string]any{"name": "John"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"name": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"name": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -285,8 +286,8 @@ func TestValidateDiscoveryExtensionSpec(t *testing.T) {
 	t.Run("should pass for valid HTTP GET extension", func(t *testing.T) {
 		ext, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"q": "test"},
-			bazaar.JSONSchema{"properties": map[string]interface{}{"q": map[string]interface{}{"type": "string"}}},
+			map[string]any{"q": "test"},
+			bazaar.JSONSchema{"properties": map[string]any{"q": map[string]any{"type": "string"}}},
 			"",
 			nil,
 		)
@@ -297,8 +298,8 @@ func TestValidateDiscoveryExtensionSpec(t *testing.T) {
 	t.Run("should pass for valid HTTP POST extension", func(t *testing.T) {
 		ext, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"name": "foo"},
-			bazaar.JSONSchema{"properties": map[string]interface{}{"name": map[string]interface{}{"type": "string"}}},
+			map[string]any{"name": "foo"},
+			bazaar.JSONSchema{"properties": map[string]any{"name": map[string]any{"type": "string"}}},
 			bazaar.BodyTypeJSON,
 			nil,
 		)
@@ -412,10 +413,10 @@ func TestExtractDiscoveryInfoFromExtension(t *testing.T) {
 	t.Run("should extract info from a valid extension", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
+			map[string]any{"query": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -435,10 +436,10 @@ func TestExtractDiscoveryInfoFromExtension(t *testing.T) {
 	t.Run("should extract info without validation when validate=false", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"name": "John"},
+			map[string]any{"name": "John"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"name": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"name": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -455,10 +456,10 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	t.Run("should extract info from v2 PaymentPayload with extensions", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"userId": "123"},
+			map[string]any{"userId": "123"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"userId": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"userId": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -473,11 +474,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/data",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -499,19 +500,19 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	})
 
 	t.Run("should extract info from v1 PaymentRequirements", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
+		v1Requirements := map[string]any{
 			"scheme":            "exact",
 			"network":           "eip155:8453",
 			"maxAmountRequired": "10000",
 			"resource":          "https://api.example.com/data",
 			"description":       "Get data",
 			"mimeType":          "application/json",
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"type":         "http",
 					"method":       "GET",
 					"discoverable": true,
-					"queryParams": map[string]interface{}{
+					"queryParams": map[string]any{
 						"q": "test",
 					},
 				},
@@ -521,11 +522,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 			"asset":             "0x...",
 		}
 
-		v1Payload := map[string]interface{}{
+		v1Payload := map[string]any{
 			"x402Version": 1,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
+			"payload":     map[string]any{},
 		}
 
 		// Marshal to bytes (new signature)
@@ -547,10 +548,10 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	t.Run("should strip query params from v2 resourceUrl", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"city": "NYC"},
+			map[string]any{"city": "NYC"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"city": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"city": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -565,11 +566,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/weather?city=NYC&units=metric",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -586,8 +587,8 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	t.Run("should strip hash sections from v2 resourceUrl", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{},
-			bazaar.JSONSchema{"properties": map[string]interface{}{}},
+			map[string]any{},
+			bazaar.JSONSchema{"properties": map[string]any{}},
 			"",
 			nil,
 		)
@@ -600,11 +601,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/docs#section-1",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -621,8 +622,8 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	t.Run("should strip both query params and hash from v2 resourceUrl", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{},
-			bazaar.JSONSchema{"properties": map[string]interface{}{}},
+			map[string]any{},
+			bazaar.JSONSchema{"properties": map[string]any{}},
 			"",
 			nil,
 		)
@@ -635,11 +636,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/page?foo=bar#anchor",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -654,19 +655,19 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	})
 
 	t.Run("should strip query params from v1 resourceUrl", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
+		v1Requirements := map[string]any{
 			"scheme":            "exact",
 			"network":           "eip155:8453",
 			"maxAmountRequired": "10000",
 			"resource":          "https://api.example.com/search?q=test&page=1",
 			"description":       "Search",
 			"mimeType":          "application/json",
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"type":         "http",
 					"method":       "GET",
 					"discoverable": true,
-					"queryParams": map[string]interface{}{
+					"queryParams": map[string]any{
 						"q":    "string",
 						"page": "number",
 					},
@@ -677,11 +678,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 			"asset":             "0x...",
 		}
 
-		v1Payload := map[string]interface{}{
+		v1Payload := map[string]any{
 			"x402Version": 1,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
+			"payload":     map[string]any{},
 		}
 
 		payloadBytes, _ := json.Marshal(v1Payload)
@@ -694,15 +695,15 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	})
 
 	t.Run("should strip hash sections from v1 resourceUrl", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
+		v1Requirements := map[string]any{
 			"scheme":            "exact",
 			"network":           "eip155:8453",
 			"maxAmountRequired": "10000",
 			"resource":          "https://api.example.com/docs#section",
 			"description":       "Docs",
 			"mimeType":          "application/json",
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"type":         "http",
 					"method":       "GET",
 					"discoverable": true,
@@ -713,11 +714,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 			"asset":             "0x...",
 		}
 
-		v1Payload := map[string]interface{}{
+		v1Payload := map[string]any{
 			"x402Version": 1,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
+			"payload":     map[string]any{},
 		}
 
 		payloadBytes, _ := json.Marshal(v1Payload)
@@ -738,7 +739,7 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 		}
 
 		// Marshal to bytes (new signature)
@@ -758,7 +759,7 @@ func TestExtractDiscoveredResourceFromPaymentPayload_FullFlow(t *testing.T) {
 	})
 
 	t.Run("should return error for unsupported version", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"x402Version": 99,
 		}
 		payloadBytes, _ := json.Marshal(payload)
@@ -774,10 +775,10 @@ func TestValidateAndExtract(t *testing.T) {
 	t.Run("should return valid result with info for correct extension", func(t *testing.T) {
 		extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
+			map[string]any{"query": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -793,9 +794,9 @@ func TestValidateAndExtract(t *testing.T) {
 
 func TestV1Transformation(t *testing.T) {
 	t.Run("should extract discovery info from v1 GET with no params", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"type":         "http",
 					"method":       "GET",
 					"discoverable": true,
@@ -815,18 +816,18 @@ func TestV1Transformation(t *testing.T) {
 	})
 
 	t.Run("should extract discovery info from v1 GET with queryParams", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"discoverable": true,
 					"method":       "GET",
-					"queryParams": map[string]interface{}{
+					"queryParams": map[string]any{
 						"limit":  "integer parameter",
 						"offset": "integer parameter",
 					},
 					"type": "http",
 				},
-				"output": map[string]interface{}{"type": "array"},
+				"output": map[string]any{"type": "array"},
 			},
 		}
 
@@ -842,17 +843,17 @@ func TestV1Transformation(t *testing.T) {
 	})
 
 	t.Run("should extract discovery info from v1 GET with pathParams", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"discoverable": true,
 					"method":       "GET",
-					"pathParams": map[string]interface{}{
+					"pathParams": map[string]any{
 						"resourceId": "string parameter",
 					},
 					"type": "http",
 				},
-				"output": map[string]interface{}{"type": "object"},
+				"output": map[string]any{"type": "object"},
 			},
 		}
 
@@ -866,11 +867,11 @@ func TestV1Transformation(t *testing.T) {
 	})
 
 	t.Run("should extract discovery info from v1 POST with bodyFields", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
-					"bodyFields": map[string]interface{}{
-						"query": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
+					"bodyFields": map[string]any{
+						"query": map[string]any{
 							"description": "Search query",
 							"required":    true,
 							"type":        "string",
@@ -893,20 +894,20 @@ func TestV1Transformation(t *testing.T) {
 		assert.Equal(t, bazaar.MethodPOST, bodyInput.Method)
 		assert.Equal(t, bazaar.BodyTypeJSON, bodyInput.BodyType)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.NotNil(t, bodyMap["query"])
 	})
 
 	t.Run("should extract discovery info from v1 POST with snake_case fields", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"body_fields":  nil,
 					"body_type":    nil,
 					"discoverable": true,
-					"header_fields": map[string]interface{}{
-						"X-Budget": map[string]interface{}{
+					"header_fields": map[string]any{
+						"X-Budget": map[string]any{
 							"description": "Budget",
 							"required":    false,
 							"type":        "string",
@@ -931,11 +932,11 @@ func TestV1Transformation(t *testing.T) {
 	})
 
 	t.Run("should extract discovery info from v1 POST with bodyParams", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
-					"bodyParams": map[string]interface{}{
-						"question": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
+					"bodyParams": map[string]any{
+						"question": map[string]any{
 							"description": "Question",
 							"required":    true,
 							"type":        "string",
@@ -957,23 +958,23 @@ func TestV1Transformation(t *testing.T) {
 		require.True(t, ok)
 		assert.Equal(t, bazaar.MethodPOST, bodyInput.Method)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.NotNil(t, bodyMap["question"])
 	})
 
 	t.Run("should extract discovery info from v1 POST with pathParams", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
-					"bodyFields": map[string]interface{}{
-						"name": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
+					"bodyFields": map[string]any{
+						"name": map[string]any{
 							"type": "string",
 						},
 					},
 					"discoverable": true,
 					"method":       "POST",
-					"pathParams": map[string]interface{}{
+					"pathParams": map[string]any{
 						"resourceId": "string parameter",
 					},
 					"type": "http",
@@ -991,17 +992,17 @@ func TestV1Transformation(t *testing.T) {
 	})
 
 	t.Run("should extract discovery info from v1 POST with properties field", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"discoverable": true,
 					"method":       "POST",
-					"properties": map[string]interface{}{
-						"message": map[string]interface{}{
+					"properties": map[string]any{
+						"message": map[string]any{
 							"description": "Message",
 							"type":        "string",
 						},
-						"stream": map[string]interface{}{
+						"stream": map[string]any{
 							"description": "Stream",
 							"type":        "boolean",
 						},
@@ -1020,16 +1021,16 @@ func TestV1Transformation(t *testing.T) {
 		require.True(t, ok)
 		assert.Equal(t, bazaar.MethodPOST, bodyInput.Method)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.NotNil(t, bodyMap["message"])
 		assert.NotNil(t, bodyMap["stream"])
 	})
 
 	t.Run("should handle v1 POST with no body content (minimal)", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"discoverable": true,
 					"method":       "POST",
 					"type":         "http",
@@ -1046,15 +1047,15 @@ func TestV1Transformation(t *testing.T) {
 		assert.Equal(t, bazaar.MethodPOST, bodyInput.Method)
 		assert.Equal(t, bazaar.BodyTypeJSON, bodyInput.BodyType)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.Empty(t, bodyMap)
 	})
 
 	t.Run("should skip non-discoverable endpoints", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"discoverable": false,
 					"method":       "POST",
 					"type":         "http",
@@ -1068,8 +1069,8 @@ func TestV1Transformation(t *testing.T) {
 	})
 
 	t.Run("should handle missing outputSchema", func(t *testing.T) {
-		v1Requirements := map[string]interface{}{
-			"outputSchema": map[string]interface{}{},
+		v1Requirements := map[string]any{
+			"outputSchema": map[string]any{},
 		}
 
 		info, err := v1.ExtractDiscoveryInfoV1(v1Requirements)
@@ -1082,20 +1083,20 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 	t.Run("should handle GET endpoint with output schema (e2e scenario)", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{},
+			map[string]any{},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{},
+				"properties": map[string]any{},
 			},
 			"",
 			&bazaar.OutputConfig{
-				Example: map[string]interface{}{
+				Example: map[string]any{
 					"message":   "Protected endpoint accessed successfully",
 					"timestamp": "2024-01-01T00:00:00Z",
 				},
 				Schema: bazaar.JSONSchema{
-					"properties": map[string]interface{}{
-						"message":   map[string]interface{}{"type": "string"},
-						"timestamp": map[string]interface{}{"type": "string"},
+					"properties": map[string]any{
+						"message":   map[string]any{"type": "string"},
+						"timestamp": map[string]any{"type": "string"},
 					},
 					"required": []string{"message", "timestamp"},
 				},
@@ -1116,7 +1117,7 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		require.True(t, ok)
 		assert.Equal(t, bazaar.MethodGET, queryInput.Method)
 
-		outputExample, ok := info.Output.Example.(map[string]interface{})
+		outputExample, ok := info.Output.Example.(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, "Protected endpoint accessed successfully", outputExample["message"])
 		assert.Equal(t, "2024-01-01T00:00:00Z", outputExample["timestamp"])
@@ -1126,14 +1127,14 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		// 1. Server declares extension
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{
+			map[string]any{
 				"userId": "123",
 				"action": "create",
 			},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"userId": map[string]interface{}{"type": "string"},
-					"action": map[string]interface{}{
+				"properties": map[string]any{
+					"userId": map[string]any{"type": "string"},
+					"action": map[string]any{
 						"type": "string",
 						"enum": []string{"create", "update", "delete"},
 					},
@@ -1142,7 +1143,7 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 			},
 			bazaar.BodyTypeJSON,
 			&bazaar.OutputConfig{
-				Example: map[string]interface{}{
+				Example: map[string]any{
 					"success": true,
 					"id":      "new-id",
 				},
@@ -1152,24 +1153,24 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		require.NoError(t, err)
 
 		// 2. Server includes in PaymentRequired (simulate JSON round-trip)
-		paymentRequiredJSON, _ := json.Marshal(map[string]interface{}{
+		paymentRequiredJSON, _ := json.Marshal(map[string]any{
 			"x402Version": 2,
-			"resource": map[string]interface{}{
+			"resource": map[string]any{
 				"url":         "/api/action",
 				"description": "Execute an action",
 				"mimeType":    "application/json",
 			},
-			"accepts": []interface{}{},
-			"extensions": map[string]interface{}{
+			"accepts": []any{},
+			"extensions": map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		})
 
-		var paymentRequired map[string]interface{}
+		var paymentRequired map[string]any
 		_ = json.Unmarshal(paymentRequiredJSON, &paymentRequired)
 
 		// 3. Facilitator receives and validates
-		bazaarExtRaw := paymentRequired["extensions"].(map[string]interface{})[bazaar.BAZAAR.Key()]
+		bazaarExtRaw := paymentRequired["extensions"].(map[string]any)[bazaar.BAZAAR.Key()]
 		bazaarExtJSON, _ := json.Marshal(bazaarExtRaw)
 		var bazaarExt bazaar.DiscoveryExtension
 		_ = json.Unmarshal(bazaarExtJSON, &bazaarExt)
@@ -1186,12 +1187,12 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		assert.Equal(t, bazaar.MethodPOST, bodyInput.Method)
 		assert.Equal(t, bazaar.BodyTypeJSON, bodyInput.BodyType)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, "123", bodyMap["userId"])
 		assert.Equal(t, "create", bodyMap["action"])
 
-		outputExample, ok := info.Output.Example.(map[string]interface{})
+		outputExample, ok := info.Output.Example.(map[string]any)
 		require.True(t, ok)
 		assert.Equal(t, true, outputExample["success"])
 		assert.Equal(t, "new-id", outputExample["id"])
@@ -1199,26 +1200,26 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 
 	t.Run("should handle v1-to-v2 transformation workflow", func(t *testing.T) {
 		// V1 PaymentRequirements from real Bazaar data
-		v1Requirements := map[string]interface{}{
+		v1Requirements := map[string]any{
 			"scheme":            "exact",
 			"network":           "eip155:8453",
 			"maxAmountRequired": "10000",
 			"resource":          "https://mesh.heurist.xyz/x402/agents/TokenResolverAgent/search",
 			"description":       "Find tokens by address, ticker/symbol, or token name",
 			"mimeType":          "application/json",
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
-					"bodyFields": map[string]interface{}{
-						"chain": map[string]interface{}{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
+					"bodyFields": map[string]any{
+						"chain": map[string]any{
 							"description": "Optional chain hint",
 							"type":        "string",
 						},
-						"query": map[string]interface{}{
+						"query": map[string]any{
 							"description": "Token search query",
 							"required":    true,
 							"type":        "string",
 						},
-						"type_hint": map[string]interface{}{
+						"type_hint": map[string]any{
 							"description": "Optional type hint",
 							"enum":        []string{"address", "symbol", "name"},
 							"type":        "string",
@@ -1233,14 +1234,14 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 			"payTo":             "0x7d9d1821d15B9e0b8Ab98A058361233E255E405D",
 			"maxTimeoutSeconds": 120,
 			"asset":             "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-			"extra":             map[string]interface{}{},
+			"extra":             map[string]any{},
 		}
 
-		v1Payload := map[string]interface{}{
+		v1Payload := map[string]any{
 			"x402Version": 1,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
+			"payload":     map[string]any{},
 		}
 
 		// Marshal to bytes (new signature)
@@ -1258,7 +1259,7 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		assert.Equal(t, "http", bodyInput.Type)
 		assert.Equal(t, bazaar.BodyTypeJSON, bodyInput.BodyType)
 
-		bodyMap, ok := bodyInput.Body.(map[string]interface{})
+		bodyMap, ok := bodyInput.Body.(map[string]any)
 		require.True(t, ok)
 		assert.NotNil(t, bodyMap["query"])
 		assert.NotNil(t, bodyMap["chain"])
@@ -1284,10 +1285,10 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		// V2 case - extensions are in PaymentPayload
 		v2Extension, _ := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"limit": 10},
+			map[string]any{"limit": 10},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"limit": map[string]interface{}{"type": "number"},
+				"properties": map[string]any{
+					"limit": map[string]any{"type": "number"},
 				},
 			},
 			"",
@@ -1302,11 +1303,11 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		v2Payload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    v2Requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/items",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): v2Extension,
 			},
 		}
@@ -1325,23 +1326,23 @@ func TestIntegration_FullWorkflow(t *testing.T) {
 		assert.Equal(t, 2, v2Info.X402Version)
 
 		// V1 case - discovery info is in PaymentRequirements.outputSchema
-		v1Requirements := map[string]interface{}{
+		v1Requirements := map[string]any{
 			"resource": "https://api.example.com/search",
-			"outputSchema": map[string]interface{}{
-				"input": map[string]interface{}{
+			"outputSchema": map[string]any{
+				"input": map[string]any{
 					"discoverable": true,
 					"method":       "GET",
-					"queryParams":  map[string]interface{}{"limit": "number"},
+					"queryParams":  map[string]any{"limit": "number"},
 					"type":         "http",
 				},
 			},
 		}
 
-		v1Payload := map[string]interface{}{
+		v1Payload := map[string]any{
 			"x402Version": 1,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
+			"payload":     map[string]any{},
 		}
 
 		// Marshal to bytes (new signature)
@@ -1367,10 +1368,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 		// Create a v2 discovery extension
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
+			map[string]any{"query": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -1393,7 +1394,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Amount:  "1000000",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": extension,
 			},
 		}
@@ -1438,16 +1439,16 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	t.Run("v2: should extract discovery info with POST body", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"name": "John", "age": 30},
+			map[string]any{"name": "John", "age": 30},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"name": map[string]interface{}{"type": "string"},
-					"age":  map[string]interface{}{"type": "number"},
+				"properties": map[string]any{
+					"name": map[string]any{"type": "string"},
+					"age":  map[string]any{"type": "number"},
 				},
 			},
 			bazaar.BodyTypeJSON,
 			&bazaar.OutputConfig{
-				Example: map[string]interface{}{"success": true},
+				Example: map[string]any{"success": true},
 			},
 		)
 		require.NoError(t, err)
@@ -1463,7 +1464,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": extension,
 			},
 		}
@@ -1483,10 +1484,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	t.Run("v2: should strip query params from resourceUrl", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"city": "NYC"},
+			map[string]any{"city": "NYC"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"city": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"city": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -1505,7 +1506,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": extension,
 			},
 		}
@@ -1521,8 +1522,8 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	t.Run("v2: should strip hash sections from resourceUrl", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{},
-			bazaar.JSONSchema{"properties": map[string]interface{}{}},
+			map[string]any{},
+			bazaar.JSONSchema{"properties": map[string]any{}},
 			"",
 			nil,
 		)
@@ -1539,7 +1540,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": extension,
 			},
 		}
@@ -1555,8 +1556,8 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	t.Run("v2: should strip both query params and hash from resourceUrl", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{},
-			bazaar.JSONSchema{"properties": map[string]interface{}{}},
+			map[string]any{},
+			bazaar.JSONSchema{"properties": map[string]any{}},
 			"",
 			nil,
 		)
@@ -1573,7 +1574,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": extension,
 			},
 		}
@@ -1587,10 +1588,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("v1: should strip query params from resourceUrl", func(t *testing.T) {
-		v1PaymentRequired := map[string]interface{}{
+		v1PaymentRequired := map[string]any{
 			"x402Version": 1,
-			"accepts": []interface{}{
-				map[string]interface{}{
+			"accepts": []any{
+				map[string]any{
 					"scheme":            "exact",
 					"network":           "eip155:8453",
 					"maxAmountRequired": "1000000",
@@ -1598,12 +1599,12 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					"payTo":             "0x123",
 					"asset":             "0x456",
 					"maxTimeoutSeconds": 300,
-					"outputSchema": map[string]interface{}{
-						"input": map[string]interface{}{
+					"outputSchema": map[string]any{
+						"input": map[string]any{
 							"type":         "http",
 							"method":       "GET",
 							"discoverable": true,
-							"queryParams": map[string]interface{}{
+							"queryParams": map[string]any{
 								"q":    "string",
 								"page": "number",
 							},
@@ -1622,10 +1623,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("v1: should strip hash sections from resourceUrl", func(t *testing.T) {
-		v1PaymentRequired := map[string]interface{}{
+		v1PaymentRequired := map[string]any{
 			"x402Version": 1,
-			"accepts": []interface{}{
-				map[string]interface{}{
+			"accepts": []any{
+				map[string]any{
 					"scheme":            "exact",
 					"network":           "eip155:8453",
 					"maxAmountRequired": "1000000",
@@ -1633,8 +1634,8 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					"payTo":             "0x123",
 					"asset":             "0x456",
 					"maxTimeoutSeconds": 300,
-					"outputSchema": map[string]interface{}{
-						"input": map[string]interface{}{
+					"outputSchema": map[string]any{
+						"input": map[string]any{
 							"type":         "http",
 							"method":       "GET",
 							"discoverable": true,
@@ -1654,10 +1655,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 
 	t.Run("v1: should extract discovery info from accepts[0].outputSchema", func(t *testing.T) {
 		// Create a v1 PaymentRequired with outputSchema in accepts[0]
-		v1PaymentRequired := map[string]interface{}{
+		v1PaymentRequired := map[string]any{
 			"x402Version": 1,
-			"accepts": []interface{}{
-				map[string]interface{}{
+			"accepts": []any{
+				map[string]any{
 					"scheme":            "exact",
 					"network":           "eip155:8453",
 					"maxAmountRequired": "1000000",
@@ -1665,12 +1666,12 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					"payTo":             "0x123",
 					"asset":             "0x456",
 					"maxTimeoutSeconds": 300,
-					"outputSchema": map[string]interface{}{
-						"input": map[string]interface{}{
+					"outputSchema": map[string]any{
+						"input": map[string]any{
 							"type":         "http",
 							"method":       "GET",
 							"discoverable": true,
-							"queryParams": map[string]interface{}{
+							"queryParams": map[string]any{
 								"query": "test",
 							},
 						},
@@ -1699,9 +1700,9 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("v1: should return nil when accepts array is empty", func(t *testing.T) {
-		v1PaymentRequired := map[string]interface{}{
+		v1PaymentRequired := map[string]any{
 			"x402Version": 1,
-			"accepts":     []interface{}{},
+			"accepts":     []any{},
 		}
 
 		paymentRequiredBytes, _ := json.Marshal(v1PaymentRequired)
@@ -1712,10 +1713,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("v1: should extract discovery info from POST with bodyFields", func(t *testing.T) {
-		v1PaymentRequired := map[string]interface{}{
+		v1PaymentRequired := map[string]any{
 			"x402Version": 1,
-			"accepts": []interface{}{
-				map[string]interface{}{
+			"accepts": []any{
+				map[string]any{
 					"scheme":            "exact",
 					"network":           "eip155:8453",
 					"maxAmountRequired": "1000000",
@@ -1723,14 +1724,14 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					"payTo":             "0x123",
 					"asset":             "0x456",
 					"maxTimeoutSeconds": 300,
-					"outputSchema": map[string]interface{}{
-						"input": map[string]interface{}{
+					"outputSchema": map[string]any{
+						"input": map[string]any{
 							"type":         "http",
 							"method":       "POST",
 							"bodyType":     "json",
 							"discoverable": true,
-							"bodyFields": map[string]interface{}{
-								"query": map[string]interface{}{
+							"bodyFields": map[string]any{
+								"query": map[string]any{
 									"type":        "string",
 									"description": "Search query",
 								},
@@ -1761,9 +1762,9 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 	})
 
 	t.Run("should return error for unsupported version", func(t *testing.T) {
-		paymentRequired := map[string]interface{}{
+		paymentRequired := map[string]any{
 			"x402Version": 99,
-			"accepts":     []interface{}{},
+			"accepts":     []any{},
 		}
 		paymentRequiredBytes, _ := json.Marshal(paymentRequired)
 
@@ -1775,14 +1776,14 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 
 	t.Run("v2: should skip validation when validate=false", func(t *testing.T) {
 		// Create a simple extension (may not be fully valid)
-		simpleExtension := map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+		simpleExtension := map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"type":   "http",
 					"method": "GET",
 				},
 			},
-			"schema": map[string]interface{}{},
+			"schema": map[string]any{},
 		}
 
 		paymentRequired := x402.PaymentRequired{
@@ -1796,7 +1797,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": simpleExtension,
 			},
 		}
@@ -1813,14 +1814,14 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 		// Mirrors the TestBazaarDynamicRoutes/should use routeTemplate for canonical URL test,
 		// but exercises the ExtractDiscoveredResourceFromPaymentRequired code path so that
 		// facilitators consuming payment-required responses also produce stable catalog keys.
-		enrichedExt := map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+		enrichedExt := map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"type":   "http",
 					"method": "GET",
 				},
 			},
-			"schema":        map[string]interface{}{},
+			"schema":        map[string]any{},
 			"routeTemplate": "/products/:productId",
 		}
 
@@ -1835,7 +1836,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 					Network: "eip155:8453",
 				},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): enrichedExt,
 			},
 		}
@@ -1855,10 +1856,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired(t *testing.T) {
 // It navigates: schema["properties"]["input"]["properties"]["method"]["enum"]
 func extractMethodEnum(t *testing.T, schema bazaar.JSONSchema) []string {
 	t.Helper()
-	schemaProps := schema["properties"].(map[string]interface{})
-	inputProps := schemaProps["input"].(map[string]interface{})
-	inputPropsProps := inputProps["properties"].(map[string]interface{})
-	methodProp := inputPropsProps["method"].(map[string]interface{})
+	schemaProps := schema["properties"].(map[string]any)
+	inputProps := schemaProps["input"].(map[string]any)
+	inputPropsProps := inputProps["properties"].(map[string]any)
+	methodProp := inputPropsProps["method"].(map[string]any)
 	return methodProp["enum"].([]string)
 }
 
@@ -1866,8 +1867,8 @@ func extractMethodEnum(t *testing.T, schema bazaar.JSONSchema) []string {
 // It navigates: schema["properties"]["input"]["required"]
 func extractRequiredFields(t *testing.T, schema bazaar.JSONSchema) []string {
 	t.Helper()
-	schemaProps := schema["properties"].(map[string]interface{})
-	inputProps := schemaProps["input"].(map[string]interface{})
+	schemaProps := schema["properties"].(map[string]any)
+	inputProps := schemaProps["input"].(map[string]any)
 	return inputProps["required"].([]string)
 }
 
@@ -1881,10 +1882,10 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 	t.Run("should enrich declaration with method from HTTP context", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"prompt": "test"},
+			map[string]any{"prompt": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"prompt": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"prompt": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -1912,10 +1913,10 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 		// This means the schema is already narrow at creation time.
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"data": "test"},
+			map[string]any{"data": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"data": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"data": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -1945,10 +1946,10 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 	t.Run("should create schema with narrow method enum for GET", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "search term"},
+			map[string]any{"query": "search term"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -1977,10 +1978,10 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 	t.Run("should add method to required array if not already present", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"prompt": "test"},
+			map[string]any{"prompt": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"prompt": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"prompt": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -1999,23 +2000,17 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 
 		required := extractRequiredFields(t, enrichedExt.Schema)
 
-		hasMethod := false
-		for _, r := range required {
-			if r == "method" {
-				hasMethod = true
-				break
-			}
-		}
+		hasMethod := slices.Contains(required, "method")
 		assert.True(t, hasMethod, "method should be in required array")
 	})
 
 	t.Run("should produce a valid extension after enrichment (GET)", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
+			map[string]any{"query": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
 			"",
@@ -2038,10 +2033,10 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 	t.Run("should produce a valid extension after enrichment (POST)", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"data": "test"},
+			map[string]any{"data": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"data": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"data": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -2064,10 +2059,10 @@ func TestBazaarResourceServerExtension(t *testing.T) {
 	t.Run("should return unchanged declaration for non-HTTP context", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodPOST,
-			map[string]interface{}{"data": "test"},
+			map[string]any{"data": "test"},
 			bazaar.JSONSchema{
-				"properties": map[string]interface{}{
-					"data": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"data": map[string]any{"type": "string"},
 				},
 			},
 			bazaar.BodyTypeJSON,
@@ -2091,8 +2086,8 @@ func declareEmptyGETExtension(t *testing.T) bazaar.DiscoveryExtension {
 	t.Helper()
 	ext, err := bazaar.DeclareDiscoveryExtension(
 		bazaar.MethodGET,
-		map[string]interface{}{},
-		bazaar.JSONSchema{"properties": map[string]interface{}{}},
+		map[string]any{},
+		bazaar.JSONSchema{"properties": map[string]any{}},
 		"",
 		nil,
 	)
@@ -2125,8 +2120,8 @@ func TestBazaarDynamicRoutes(t *testing.T) {
 	t.Run("should leave static routes unchanged", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
-			bazaar.JSONSchema{"properties": map[string]interface{}{"query": map[string]interface{}{"type": "string"}}},
+			map[string]any{"query": "test"},
+			bazaar.JSONSchema{"properties": map[string]any{"query": map[string]any{"type": "string"}}},
 			"",
 			nil,
 		)
@@ -2309,21 +2304,21 @@ func TestBazaarDynamicRoutes(t *testing.T) {
 	t.Run("should use concrete URL for static routes", func(t *testing.T) {
 		extension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"query": "test"},
-			bazaar.JSONSchema{"properties": map[string]interface{}{"query": map[string]interface{}{"type": "string"}}},
+			map[string]any{"query": "test"},
+			bazaar.JSONSchema{"properties": map[string]any{"query": map[string]any{"type": "string"}}},
 			"",
 			nil,
 		)
 		require.NoError(t, err)
 
-		extensionJSON, err := json.Marshal(map[string]interface{}{
+		extensionJSON, err := json.Marshal(map[string]any{
 			"x402Version": 2,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
-			"accepted":    map[string]interface{}{},
-			"resource":    map[string]interface{}{"url": "http://example.com/search?q=test"},
-			"extensions": map[string]interface{}{
+			"payload":     map[string]any{},
+			"accepted":    map[string]any{},
+			"resource":    map[string]any{"url": "http://example.com/search?q=test"},
+			"extensions": map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		})
@@ -2351,16 +2346,16 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 			ToolName:    "weather_lookup",
 			Description: "Look up weather for a city",
 			Transport:   bazaar.TransportStreamableHTTP,
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type": "object",
-				"properties": map[string]interface{}{
-					"city": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"city": map[string]any{"type": "string"},
 				},
 				"required": []string{"city"},
 			},
-			Example: map[string]interface{}{"city": "San Francisco"},
+			Example: map[string]any{"city": "San Francisco"},
 			Output: &bazaar.OutputConfig{
-				Example: map[string]interface{}{"temperature": 72, "unit": "F"},
+				Example: map[string]any{"temperature": 72, "unit": "F"},
 			},
 		})
 
@@ -2384,9 +2379,9 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 	t.Run("should create a valid MCP extension with minimal config", func(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName: "simple_tool",
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type":       "object",
-				"properties": map[string]interface{}{},
+				"properties": map[string]any{},
 			},
 		})
 
@@ -2404,7 +2399,7 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 
 	t.Run("should return error when toolName is missing", func(t *testing.T) {
 		_, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 		})
 
 		assert.Error(t, err)
@@ -2423,7 +2418,7 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 	t.Run("should return error when toolName is whitespace-only", func(t *testing.T) {
 		_, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "   ",
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 		})
 
 		assert.Error(t, err)
@@ -2434,9 +2429,9 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:  "sse_tool",
 			Transport: bazaar.TransportSSE,
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type":       "object",
-				"properties": map[string]interface{}{},
+				"properties": map[string]any{},
 			},
 		})
 
@@ -2451,9 +2446,9 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:  "custom_transport_tool",
 			Transport: bazaar.McpTransport("custom-protocol"),
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type":       "object",
-				"properties": map[string]interface{}{},
+				"properties": map[string]any{},
 			},
 		})
 
@@ -2473,9 +2468,9 @@ func TestDeclareMcpDiscoveryExtension(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:  "streamable_tool",
 			Transport: bazaar.TransportStreamableHTTP,
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type":       "object",
-				"properties": map[string]interface{}{},
+				"properties": map[string]any{},
 			},
 		})
 
@@ -2492,9 +2487,9 @@ func TestValidateDiscoveryExtension_MCP(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "weather_lookup",
 			Description: "Look up weather",
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type":       "object",
-				"properties": map[string]interface{}{"city": map[string]interface{}{"type": "string"}},
+				"properties": map[string]any{"city": map[string]any{"type": "string"}},
 			},
 		})
 		require.NoError(t, err)
@@ -2506,7 +2501,7 @@ func TestValidateDiscoveryExtension_MCP(t *testing.T) {
 	t.Run("should validate a minimal MCP extension", func(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "minimal_tool",
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 		})
 		require.NoError(t, err)
 
@@ -2517,9 +2512,9 @@ func TestValidateDiscoveryExtension_MCP(t *testing.T) {
 	t.Run("should validate MCP extension with output", func(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "output_tool",
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 			Output: &bazaar.OutputConfig{
-				Example: map[string]interface{}{"result": "ok"},
+				Example: map[string]any{"result": "ok"},
 			},
 		})
 		require.NoError(t, err)
@@ -2536,24 +2531,24 @@ func TestValidateDiscoveryExtension_MCP(t *testing.T) {
 				Input: bazaar.McpInput{
 					Type:        "http", // wrong type
 					ToolName:    "bad_tool",
-					InputSchema: map[string]interface{}{"type": "object"},
+					InputSchema: map[string]any{"type": "object"},
 				},
 			},
 			Schema: bazaar.JSONSchema{
 				"$schema": "https://json-schema.org/draft/2020-12/schema",
 				"type":    "object",
-				"properties": map[string]interface{}{
-					"input": map[string]interface{}{
+				"properties": map[string]any{
+					"input": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"type": map[string]interface{}{
+						"properties": map[string]any{
+							"type": map[string]any{
 								"type":  "string",
 								"const": "mcp",
 							},
-							"toolName": map[string]interface{}{
+							"toolName": map[string]any{
 								"type": "string",
 							},
-							"inputSchema": map[string]interface{}{
+							"inputSchema": map[string]any{
 								"type": "object",
 							},
 						},
@@ -2576,25 +2571,25 @@ func TestValidateDiscoveryExtension_MCP(t *testing.T) {
 				Input: bazaar.McpInput{
 					Type:        "mcp",
 					ToolName:    "", // missing
-					InputSchema: map[string]interface{}{"type": "object"},
+					InputSchema: map[string]any{"type": "object"},
 				},
 			},
 			Schema: bazaar.JSONSchema{
 				"$schema": "https://json-schema.org/draft/2020-12/schema",
 				"type":    "object",
-				"properties": map[string]interface{}{
-					"input": map[string]interface{}{
+				"properties": map[string]any{
+					"input": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"type": map[string]interface{}{
+						"properties": map[string]any{
+							"type": map[string]any{
 								"type":  "string",
 								"const": "mcp",
 							},
-							"toolName": map[string]interface{}{
+							"toolName": map[string]any{
 								"type":      "string",
 								"minLength": 1,
 							},
-							"inputSchema": map[string]interface{}{
+							"inputSchema": map[string]any{
 								"type": "object",
 							},
 						},
@@ -2618,13 +2613,13 @@ func TestDiscoveryInfoUnmarshalJSON_MCP(t *testing.T) {
 			ToolName:    "round_trip_tool",
 			Description: "Tests JSON round-trip",
 			Transport:   bazaar.TransportStreamableHTTP,
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type": "object",
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 			},
-			Example: map[string]interface{}{"query": "test"},
+			Example: map[string]any{"query": "test"},
 		})
 		require.NoError(t, err)
 
@@ -2650,8 +2645,8 @@ func TestDiscoveryInfoUnmarshalJSON_MCP(t *testing.T) {
 		// HTTP extension
 		httpExtension, err := bazaar.DeclareDiscoveryExtension(
 			bazaar.MethodGET,
-			map[string]interface{}{"q": "test"},
-			bazaar.JSONSchema{"properties": map[string]interface{}{"q": map[string]interface{}{"type": "string"}}},
+			map[string]any{"q": "test"},
+			bazaar.JSONSchema{"properties": map[string]any{"q": map[string]any{"type": "string"}}},
 			"",
 			nil,
 		)
@@ -2660,7 +2655,7 @@ func TestDiscoveryInfoUnmarshalJSON_MCP(t *testing.T) {
 		// MCP extension
 		mcpExtension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "mcp_tool",
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 		})
 		require.NoError(t, err)
 
@@ -2688,10 +2683,10 @@ func TestExtractDiscoveredResourceFromPaymentPayload_MCP(t *testing.T) {
 			ToolName:    "search_tool",
 			Description: "Search the database",
 			Transport:   bazaar.TransportStreamableHTTP,
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type": "object",
-				"properties": map[string]interface{}{
-					"query": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"query": map[string]any{"type": "string"},
 				},
 				"required": []string{"query"},
 			},
@@ -2706,11 +2701,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_MCP(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/mcp",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -2734,16 +2729,16 @@ func TestExtractDiscoveredResourceFromPaymentPayload_MCP(t *testing.T) {
 	})
 
 	t.Run("should extract MCP resource when method is empty", func(t *testing.T) {
-		extension := map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+		extension := map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"type":        "mcp",
 					"method":      "",
 					"toolName":    "search_tool",
-					"inputSchema": map[string]interface{}{"type": "object"},
+					"inputSchema": map[string]any{"type": "object"},
 				},
 			},
-			"schema": map[string]interface{}{},
+			"schema": map[string]any{},
 		}
 
 		requirements := x402.PaymentRequirements{
@@ -2754,11 +2749,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_MCP(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/mcp",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -2776,15 +2771,15 @@ func TestExtractDiscoveredResourceFromPaymentPayload_MCP(t *testing.T) {
 	t.Run("should recover MCP fields when deserialized as query input", func(t *testing.T) {
 		// Missing input.type causes default QueryInput decoding in DiscoveryInfo.UnmarshalJSON.
 		// The extractor should recover MCP fields from raw payload input.
-		extension := map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+		extension := map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"toolName":    "query_fallback_tool",
 					"transport":   "sse",
-					"inputSchema": map[string]interface{}{"type": "object"},
+					"inputSchema": map[string]any{"type": "object"},
 				},
 			},
-			"schema": map[string]interface{}{},
+			"schema": map[string]any{},
 		}
 
 		requirements := x402.PaymentRequirements{
@@ -2795,11 +2790,11 @@ func TestExtractDiscoveredResourceFromPaymentPayload_MCP(t *testing.T) {
 		paymentPayload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    requirements,
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource: &x402.ResourceInfo{
 				URL: "https://api.example.com/mcp",
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -2825,10 +2820,10 @@ func TestExtractDiscoveredResourceFromPaymentRequired_MCP(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "lookup_tool",
 			Description: "Lookup data",
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type": "object",
-				"properties": map[string]interface{}{
-					"id": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"id": map[string]any{"type": "string"},
 				},
 			},
 		})
@@ -2844,7 +2839,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired_MCP(t *testing.T) {
 			Accepts: []x402.PaymentRequirements{
 				{Scheme: "exact", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": extension,
 			},
 		}
@@ -2867,16 +2862,16 @@ func TestExtractDiscoveredResourceFromPaymentRequired_MCP(t *testing.T) {
 	})
 
 	t.Run("should extract MCP info from payment required when method is empty", func(t *testing.T) {
-		extension := map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+		extension := map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"type":        "mcp",
 					"method":      "",
 					"toolName":    "lookup_tool",
-					"inputSchema": map[string]interface{}{"type": "object"},
+					"inputSchema": map[string]any{"type": "object"},
 				},
 			},
-			"schema": map[string]interface{}{},
+			"schema": map[string]any{},
 		}
 
 		paymentRequired := x402.PaymentRequired{
@@ -2887,7 +2882,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired_MCP(t *testing.T) {
 			Accepts: []x402.PaymentRequirements{
 				{Scheme: "exact", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -2901,15 +2896,15 @@ func TestExtractDiscoveredResourceFromPaymentRequired_MCP(t *testing.T) {
 	})
 
 	t.Run("should recover MCP fields in payment required when deserialized as query input", func(t *testing.T) {
-		extension := map[string]interface{}{
-			"info": map[string]interface{}{
-				"input": map[string]interface{}{
+		extension := map[string]any{
+			"info": map[string]any{
+				"input": map[string]any{
 					"toolName":    "query_fallback_lookup_tool",
 					"transport":   "streamable-http",
-					"inputSchema": map[string]interface{}{"type": "object"},
+					"inputSchema": map[string]any{"type": "object"},
 				},
 			},
-			"schema": map[string]interface{}{},
+			"schema": map[string]any{},
 		}
 
 		paymentRequired := x402.PaymentRequired{
@@ -2920,7 +2915,7 @@ func TestExtractDiscoveredResourceFromPaymentRequired_MCP(t *testing.T) {
 			Accepts: []x402.PaymentRequirements{
 				{Scheme: "exact", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				bazaar.BAZAAR.Key(): extension,
 			},
 		}
@@ -2945,9 +2940,9 @@ func TestBazaarResourceServerExtension_MCP(t *testing.T) {
 			ToolName:    "passthrough_tool",
 			Description: "Should not be modified by EnrichDeclaration",
 			Transport:   bazaar.TransportStreamableHTTP,
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type":       "object",
-				"properties": map[string]interface{}{"x": map[string]interface{}{"type": "number"}},
+				"properties": map[string]any{"x": map[string]any{"type": "number"}},
 			},
 		})
 		require.NoError(t, err)
@@ -2975,7 +2970,7 @@ func TestBazaarResourceServerExtension_MCP(t *testing.T) {
 	t.Run("should pass MCP extension through even with dynamic route context", func(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "dynamic_context_tool",
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 		})
 		require.NoError(t, err)
 
@@ -3003,10 +2998,10 @@ func TestExtractDiscoveryInfoFromExtension_MCP(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "extract_tool",
 			Description: "For extraction test",
-			InputSchema: map[string]interface{}{
+			InputSchema: map[string]any{
 				"type": "object",
-				"properties": map[string]interface{}{
-					"param": map[string]interface{}{"type": "string"},
+				"properties": map[string]any{
+					"param": map[string]any{"type": "string"},
 				},
 			},
 		})
@@ -3024,7 +3019,7 @@ func TestExtractDiscoveryInfoFromExtension_MCP(t *testing.T) {
 	t.Run("should extract info from MCP extension without validation", func(t *testing.T) {
 		extension, err := bazaar.DeclareMcpDiscoveryExtension(bazaar.DeclareMcpDiscoveryConfig{
 			ToolName:    "novalidate_tool",
-			InputSchema: map[string]interface{}{"type": "object"},
+			InputSchema: map[string]any{"type": "object"},
 		})
 		require.NoError(t, err)
 
@@ -3045,19 +3040,19 @@ func TestDynamicRoutesCatalogConsolidation(t *testing.T) {
 	extension := declareEmptyGETExtension(t)
 
 	makePayloadJSON := func(userID string) []byte {
-		enrichedExt := map[string]interface{}{
+		enrichedExt := map[string]any{
 			"info":          extension.Info,
 			"schema":        extension.Schema,
 			"routeTemplate": "/users/:userId",
 		}
-		b, err := json.Marshal(map[string]interface{}{
+		b, err := json.Marshal(map[string]any{
 			"x402Version": 2,
 			"scheme":      "exact",
 			"network":     "eip155:8453",
-			"payload":     map[string]interface{}{},
-			"accepted":    map[string]interface{}{},
-			"resource":    map[string]interface{}{"url": "http://api.example.com/users/" + userID},
-			"extensions": map[string]interface{}{
+			"payload":     map[string]any{},
+			"accepted":    map[string]any{},
+			"resource":    map[string]any{"url": "http://api.example.com/users/" + userID},
+			"extensions": map[string]any{
 				bazaar.BAZAAR.Key(): enrichedExt,
 			},
 		})
@@ -3085,10 +3080,10 @@ func TestDynamicRoutesCatalogConsolidation(t *testing.T) {
 func TestExtractDiscoveredResource_ServiceMetadata(t *testing.T) {
 	declared, _ := bazaar.DeclareDiscoveryExtension(
 		bazaar.MethodGET,
-		map[string]interface{}{"city": "NYC"},
+		map[string]any{"city": "NYC"},
 		bazaar.JSONSchema{
-			"properties": map[string]interface{}{
-				"city": map[string]interface{}{"type": "string"},
+			"properties": map[string]any{
+				"city": map[string]any{"type": "string"},
 			},
 		},
 		"",
@@ -3099,9 +3094,9 @@ func TestExtractDiscoveredResource_ServiceMetadata(t *testing.T) {
 		payload := x402.PaymentPayload{
 			X402Version: 2,
 			Accepted:    x402.PaymentRequirements{Scheme: "exact", Network: "eip155:8453"},
-			Payload:     map[string]interface{}{},
+			Payload:     map[string]any{},
 			Resource:    resource,
-			Extensions:  map[string]interface{}{bazaar.BAZAAR.Key(): declared},
+			Extensions:  map[string]any{bazaar.BAZAAR.Key(): declared},
 		}
 		b, _ := json.Marshal(payload)
 		return b
@@ -3149,7 +3144,7 @@ func TestExtractDiscoveredResource_ServiceMetadata(t *testing.T) {
 				IconUrl:     "https://api.example.com/icon.png",
 			},
 			Accepts:    []x402.PaymentRequirements{{Scheme: "exact", Network: "eip155:8453"}},
-			Extensions: map[string]interface{}{bazaar.BAZAAR.Key(): declared},
+			Extensions: map[string]any{bazaar.BAZAAR.Key(): declared},
 		}
 		b, _ := json.Marshal(paymentRequired)
 		discovered, err := bazaar.ExtractDiscoveredResourceFromPaymentRequired(b, false)

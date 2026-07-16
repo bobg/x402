@@ -49,7 +49,7 @@ func TestParsePrice_CustomParser(t *testing.T) {
 			return &x402.AssetAmount{
 				Amount: fmt.Sprintf("%.0f", amount*1e18),
 				Asset:  "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-				Extra:  map[string]interface{}{"token": "DAI"},
+				Extra:  map[string]any{"token": "DAI"},
 			}, nil
 		}
 		return nil, nil
@@ -100,10 +100,10 @@ func TestParsePrice_StringPrices(t *testing.T) {
 func TestParsePrice_AssetAmountPassthrough(t *testing.T) {
 	server := NewUptoEvmScheme()
 
-	price := map[string]interface{}{
+	price := map[string]any{
 		"amount": "1000000",
 		"asset":  "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
-		"extra": map[string]interface{}{
+		"extra": map[string]any{
 			"assetTransferMethod": "permit2",
 		},
 	}
@@ -151,7 +151,7 @@ func TestEnhancePaymentRequirements_SetsPermit2(t *testing.T) {
 	supportedKind := x402.SupportedKind{
 		Scheme:  "upto",
 		Network: "eip155:84532",
-		Extra: map[string]interface{}{
+		Extra: map[string]any{
 			"facilitatorAddress": "0xABCDEF1234567890ABCDEF1234567890ABCDEF12",
 		},
 	}

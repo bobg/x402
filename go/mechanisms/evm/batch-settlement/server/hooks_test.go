@@ -11,12 +11,12 @@ import (
 )
 
 // stubPayload satisfies types.PaymentPayloadView with a mutable underlying map.
-type stubPayload struct{ data map[string]interface{} }
+type stubPayload struct{ data map[string]any }
 
-func (s *stubPayload) GetVersion() int                    { return 2 }
-func (s *stubPayload) GetScheme() string                  { return batchsettlement.SchemeBatched }
-func (s *stubPayload) GetNetwork() string                 { return "eip155:8453" }
-func (s *stubPayload) GetPayload() map[string]interface{} { return s.data }
+func (s *stubPayload) GetVersion() int            { return 2 }
+func (s *stubPayload) GetScheme() string          { return batchsettlement.SchemeBatched }
+func (s *stubPayload) GetNetwork() string         { return "eip155:8453" }
+func (s *stubPayload) GetPayload() map[string]any { return s.data }
 
 type stubRequirements struct {
 	scheme  string
@@ -25,23 +25,23 @@ type stubRequirements struct {
 	amount  string
 }
 
-func (s stubRequirements) GetScheme() string                { return s.scheme }
-func (s stubRequirements) GetNetwork() string               { return s.network }
-func (s stubRequirements) GetAsset() string                 { return s.asset }
-func (s stubRequirements) GetAmount() string                { return s.amount }
-func (s stubRequirements) GetPayTo() string                 { return "" }
-func (s stubRequirements) GetMaxTimeoutSeconds() int        { return 60 }
-func (s stubRequirements) GetExtra() map[string]interface{} { return nil }
+func (s stubRequirements) GetScheme() string         { return s.scheme }
+func (s stubRequirements) GetNetwork() string        { return s.network }
+func (s stubRequirements) GetAsset() string          { return s.asset }
+func (s stubRequirements) GetAmount() string         { return s.amount }
+func (s stubRequirements) GetPayTo() string          { return "" }
+func (s stubRequirements) GetMaxTimeoutSeconds() int { return 60 }
+func (s stubRequirements) GetExtra() map[string]any  { return nil }
 
 func batchedReqs() stubRequirements {
 	return stubRequirements{scheme: batchsettlement.SchemeBatched, network: "eip155:8453", amount: "10"}
 }
 
-func voucherPayload(channelId, maxClaimable, sig string) map[string]interface{} {
-	return map[string]interface{}{
+func voucherPayload(channelId, maxClaimable, sig string) map[string]any {
+	return map[string]any{
 		"type":          "voucher",
 		"channelConfig": batchsettlement.ChannelConfigToMap(testConfig()),
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          channelId,
 			"maxClaimableAmount": maxClaimable,
 			"signature":          sig,
@@ -49,11 +49,11 @@ func voucherPayload(channelId, maxClaimable, sig string) map[string]interface{} 
 	}
 }
 
-func refundPayload(channelId, maxClaimable, sig string) map[string]interface{} {
-	return map[string]interface{}{
+func refundPayload(channelId, maxClaimable, sig string) map[string]any {
+	return map[string]any{
 		"type":          "refund",
 		"channelConfig": batchsettlement.ChannelConfigToMap(testConfig()),
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          channelId,
 			"maxClaimableAmount": maxClaimable,
 			"signature":          sig,
@@ -61,16 +61,16 @@ func refundPayload(channelId, maxClaimable, sig string) map[string]interface{} {
 	}
 }
 
-func depositPayloadFor(channelId, maxClaimable, sig string) map[string]interface{} {
+func depositPayloadFor(channelId, maxClaimable, sig string) map[string]any {
 	cfg := testConfig()
-	return map[string]interface{}{
+	return map[string]any{
 		"type":          "deposit",
 		"channelConfig": batchsettlement.ChannelConfigToMap(cfg),
-		"deposit": map[string]interface{}{
+		"deposit": map[string]any{
 			"amount":        "1000",
-			"authorization": map[string]interface{}{},
+			"authorization": map[string]any{},
 		},
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          channelId,
 			"maxClaimableAmount": maxClaimable,
 			"signature":          sig,
@@ -97,7 +97,7 @@ func TestBeforeVerifyHook_NonBatchedSchemeIgnored(t *testing.T) {
 	req := batchedReqs()
 	req.scheme = "exact"
 	res, err := s.BeforeVerifyHook()(x402.VerifyContext{
-		Payload:      &stubPayload{data: map[string]interface{}{}},
+		Payload:      &stubPayload{data: map[string]any{}},
 		Requirements: req,
 	})
 	if err != nil || res != nil {
@@ -108,7 +108,7 @@ func TestBeforeVerifyHook_NonBatchedSchemeIgnored(t *testing.T) {
 func TestBeforeVerifyHook_NonVoucherIgnored(t *testing.T) {
 	s := NewBatchSettlementEvmScheme("0xreceiver", nil)
 	res, err := s.BeforeVerifyHook()(x402.VerifyContext{
-		Payload:      &stubPayload{data: map[string]interface{}{"type": "deposit"}},
+		Payload:      &stubPayload{data: map[string]any{"type": "deposit"}},
 		Requirements: batchedReqs(),
 	})
 	if err != nil || res != nil {
@@ -273,7 +273,7 @@ func TestAfterVerifyHook_VoucherStoresSession(t *testing.T) {
 		},
 		Result: &x402.VerifyResponse{
 			IsValid: true, Payer: "0xpayer",
-			Extra: map[string]interface{}{"balance": "1000", "totalClaimed": "0"},
+			Extra: map[string]any{"balance": "1000", "totalClaimed": "0"},
 		},
 	})
 	if err != nil || res != nil {
@@ -295,7 +295,7 @@ func TestAfterVerifyHook_DepositStoresSession(t *testing.T) {
 		},
 		Result: &x402.VerifyResponse{
 			IsValid: true, Payer: "0xpayer",
-			Extra: map[string]interface{}{"balance": "1000", "totalClaimed": "0"},
+			Extra: map[string]any{"balance": "1000", "totalClaimed": "0"},
 		},
 	})
 	if err != nil {
@@ -316,7 +316,7 @@ func TestAfterVerifyHook_RefundReturnsSkipHandler(t *testing.T) {
 		},
 		Result: &x402.VerifyResponse{
 			IsValid: true, Payer: "0xpayer",
-			Extra: map[string]interface{}{"balance": "1000", "totalClaimed": "0"},
+			Extra: map[string]any{"balance": "1000", "totalClaimed": "0"},
 		},
 	})
 	if err != nil {
@@ -615,8 +615,8 @@ func TestAfterSettleHook_DepositUpdatesBalance(t *testing.T) {
 		},
 		Result: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":    id,
 					"balance":      "2000",
 					"totalClaimed": "0",
@@ -651,8 +651,8 @@ func TestAfterSettleHook_DepositClearsPendingRequest(t *testing.T) {
 		},
 		Result: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":    id,
 					"balance":      "2000",
 					"totalClaimed": "0",
@@ -681,17 +681,17 @@ func TestAfterSettleHook_RefundFullDeletes(t *testing.T) {
 	_ = s.UpdateSession(id, sess)
 	reserveDepositPending(t, s, id, "p-refund")
 	// Refund the full remainder: post-refund balance == chargedCumulative → delete.
-	rp := map[string]interface{}{
+	rp := map[string]any{
 		"type":          "refund",
 		"channelConfig": batchsettlement.ChannelConfigToMap(testConfig()),
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          id,
 			"maxClaimableAmount": "100",
 			"signature":          "0xsig",
 		},
 		"amount":      "900",
 		"refundNonce": "0",
-		"claims":      []interface{}{},
+		"claims":      []any{},
 	}
 	stub := &stubPayload{data: rp}
 	s.MergeRequestContext(stub, BatchSettlementRequestContext{ChannelId: id, PendingId: "p-refund"})
@@ -702,8 +702,8 @@ func TestAfterSettleHook_RefundFullDeletes(t *testing.T) {
 		},
 		Result: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":    id,
 					"balance":      "100", // post-refund: equals chargedCumulative → delete
 					"totalClaimed": "100",
@@ -739,7 +739,7 @@ func TestAfterSettleHook_RefundFullDeletesAfterPayloadEnrichment(t *testing.T) {
 	}
 	pp.Payload["amount"] = "900"
 	pp.Payload["refundNonce"] = "0"
-	pp.Payload["claims"] = []interface{}{}
+	pp.Payload["claims"] = []any{}
 
 	err = s.AfterSettleHook()(x402.SettleResultContext{
 		SettleContext: x402.SettleContext{
@@ -748,8 +748,8 @@ func TestAfterSettleHook_RefundFullDeletesAfterPayloadEnrichment(t *testing.T) {
 		},
 		Result: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":    id,
 					"balance":      "100",
 					"totalClaimed": "100",
@@ -775,17 +775,17 @@ func TestAfterSettleHook_RefundPartialUpdates(t *testing.T) {
 	sess.RefundNonce = 0
 	_ = s.UpdateSession(id, sess)
 	reserveDepositPending(t, s, id, "p-refund")
-	rp := map[string]interface{}{
+	rp := map[string]any{
 		"type":          "refund",
 		"channelConfig": batchsettlement.ChannelConfigToMap(testConfig()),
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          id,
 			"maxClaimableAmount": "100",
 			"signature":          "0xsig",
 		},
 		"amount":      "100",
 		"refundNonce": "0",
-		"claims":      []interface{}{},
+		"claims":      []any{},
 	}
 	stub := &stubPayload{data: rp}
 	s.MergeRequestContext(stub, BatchSettlementRequestContext{ChannelId: id, PendingId: "p-refund"})
@@ -796,8 +796,8 @@ func TestAfterSettleHook_RefundPartialUpdates(t *testing.T) {
 		},
 		Result: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":    id,
 					"balance":      "900", // post-partial-refund balance > chargedCumulative
 					"totalClaimed": "100",
@@ -832,17 +832,17 @@ func TestAfterSettleHook_RefundPendingMismatchReturnsBusy(t *testing.T) {
 	sess.Balance = "1000"
 	_ = s.UpdateSession(id, sess)
 	reserveDepositPending(t, s, id, "p-current")
-	rp := map[string]interface{}{
+	rp := map[string]any{
 		"type":          "refund",
 		"channelConfig": batchsettlement.ChannelConfigToMap(testConfig()),
-		"voucher": map[string]interface{}{
+		"voucher": map[string]any{
 			"channelId":          id,
 			"maxClaimableAmount": "100",
 			"signature":          "0xsig",
 		},
 		"amount":      "100",
 		"refundNonce": "0",
-		"claims":      []interface{}{},
+		"claims":      []any{},
 	}
 	stub := &stubPayload{data: rp}
 	s.MergeRequestContext(stub, BatchSettlementRequestContext{ChannelId: id, PendingId: "p-stale"})
@@ -854,8 +854,8 @@ func TestAfterSettleHook_RefundPendingMismatchReturnsBusy(t *testing.T) {
 		},
 		Result: &x402.SettleResponse{
 			Success: true,
-			Extra: map[string]interface{}{
-				"channelState": map[string]interface{}{
+			Extra: map[string]any{
+				"channelState": map[string]any{
 					"channelId":    id,
 					"balance":      "900",
 					"totalClaimed": "100",
@@ -875,7 +875,7 @@ func TestMapStringField(t *testing.T) {
 	if got := mapStringField(nil, "k", "default"); got != "default" {
 		t.Fatalf("nil = %s", got)
 	}
-	m := map[string]interface{}{"a": "x", "b": float64(42)}
+	m := map[string]any{"a": "x", "b": float64(42)}
 	if got := mapStringField(m, "a", "d"); got != "x" {
 		t.Fatalf("string = %s", got)
 	}
@@ -891,7 +891,7 @@ func TestMapIntField(t *testing.T) {
 	if got := mapIntField(nil, "k", 7); got != 7 {
 		t.Fatalf("nil = %d", got)
 	}
-	m := map[string]interface{}{"a": float64(1), "b": int(2), "c": "3", "d": "nope"}
+	m := map[string]any{"a": float64(1), "b": int(2), "c": "3", "d": "nope"}
 	if got := mapIntField(m, "a", 0); got != 1 {
 		t.Fatalf("float = %d", got)
 	}

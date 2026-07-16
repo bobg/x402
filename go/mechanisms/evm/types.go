@@ -78,19 +78,19 @@ type ExactPermit2Payload struct {
 }
 
 // ToMap converts an ExactPermit2Payload to a map for JSON marshaling.
-func (p *ExactPermit2Payload) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (p *ExactPermit2Payload) ToMap() map[string]any {
+	return map[string]any{
 		"signature": p.Signature,
-		"permit2Authorization": map[string]interface{}{
+		"permit2Authorization": map[string]any{
 			"from": p.Permit2Authorization.From,
-			"permitted": map[string]interface{}{
+			"permitted": map[string]any{
 				"token":  p.Permit2Authorization.Permitted.Token,
 				"amount": p.Permit2Authorization.Permitted.Amount,
 			},
 			"spender":  p.Permit2Authorization.Spender,
 			"nonce":    p.Permit2Authorization.Nonce,
 			"deadline": p.Permit2Authorization.Deadline,
-			"witness": map[string]interface{}{
+			"witness": map[string]any{
 				"to":         p.Permit2Authorization.Witness.To,
 				"validAfter": p.Permit2Authorization.Witness.ValidAfter,
 			},
@@ -100,14 +100,14 @@ func (p *ExactPermit2Payload) ToMap() map[string]interface{} {
 
 // Permit2PayloadFromMap creates an ExactPermit2Payload from a map.
 // Returns an error if required fields are missing or malformed.
-func Permit2PayloadFromMap(data map[string]interface{}) (*ExactPermit2Payload, error) {
+func Permit2PayloadFromMap(data map[string]any) (*ExactPermit2Payload, error) {
 	payload := &ExactPermit2Payload{}
 
 	if sig, ok := data["signature"].(string); ok {
 		payload.Signature = sig
 	}
 
-	auth, ok := data["permit2Authorization"].(map[string]interface{})
+	auth, ok := data["permit2Authorization"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid permit2Authorization field")
 	}
@@ -136,7 +136,7 @@ func Permit2PayloadFromMap(data map[string]interface{}) (*ExactPermit2Payload, e
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.deadline field")
 	}
 
-	permitted, ok := auth["permitted"].(map[string]interface{})
+	permitted, ok := auth["permitted"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.permitted field")
 	}
@@ -153,7 +153,7 @@ func Permit2PayloadFromMap(data map[string]interface{}) (*ExactPermit2Payload, e
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.permitted.amount field")
 	}
 
-	witness, ok := auth["witness"].(map[string]interface{})
+	witness, ok := auth["witness"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.witness field")
 	}
@@ -174,13 +174,13 @@ func Permit2PayloadFromMap(data map[string]interface{}) (*ExactPermit2Payload, e
 }
 
 // IsPermit2Payload checks if a payload map is a Permit2 payload.
-func IsPermit2Payload(data map[string]interface{}) bool {
+func IsPermit2Payload(data map[string]any) bool {
 	_, ok := data["permit2Authorization"]
 	return ok
 }
 
 // IsEIP3009Payload checks if a payload map is an EIP-3009 payload.
-func IsEIP3009Payload(data map[string]interface{}) bool {
+func IsEIP3009Payload(data map[string]any) bool {
 	_, ok := data["authorization"]
 	return ok
 }
@@ -224,7 +224,7 @@ type ClientEvmSignerWithReadContract interface {
 	ClientEvmSigner
 
 	// ReadContract reads data from a smart contract.
-	ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...interface{}) (interface{}, error)
+	ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...any) (any, error)
 }
 
 // ClientEvmSigner defines the minimal interface for client-side EVM signing operations.
@@ -237,7 +237,7 @@ type ClientEvmSigner interface {
 	Address() string
 
 	// SignTypedData signs EIP-712 typed data
-	SignTypedData(ctx context.Context, domain TypedDataDomain, types map[string][]TypedDataField, primaryType string, message map[string]interface{}) ([]byte, error)
+	SignTypedData(ctx context.Context, domain TypedDataDomain, types map[string][]TypedDataField, primaryType string, message map[string]any) ([]byte, error)
 }
 
 // FacilitatorEvmSigner defines the interface for facilitator EVM operations
@@ -248,13 +248,13 @@ type FacilitatorEvmSigner interface {
 	GetAddresses() []string
 
 	// ReadContract reads data from a smart contract
-	ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...interface{}) (interface{}, error)
+	ReadContract(ctx context.Context, address string, abi []byte, functionName string, args ...any) (any, error)
 
 	// VerifyTypedData verifies an EIP-712 signature
-	VerifyTypedData(ctx context.Context, address string, domain TypedDataDomain, types map[string][]TypedDataField, primaryType string, message map[string]interface{}, signature []byte) (bool, error)
+	VerifyTypedData(ctx context.Context, address string, domain TypedDataDomain, types map[string][]TypedDataField, primaryType string, message map[string]any, signature []byte) (bool, error)
 
 	// WriteContract executes a smart contract transaction
-	WriteContract(ctx context.Context, address string, abi []byte, functionName string, dataSuffix []byte, args ...interface{}) (string, error)
+	WriteContract(ctx context.Context, address string, abi []byte, functionName string, dataSuffix []byte, args ...any) (string, error)
 
 	// SendTransaction sends a raw transaction with arbitrary calldata
 	// Used for smart wallet deployment where calldata is pre-encoded
@@ -313,9 +313,9 @@ type NetworkConfig struct {
 }
 
 // PayloadToMap converts an ExactEIP3009Payload to a map for JSON marshaling
-func (p *ExactEIP3009Payload) ToMap() map[string]interface{} {
-	result := map[string]interface{}{
-		"authorization": map[string]interface{}{
+func (p *ExactEIP3009Payload) ToMap() map[string]any {
+	result := map[string]any{
+		"authorization": map[string]any{
 			"from":        p.Authorization.From,
 			"to":          p.Authorization.To,
 			"value":       p.Authorization.Value,
@@ -331,14 +331,14 @@ func (p *ExactEIP3009Payload) ToMap() map[string]interface{} {
 }
 
 // PayloadFromMap creates an ExactEIP3009Payload from a map
-func PayloadFromMap(data map[string]interface{}) (*ExactEIP3009Payload, error) {
+func PayloadFromMap(data map[string]any) (*ExactEIP3009Payload, error) {
 	payload := &ExactEIP3009Payload{}
 
 	if sig, ok := data["signature"].(string); ok {
 		payload.Signature = sig
 	}
 
-	if auth, ok := data["authorization"].(map[string]interface{}); ok {
+	if auth, ok := data["authorization"].(map[string]any); ok {
 		if from, ok := auth["from"].(string); ok {
 			payload.Authorization.From = from
 		}
@@ -388,19 +388,19 @@ type UptoPermit2Payload struct {
 }
 
 // ToMap converts an UptoPermit2Payload to a map for JSON marshaling.
-func (p *UptoPermit2Payload) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (p *UptoPermit2Payload) ToMap() map[string]any {
+	return map[string]any{
 		"signature": p.Signature,
-		"permit2Authorization": map[string]interface{}{
+		"permit2Authorization": map[string]any{
 			"from": p.Permit2Authorization.From,
-			"permitted": map[string]interface{}{
+			"permitted": map[string]any{
 				"token":  p.Permit2Authorization.Permitted.Token,
 				"amount": p.Permit2Authorization.Permitted.Amount,
 			},
 			"spender":  p.Permit2Authorization.Spender,
 			"nonce":    p.Permit2Authorization.Nonce,
 			"deadline": p.Permit2Authorization.Deadline,
-			"witness": map[string]interface{}{
+			"witness": map[string]any{
 				"to":          p.Permit2Authorization.Witness.To,
 				"facilitator": p.Permit2Authorization.Witness.Facilitator,
 				"validAfter":  p.Permit2Authorization.Witness.ValidAfter,
@@ -411,14 +411,14 @@ func (p *UptoPermit2Payload) ToMap() map[string]interface{} {
 
 // UptoPermit2PayloadFromMap creates an UptoPermit2Payload from a map.
 // Returns an error if required fields are missing or malformed.
-func UptoPermit2PayloadFromMap(data map[string]interface{}) (*UptoPermit2Payload, error) {
+func UptoPermit2PayloadFromMap(data map[string]any) (*UptoPermit2Payload, error) {
 	payload := &UptoPermit2Payload{}
 
 	if sig, ok := data["signature"].(string); ok {
 		payload.Signature = sig
 	}
 
-	auth, ok := data["permit2Authorization"].(map[string]interface{})
+	auth, ok := data["permit2Authorization"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid permit2Authorization field")
 	}
@@ -447,7 +447,7 @@ func UptoPermit2PayloadFromMap(data map[string]interface{}) (*UptoPermit2Payload
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.deadline field")
 	}
 
-	permitted, ok := auth["permitted"].(map[string]interface{})
+	permitted, ok := auth["permitted"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.permitted field")
 	}
@@ -464,7 +464,7 @@ func UptoPermit2PayloadFromMap(data map[string]interface{}) (*UptoPermit2Payload
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.permitted.amount field")
 	}
 
-	witness, ok := auth["witness"].(map[string]interface{})
+	witness, ok := auth["witness"].(map[string]any)
 	if !ok {
 		return nil, fmt.Errorf("missing or invalid permit2Authorization.witness field")
 	}
@@ -492,11 +492,11 @@ func UptoPermit2PayloadFromMap(data map[string]interface{}) (*UptoPermit2Payload
 
 // IsUptoPermit2Payload checks if a payload map is an upto Permit2 payload.
 // Validates structural presence of all required fields including witness.facilitator.
-func IsUptoPermit2Payload(data map[string]interface{}) bool {
+func IsUptoPermit2Payload(data map[string]any) bool {
 	if _, ok := data["signature"].(string); !ok {
 		return false
 	}
-	auth, ok := data["permit2Authorization"].(map[string]interface{})
+	auth, ok := data["permit2Authorization"].(map[string]any)
 	if !ok {
 		return false
 	}
@@ -506,7 +506,7 @@ func IsUptoPermit2Payload(data map[string]interface{}) bool {
 	if _, ok := auth["spender"].(string); !ok {
 		return false
 	}
-	witness, ok := auth["witness"].(map[string]interface{})
+	witness, ok := auth["witness"].(map[string]any)
 	if !ok {
 		return false
 	}

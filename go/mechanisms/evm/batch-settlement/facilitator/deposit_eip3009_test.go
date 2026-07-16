@@ -44,8 +44,8 @@ func goodErc3009Config() batchsettlement.ChannelConfig {
 
 // goodErc3009Extra returns the resource-server-populated `requirements.extra`
 // shape the ERC-3009 verifier consumes.
-func goodErc3009Extra() map[string]interface{} {
-	return map[string]interface{}{
+func goodErc3009Extra() map[string]any {
+	return map[string]any{
 		"name":    "USD Coin",
 		"version": "2",
 	}
@@ -59,7 +59,7 @@ type stubErc3009Signer struct {
 	verifyTypedDataErr    error
 }
 
-func (s *stubErc3009Signer) VerifyTypedData(_ context.Context, _ string, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]interface{}, _ []byte) (bool, error) {
+func (s *stubErc3009Signer) VerifyTypedData(_ context.Context, _ string, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]any, _ []byte) (bool, error) {
 	return s.verifyTypedDataResult, s.verifyTypedDataErr
 }
 

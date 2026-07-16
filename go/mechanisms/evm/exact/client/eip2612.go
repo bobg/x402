@@ -69,7 +69,7 @@ func SignEip2612Permit(
 		return nil, fmt.Errorf("invalid permitted amount: %s", permittedAmount)
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"owner":    owner,
 		"spender":  spender,
 		"value":    approvalAmount,

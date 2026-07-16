@@ -24,7 +24,7 @@ func (m *mockSchemeNetworkClientV1) CreatePaymentPayload(ctx context.Context, re
 		X402Version: 1,
 		Scheme:      m.scheme,
 		Network:     "eip155:1",
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "mock_signature",
 			"from":      "0xmock",
 		},
@@ -43,7 +43,7 @@ func (m *mockSchemeNetworkClientV2) Scheme() string {
 func (m *mockSchemeNetworkClientV2) CreatePaymentPayload(ctx context.Context, requirements types.PaymentRequirements) (types.PaymentPayload, error) {
 	return types.PaymentPayload{
 		X402Version: 2,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "mock_signature",
 			"from":      "0xmock",
 		},
@@ -257,7 +257,7 @@ func TestClientCreatePaymentPayload(t *testing.T) {
 		MimeType:    "application/json",
 	}
 
-	extensions := map[string]interface{}{
+	extensions := map[string]any{
 		"test": "value",
 	}
 
@@ -300,9 +300,9 @@ func TestClientCreatePaymentPayloadEchoesRegisteredExtensions(t *testing.T) {
 		Asset:   "USDC",
 		Amount:  "1000",
 		PayTo:   "0xrecipient",
-	}, nil, map[string]interface{}{
-		"auth": map[string]interface{}{"info": map[string]interface{}{"nonce": "dynamic"}},
-		"keep": map[string]interface{}{"info": map[string]interface{}{"value": "stable"}},
+	}, nil, map[string]any{
+		"auth": map[string]any{"info": map[string]any{"nonce": "dynamic"}},
+		"keep": map[string]any{"info": map[string]any{"value": "stable"}},
 	})
 	require.NoError(t, err)
 
@@ -513,35 +513,35 @@ func TestPaymentHooksOrder_V1_vs_V2(t *testing.T) {
 // their own fields, mirroring the TS client deep merge.
 func TestMergeExtensions(t *testing.T) {
 	t.Run("returns client when server is nil", func(t *testing.T) {
-		client := map[string]interface{}{"ext": map[string]interface{}{}}
+		client := map[string]any{"ext": map[string]any{}}
 		if got := mergeExtensions(nil, client); got["ext"] == nil {
 			t.Fatalf("expected client value preserved, got %+v", got)
 		}
 	})
 
 	t.Run("returns server when client is nil", func(t *testing.T) {
-		server := map[string]interface{}{"ext": map[string]interface{}{}}
+		server := map[string]any{"ext": map[string]any{}}
 		if got := mergeExtensions(server, nil); got["ext"] == nil {
 			t.Fatalf("expected server value preserved, got %+v", got)
 		}
 	})
 
 	t.Run("preserves server fields and adds client fields", func(t *testing.T) {
-		server := map[string]interface{}{
-			"ext": map[string]interface{}{
-				"info":   map[string]interface{}{"a": "servervalue"},
-				"schema": map[string]interface{}{"type": "object"},
+		server := map[string]any{
+			"ext": map[string]any{
+				"info":   map[string]any{"a": "servervalue"},
+				"schema": map[string]any{"type": "object"},
 			},
 		}
-		client := map[string]interface{}{
-			"ext": map[string]interface{}{
-				"info": map[string]interface{}{"a": "client-clobber", "b": "clientvalue"},
+		client := map[string]any{
+			"ext": map[string]any{
+				"info": map[string]any{"a": "client-clobber", "b": "clientvalue"},
 			},
 		}
 
 		merged := mergeExtensions(server, client)
-		ext := merged["ext"].(map[string]interface{})
-		info := ext["info"].(map[string]interface{})
+		ext := merged["ext"].(map[string]any)
+		info := ext["info"].(map[string]any)
 
 		if info["a"] != "servervalue" {
 			t.Fatalf("server field a should win, got %v", info["a"])
@@ -555,11 +555,11 @@ func TestMergeExtensions(t *testing.T) {
 	})
 
 	t.Run("uses client value when types differ", func(t *testing.T) {
-		server := map[string]interface{}{"k": "string-value"}
-		client := map[string]interface{}{"k": map[string]interface{}{"nested": true}}
+		server := map[string]any{"k": "string-value"}
+		client := map[string]any{"k": map[string]any{"nested": true}}
 
 		merged := mergeExtensions(server, client)
-		if _, ok := merged["k"].(map[string]interface{}); !ok {
+		if _, ok := merged["k"].(map[string]any); !ok {
 			t.Fatalf("client object should replace non-object server value, got %T", merged["k"])
 		}
 	})

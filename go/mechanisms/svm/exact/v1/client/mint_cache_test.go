@@ -61,15 +61,15 @@ func (m *mockV1ClientSigner) SignTransaction(ctx context.Context, tx *solana.Tra
 func mockV1SolanaRPCHandler(t *testing.T, accountInfoCalls *int32) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Method string      `json:"method"`
-			ID     interface{} `json:"id"`
+			Method string `json:"method"`
+			ID     any    `json:"id"`
 		}
 
 		require.NoError(t, json.NewDecoder(r.Body).Decode(&req))
 		w.Header().Set("Content-Type", "application/json")
 
-		writeResult := func(result interface{}) {
-			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		writeResult := func(result any) {
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"jsonrpc": "2.0",
 				"id":      req.ID,
 				"result":  result,
@@ -78,9 +78,9 @@ func mockV1SolanaRPCHandler(t *testing.T, accountInfoCalls *int32) http.HandlerF
 
 		switch req.Method {
 		case "getLatestBlockhash":
-			writeResult(map[string]interface{}{
-				"context": map[string]interface{}{"slot": 1234},
-				"value": map[string]interface{}{
+			writeResult(map[string]any{
+				"context": map[string]any{"slot": 1234},
+				"value": map[string]any{
 					"blockhash":            fixedV1Blockhash,
 					"lastValidBlockHeight": 12345678,
 				},
@@ -98,10 +98,10 @@ func mockV1SolanaRPCHandler(t *testing.T, accountInfoCalls *int32) http.HandlerF
 			require.NoError(t, mint.MarshalWithEncoder(bin.NewBinEncoder(buf)))
 			mintDataB64 := base64.StdEncoding.EncodeToString(buf.Bytes())
 
-			writeResult(map[string]interface{}{
-				"context": map[string]interface{}{"slot": 1234},
-				"value": map[string]interface{}{
-					"data":       []interface{}{mintDataB64, "base64"},
+			writeResult(map[string]any{
+				"context": map[string]any{"slot": 1234},
+				"value": map[string]any{
+					"data":       []any{mintDataB64, "base64"},
 					"executable": false,
 					"lamports":   1000000000,
 					"owner":      solana.TokenProgramID.String(),
@@ -109,10 +109,10 @@ func mockV1SolanaRPCHandler(t *testing.T, accountInfoCalls *int32) http.HandlerF
 				},
 			})
 		default:
-			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"jsonrpc": "2.0",
 				"id":      req.ID,
-				"error": map[string]interface{}{
+				"error": map[string]any{
 					"code":    -32601,
 					"message": "method not found",
 				},

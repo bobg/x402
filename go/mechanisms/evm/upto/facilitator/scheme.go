@@ -43,12 +43,12 @@ func (f *UptoEvmScheme) CaipFamily() string {
 
 // GetExtra returns mechanism-specific extra data for the supported kinds endpoint.
 // For upto, returns the facilitatorAddress so clients include it in their signed witness.
-func (f *UptoEvmScheme) GetExtra(_ x402.Network) map[string]interface{} {
+func (f *UptoEvmScheme) GetExtra(_ x402.Network) map[string]any {
 	addresses := f.signer.GetAddresses()
 	if len(addresses) == 0 {
 		return nil
 	}
-	return map[string]interface{}{
+	return map[string]any{
 		"facilitatorAddress": addresses[rand.Intn(len(addresses))],
 	}
 }

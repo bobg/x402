@@ -61,7 +61,7 @@ func (c *ExactEvmScheme) CreatePaymentPayload(
 func (c *ExactEvmScheme) CreatePaymentPayloadWithExtensions(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
-	extensions map[string]interface{},
+	extensions map[string]any,
 ) (types.PaymentPayload, error) {
 	assetTransferMethod := evm.AssetTransferMethodEIP3009
 	if requirements.Extra != nil {
@@ -97,8 +97,8 @@ func (c *ExactEvmScheme) trySignEip2612Permit(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
 	result types.PaymentPayload,
-	extensions map[string]interface{},
-) (map[string]interface{}, error) {
+	extensions map[string]any,
+) (map[string]any, error) {
 	if extensions == nil {
 		return nil, nil
 	}
@@ -148,7 +148,7 @@ func (c *ExactEvmScheme) trySignEip2612Permit(
 	// Determine deadline from Permit2 authorization
 	deadline := ""
 	if result.Payload != nil {
-		if auth, ok := result.Payload["permit2Authorization"].(map[string]interface{}); ok {
+		if auth, ok := result.Payload["permit2Authorization"].(map[string]any); ok {
 			if d, ok := auth["deadline"].(string); ok {
 				deadline = d
 			}
@@ -165,8 +165,8 @@ func (c *ExactEvmScheme) trySignEip2612Permit(
 		return nil, err
 	}
 
-	return map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{
+	return map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{
 			"info": info,
 		},
 	}, nil
@@ -178,8 +178,8 @@ func (c *ExactEvmScheme) trySignEip2612Permit(
 func (c *ExactEvmScheme) trySignErc20Approval(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
-	extensions map[string]interface{},
-) (map[string]interface{}, error) {
+	extensions map[string]any,
+) (map[string]any, error) {
 	if extensions == nil {
 		return nil, nil
 	}
@@ -228,8 +228,8 @@ func (c *ExactEvmScheme) trySignErc20Approval(
 		return nil, err
 	}
 
-	return map[string]interface{}{
-		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]interface{}{
+	return map[string]any{
+		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]any{
 			"info": info,
 		},
 	}, nil
@@ -364,7 +364,7 @@ func (c *ExactEvmScheme) signAuthorization(
 	}
 
 	// Create message
-	message := map[string]interface{}{
+	message := map[string]any{
 		"from":        authorization.From,
 		"to":          authorization.To,
 		"value":       value,

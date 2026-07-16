@@ -49,7 +49,7 @@ func TestNormalizeRefundAmount(t *testing.T) {
 func TestEncodePaymentSignatureHeader_RoundTrip(t *testing.T) {
 	payload := &types.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"k": "v"},
+		Payload:     map[string]any{"k": "v"},
 	}
 	accepted := types.PaymentRequirements{Scheme: "batch-settlement", Network: "eip155:8453"}
 
@@ -61,14 +61,14 @@ func TestEncodePaymentSignatureHeader_RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("not base64: %v", err)
 	}
-	var envelope map[string]interface{}
+	var envelope map[string]any
 	if err := json.Unmarshal(decoded, &envelope); err != nil {
 		t.Fatalf("not json: %v", err)
 	}
 	if envelope["x402Version"].(float64) != 2 {
 		t.Fatalf("version = %v", envelope["x402Version"])
 	}
-	if envelope["payload"].(map[string]interface{})["k"] != "v" {
+	if envelope["payload"].(map[string]any)["k"] != "v" {
 		t.Fatalf("payload not preserved: %v", envelope["payload"])
 	}
 }
@@ -133,7 +133,7 @@ func TestDecodePaymentResponseHeader_Errors(t *testing.T) {
 func TestUpdateSessionAfterRefund_FullRefundDeletes(t *testing.T) {
 	storage := NewInMemoryClientChannelStorage()
 	_ = storage.Set("ch", &BatchSettlementClientContext{Balance: "100"})
-	err := UpdateSessionAfterRefund(storage, "ch", map[string]interface{}{"balance": "0"})
+	err := UpdateSessionAfterRefund(storage, "ch", map[string]any{"balance": "0"})
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
@@ -145,7 +145,7 @@ func TestUpdateSessionAfterRefund_FullRefundDeletes(t *testing.T) {
 func TestUpdateSessionAfterRefund_MissingBalanceDeletes(t *testing.T) {
 	storage := NewInMemoryClientChannelStorage()
 	_ = storage.Set("ch", &BatchSettlementClientContext{Balance: "100"})
-	err := UpdateSessionAfterRefund(storage, "ch", map[string]interface{}{})
+	err := UpdateSessionAfterRefund(storage, "ch", map[string]any{})
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
@@ -162,8 +162,8 @@ func TestUpdateSessionAfterRefund_PartialRefundUpdates(t *testing.T) {
 		TotalClaimed:            "100",
 		Signature:               "0xsig",
 	})
-	err := UpdateSessionAfterRefund(storage, "ch", map[string]interface{}{
-		"channelState": map[string]interface{}{
+	err := UpdateSessionAfterRefund(storage, "ch", map[string]any{
+		"channelState": map[string]any{
 			"balance":                 "500",
 			"chargedCumulativeAmount": "200",
 			"totalClaimed":            "150",
@@ -186,8 +186,8 @@ func TestUpdateSessionAfterRefund_PartialRefundUpdates(t *testing.T) {
 
 func TestUpdateSessionAfterRefund_NoPriorSessionPartial(t *testing.T) {
 	storage := NewInMemoryClientChannelStorage()
-	err := UpdateSessionAfterRefund(storage, "ch", map[string]interface{}{
-		"channelState": map[string]interface{}{
+	err := UpdateSessionAfterRefund(storage, "ch", map[string]any{
+		"channelState": map[string]any{
 			"balance":                 "500",
 			"chargedCumulativeAmount": "10",
 		},
@@ -255,7 +255,7 @@ func TestProbeRefundRequirements_OK(t *testing.T) {
 	pr := x402.PaymentRequired{
 		Accepts: []types.PaymentRequirements{{
 			Scheme: batchsettlement.SchemeBatched,
-			Extra:  map[string]interface{}{"receiverAuthorizer": "0x1"},
+			Extra:  map[string]any{"receiverAuthorizer": "0x1"},
 		}},
 	}
 	raw, _ := json.Marshal(pr)
@@ -316,7 +316,7 @@ func (f *fakeRefundContext) RecoverSession(_ context.Context, _ types.PaymentReq
 	}
 	return f.recovered, nil
 }
-func (f *fakeRefundContext) ProcessSettleResponse(_ map[string]interface{}) error { return nil }
+func (f *fakeRefundContext) ProcessSettleResponse(_ map[string]any) error { return nil }
 func (f *fakeRefundContext) ProcessCorrectivePaymentRequired(_ context.Context, _ string, _ []types.PaymentRequirements) (bool, error) {
 	return false, nil
 }
@@ -368,7 +368,7 @@ func TestBuildRefundVoucherPayload_HasSession(t *testing.T) {
 	if body["type"] != "refund" || body["amount"] != "100" {
 		t.Fatalf("payload = %+v", body)
 	}
-	voucherMap, _ := body["voucher"].(map[string]interface{})
+	voucherMap, _ := body["voucher"].(map[string]any)
 	if voucherMap == nil || voucherMap["maxClaimableAmount"] != "200" {
 		t.Fatalf("expected charged echoed back as max, got %v", body["voucher"])
 	}
@@ -388,7 +388,7 @@ func TestBuildRefundVoucherPayload_DefaultsChargedZero(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err: %v", err)
 	}
-	voucherMap, _ := payload.Payload["voucher"].(map[string]interface{})
+	voucherMap, _ := payload.Payload["voucher"].(map[string]any)
 	if voucherMap == nil || voucherMap["maxClaimableAmount"] != "0" {
 		t.Fatalf("expected voucher.maxClaimableAmount=0, got %v", payload.Payload["voucher"])
 	}

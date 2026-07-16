@@ -32,7 +32,7 @@ import (
 //
 //	// Or use a custom ID
 //	err := paymentidentifier.AppendPaymentIdentifierToExtensions(extensions, "pay_my_custom_id_12345")
-func AppendPaymentIdentifierToExtensions(extensions map[string]interface{}, id string) error {
+func AppendPaymentIdentifierToExtensions(extensions map[string]any, id string) error {
 	if extensions == nil {
 		return nil
 	}

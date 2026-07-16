@@ -66,11 +66,11 @@ func (f *BatchSettlementEvmScheme) CaipFamily() string {
 // GetExtra returns mechanism-specific extra data for the supported kinds endpoint.
 // Exposes the receiverAuthorizer address so server and client can embed it in ChannelConfig.
 // Returns nil when no authorizer signer is configured, so no receiverAuthorizer is advertised.
-func (f *BatchSettlementEvmScheme) GetExtra(_ x402.Network) map[string]interface{} {
+func (f *BatchSettlementEvmScheme) GetExtra(_ x402.Network) map[string]any {
 	if f.authorizerSigner == nil {
 		return nil
 	}
-	return map[string]interface{}{
+	return map[string]any{
 		"receiverAuthorizer": f.authorizerSigner.Address(),
 	}
 }

@@ -38,7 +38,7 @@ const (
 // Used for signing refund and claim batch authorizations.
 type AuthorizerSigner interface {
 	Address() string
-	SignTypedData(ctx context.Context, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]interface{}) ([]byte, error)
+	SignTypedData(ctx context.Context, domain evm.TypedDataDomain, types map[string][]evm.TypedDataField, primaryType string, message map[string]any) ([]byte, error)
 }
 
 // BatchSettlementEvmSchemeServerConfig configures the batched server scheme.
@@ -79,7 +79,7 @@ func requestContextKey(payload any) string {
 	if view, ok := payload.(x402.PaymentPayloadView); ok {
 		payloadMap := view.GetPayload()
 		payloadType, _ := payloadMap["type"].(string)
-		voucher, _ := payloadMap["voucher"].(map[string]interface{})
+		voucher, _ := payloadMap["voucher"].(map[string]any)
 		channelId, _ := voucher["channelId"].(string)
 		maxClaimable, _ := voucher["maxClaimableAmount"].(string)
 		signature, _ := voucher["signature"].(string)
@@ -106,7 +106,7 @@ func channelConfigKey(raw any) string {
 			return ""
 		}
 		return formatChannelConfigKey(*cfg)
-	case map[string]interface{}:
+	case map[string]any:
 		parsed, err := batchsettlement.ChannelConfigFromMap(cfg)
 		if err != nil {
 			return ""
@@ -314,7 +314,7 @@ func (s *BatchSettlementEvmScheme) EnrichPaymentRequiredResponse(ctx x402.Paymen
 		session = stored
 	}
 
-	channelStateMap := map[string]interface{}{
+	channelStateMap := map[string]any{
 		"channelId":               session.ChannelId,
 		"balance":                 session.Balance,
 		"totalClaimed":            session.TotalClaimed,
@@ -322,7 +322,7 @@ func (s *BatchSettlementEvmScheme) EnrichPaymentRequiredResponse(ctx x402.Paymen
 		"refundNonce":             fmt.Sprintf("%d", session.RefundNonce),
 		"chargedCumulativeAmount": session.ChargedCumulativeAmount,
 	}
-	voucherStateMap := map[string]interface{}{}
+	voucherStateMap := map[string]any{}
 	if session.SignedMaxClaimable != "" {
 		voucherStateMap["signedMaxClaimable"] = session.SignedMaxClaimable
 	}
@@ -339,7 +339,7 @@ func (s *BatchSettlementEvmScheme) EnrichPaymentRequiredResponse(ctx x402.Paymen
 			continue
 		}
 		if ctx.Requirements[i].Extra == nil {
-			ctx.Requirements[i].Extra = make(map[string]interface{})
+			ctx.Requirements[i].Extra = make(map[string]any)
 		}
 		ctx.Requirements[i].Extra["channelState"] = channelStateMap
 		if len(voucherStateMap) > 0 {
@@ -362,11 +362,11 @@ func (s *BatchSettlementEvmScheme) OnVerifiedPaymentCanceledHook() x402.OnVerifi
 }
 
 // extractChannelIdFromPayload pulls voucher.channelId from a deposit/voucher/refund payload map.
-func extractChannelIdFromPayload(payload map[string]interface{}) string {
+func extractChannelIdFromPayload(payload map[string]any) string {
 	if payload == nil {
 		return ""
 	}
-	if v, ok := payload["voucher"].(map[string]interface{}); ok {
+	if v, ok := payload["voucher"].(map[string]any); ok {
 		if id, ok := v["channelId"].(string); ok {
 			return id
 		}
@@ -445,7 +445,7 @@ func (s *BatchSettlementEvmScheme) ValidateFacilitatorSupport(
 // ParsePrice parses a price and converts it to an asset amount.
 func (s *BatchSettlementEvmScheme) ParsePrice(price x402.Price, network x402.Network) (x402.AssetAmount, error) {
 	// If already an AssetAmount map, return directly
-	if priceMap, ok := price.(map[string]interface{}); ok {
+	if priceMap, ok := price.(map[string]any); ok {
 		if amountVal, hasAmount := priceMap["amount"]; hasAmount {
 			amountStr, ok := amountVal.(string)
 			if !ok {
@@ -460,9 +460,9 @@ func (s *BatchSettlementEvmScheme) ParsePrice(price x402.Price, network x402.Net
 			if asset == "" {
 				return x402.AssetAmount{}, errors.New(ErrAssetAddressRequired)
 			}
-			extra := make(map[string]interface{})
+			extra := make(map[string]any)
 			if extraVal, hasExtra := priceMap["extra"]; hasExtra {
-				if extraMap, ok := extraVal.(map[string]interface{}); ok {
+				if extraMap, ok := extraVal.(map[string]any); ok {
 					extra = extraMap
 				}
 			}
@@ -528,7 +528,7 @@ func (s *BatchSettlementEvmScheme) EnhancePaymentRequirements(
 
 	// Initialize Extra
 	if requirements.Extra == nil {
-		requirements.Extra = make(map[string]interface{})
+		requirements.Extra = make(map[string]any)
 	}
 
 	// Token EIP-712 domain (`name` / `version`). Always populated when the asset
@@ -620,7 +620,7 @@ func (s *BatchSettlementEvmScheme) SignRefund(ctx context.Context, channelId str
 		"Refund": batchsettlement.RefundTypes["Refund"],
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"channelId": channelIdBytes,
 		"nonce":     refundNonce,
 		"amount":    refundAmount,
@@ -658,21 +658,21 @@ func (s *BatchSettlementEvmScheme) SignClaimBatch(ctx context.Context, claims []
 		"ClaimEntry": batchsettlement.ClaimBatchTypes["ClaimEntry"],
 	}
 
-	entries := make([]map[string]interface{}, len(claims))
+	entries := make([]map[string]any, len(claims))
 	for i, claim := range claims {
 		channelId, _ := batchsettlement.ComputeChannelId(claim.Voucher.Channel, network)
 		channelIdBytes, _ := evm.HexToBytes(channelId)
 		maxClaimable, _ := new(big.Int).SetString(claim.Voucher.MaxClaimableAmount, 10)
 		totalClaimed, _ := new(big.Int).SetString(claim.TotalClaimed, 10)
 
-		entries[i] = map[string]interface{}{
+		entries[i] = map[string]any{
 			"channelId":          channelIdBytes,
 			"maxClaimableAmount": maxClaimable,
 			"totalClaimed":       totalClaimed,
 		}
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"claims": entries,
 	}
 
@@ -747,7 +747,7 @@ func defaultMoneyConversion(amount float64, network x402.Network) (x402.AssetAmo
 		return x402.AssetAmount{}, fmt.Errorf("no default stablecoin for network %s", networkStr)
 	}
 
-	extra := map[string]interface{}{
+	extra := map[string]any{
 		// Token EIP-712 domain — see comment in GetExtra above for why both
 		// ERC-3009 and Permit2(+EIP-2612) paths need name/version.
 		"name":    config.DefaultAsset.Name,

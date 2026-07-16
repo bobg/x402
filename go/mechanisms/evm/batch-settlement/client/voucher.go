@@ -45,7 +45,7 @@ func SignVoucher(
 		"Voucher": batchsettlement.VoucherTypes["Voucher"],
 	}
 
-	message := map[string]interface{}{
+	message := map[string]any{
 		"channelId":          channelIdBytes,
 		"maxClaimableAmount": maxClaimable,
 	}

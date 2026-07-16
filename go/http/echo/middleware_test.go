@@ -97,7 +97,7 @@ func createTestEcho() *echo.Echo {
 func createPaymentHeader(payTo string) string {
 	payload := x402.PaymentPayload{
 		X402Version: 2,
-		Payload:     map[string]interface{}{"sig": "test"},
+		Payload:     map[string]any{"sig": "test"},
 		Accepted: x402.PaymentRequirements{
 			Scheme:            "exact",
 			Network:           "eip155:1",
@@ -105,7 +105,7 @@ func createPaymentHeader(payTo string) string {
 			Amount:            "1000000",
 			PayTo:             payTo,
 			MaxTimeoutSeconds: 300,
-			Extra: map[string]interface{}{
+			Extra: map[string]any{
 				"resourceUrl": "http://example.com/api",
 			},
 		},
@@ -303,7 +303,7 @@ func TestPaymentMiddleware_CallsNextWhenNoPaymentRequired(t *testing.T) {
 	nextCalled := false
 	e.GET("/public", func(c echo.Context) error {
 		nextCalled = true
-		return c.JSON(http.StatusOK, map[string]interface{}{"message": "success"})
+		return c.JSON(http.StatusOK, map[string]any{"message": "success"})
 	})
 
 	req := httptest.NewRequest("GET", "/public", nil)
@@ -356,7 +356,7 @@ func TestPaymentMiddleware_Returns402JSONForPaymentError(t *testing.T) {
 	))
 
 	e.GET("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected"})
 	})
 
 	req := httptest.NewRequest("GET", "/api", nil)
@@ -417,7 +417,7 @@ func TestPaymentMiddleware_Returns402HTMLForBrowserRequest(t *testing.T) {
 	))
 
 	e.GET("/content", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected"})
 	})
 
 	req := httptest.NewRequest("GET", "/content", nil)
@@ -496,7 +496,7 @@ func TestPaymentMiddleware_SettlesAndReturnsResponseForVerifiedPayment(t *testin
 	))
 
 	e.POST("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected-data"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected-data"})
 	})
 
 	req := httptest.NewRequest("POST", "/api", nil)
@@ -566,7 +566,7 @@ func TestPaymentMiddleware_SkipsSettlementWhenHandlerReturns400OrHigher(t *testi
 
 	e.POST("/api", func(c echo.Context) error {
 		// Handler returns error status
-		return c.JSON(http.StatusInternalServerError, map[string]interface{}{"error": "internal error"})
+		return c.JSON(http.StatusInternalServerError, map[string]any{"error": "internal error"})
 	})
 
 	req := httptest.NewRequest("POST", "/api", nil)
@@ -631,7 +631,7 @@ func TestPaymentMiddleware_Returns402WhenSettlementFails(t *testing.T) {
 	))
 
 	e.POST("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected-data"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected-data"})
 	})
 
 	req := httptest.NewRequest("POST", "/api", nil)
@@ -646,7 +646,7 @@ func TestPaymentMiddleware_Returns402WhenSettlementFails(t *testing.T) {
 	}
 
 	// Empty body by default on settlement failure
-	var response map[string]interface{}
+	var response map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
 		t.Fatalf("Failed to parse response: %v", err)
 	}
@@ -703,7 +703,7 @@ func TestPaymentMiddleware_CustomErrorHandler(t *testing.T) {
 		customHandlerCalled = true
 		// Reset committed state so we can write
 		c.Response().Committed = false
-		_ = c.JSON(http.StatusPaymentRequired, map[string]interface{}{
+		_ = c.JSON(http.StatusPaymentRequired, map[string]any{
 			"custom_error": err.Error(),
 		})
 	}
@@ -718,7 +718,7 @@ func TestPaymentMiddleware_CustomErrorHandler(t *testing.T) {
 	))
 
 	e.POST("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected-data"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected-data"})
 	})
 
 	req := httptest.NewRequest("POST", "/api", nil)
@@ -732,7 +732,7 @@ func TestPaymentMiddleware_CustomErrorHandler(t *testing.T) {
 		t.Error("Expected custom error handler to be called")
 	}
 
-	var response map[string]interface{}
+	var response map[string]any
 	if err := json.Unmarshal(w.Body.Bytes(), &response); err != nil {
 		t.Fatalf("Failed to parse response: %v", err)
 	}
@@ -801,7 +801,7 @@ func TestPaymentMiddleware_CustomSettlementHandler(t *testing.T) {
 	))
 
 	e.POST("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected-data"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected-data"})
 	})
 
 	req := httptest.NewRequest("POST", "/api", nil)
@@ -871,7 +871,7 @@ func TestPaymentMiddleware_WithTimeout(t *testing.T) {
 	))
 
 	e.GET("/test", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"message": "success"})
+		return c.JSON(http.StatusOK, map[string]any{"message": "success"})
 	})
 
 	// Verify the middleware is created and requires payment
@@ -929,7 +929,7 @@ func TestPaymentMiddlewareFromHTTPServer_Returns402ForProtectedRoute(t *testing.
 	e.Use(PaymentMiddlewareFromHTTPServer(httpServer, WithTimeout(5*time.Second)))
 
 	e.GET("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected"})
 	})
 
 	req := httptest.NewRequest("GET", "/api", nil)
@@ -965,7 +965,7 @@ func TestPaymentMiddlewareFromHTTPServer_PassesThroughNonProtectedRoute(t *testi
 	nextCalled := false
 	e.GET("/public", func(c echo.Context) error {
 		nextCalled = true
-		return c.JSON(http.StatusOK, map[string]interface{}{"message": "public"})
+		return c.JSON(http.StatusOK, map[string]any{"message": "public"})
 	})
 
 	req := httptest.NewRequest("GET", "/public", nil)
@@ -1023,7 +1023,7 @@ func TestPaymentMiddlewareFromHTTPServer_HookGrantsAccess(t *testing.T) {
 	nextCalled := false
 	e.GET("/api", func(c echo.Context) error {
 		nextCalled = true
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "free-access"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "free-access"})
 	})
 
 	// Request without payment header - hook should grant access
@@ -1137,12 +1137,12 @@ func TestX402Payment_CreatesWorkingMiddleware(t *testing.T) {
 	}))
 
 	e.GET("/api", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"data": "protected"})
+		return c.JSON(http.StatusOK, map[string]any{"data": "protected"})
 	})
 
 	// Test non-protected route passes through
 	e.GET("/public", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"message": "public"})
+		return c.JSON(http.StatusOK, map[string]any{"message": "public"})
 	})
 
 	req := httptest.NewRequest("GET", "/public", nil)
@@ -1214,7 +1214,7 @@ func TestX402Payment_RegistersMultipleFacilitators(t *testing.T) {
 	}))
 
 	e.GET("/test", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"message": "success"})
+		return c.JSON(http.StatusOK, map[string]any{"message": "success"})
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -1255,7 +1255,7 @@ func TestX402Payment_RegistersMultipleSchemes(t *testing.T) {
 	}))
 
 	e.GET("/test", func(c echo.Context) error {
-		return c.JSON(http.StatusOK, map[string]interface{}{"message": "success"})
+		return c.JSON(http.StatusOK, map[string]any{"message": "success"})
 	})
 
 	req := httptest.NewRequest("GET", "/test", nil)
@@ -1381,20 +1381,20 @@ func TestValidateBazaarExtensions_ValidExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
-				"bazaar": map[string]interface{}{
-					"info": map[string]interface{}{
-						"input": map[string]interface{}{
+			Extensions: map[string]any{
+				"bazaar": map[string]any{
+					"info": map[string]any{
+						"input": map[string]any{
 							"type":   "http",
 							"method": "GET",
 						},
 					},
-					"schema": map[string]interface{}{
+					"schema": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"input": map[string]interface{}{"type": "object"},
+						"properties": map[string]any{
+							"input": map[string]any{"type": "object"},
 						},
-						"required": []interface{}{"input"},
+						"required": []any{"input"},
 					},
 				},
 			},
@@ -1416,22 +1416,22 @@ func TestValidateBazaarExtensions_InvalidExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
-				"bazaar": map[string]interface{}{
-					"info": map[string]interface{}{
-						"input": map[string]interface{}{
+			Extensions: map[string]any{
+				"bazaar": map[string]any{
+					"info": map[string]any{
+						"input": map[string]any{
 							"type":   "http",
 							"method": "GET",
 						},
 					},
-					"schema": map[string]interface{}{
+					"schema": map[string]any{
 						"type": "object",
-						"properties": map[string]interface{}{
-							"input": map[string]interface{}{"type": "object"},
-							"jobs":  map[string]interface{}{"type": "array"},
-							"count": map[string]interface{}{"type": "integer"},
+						"properties": map[string]any{
+							"input": map[string]any{"type": "object"},
+							"jobs":  map[string]any{"type": "array"},
+							"count": map[string]any{"type": "integer"},
 						},
-						"required": []interface{}{"input", "jobs", "count"},
+						"required": []any{"input", "jobs", "count"},
 					},
 				},
 			},
@@ -1456,7 +1456,7 @@ func TestValidateBazaarExtensions_MalformedExtension(t *testing.T) {
 			Accepts: x402http.PaymentOptions{
 				{Scheme: "exact", PayTo: "0xtest", Price: "$1.00", Network: "eip155:8453"},
 			},
-			Extensions: map[string]interface{}{
+			Extensions: map[string]any{
 				"bazaar": "not-an-object",
 			},
 		},

@@ -75,7 +75,7 @@ func (c *ExactEvmSchemeV1) CreatePaymentPayload(
 	tokenName := assetInfo.Name
 	tokenVersion := assetInfo.Version
 	if requirements.Extra != nil {
-		var extraMap map[string]interface{}
+		var extraMap map[string]any
 		if err := json.Unmarshal(*requirements.Extra, &extraMap); err == nil {
 			if name, ok := extraMap["name"].(string); ok {
 				tokenName = name
@@ -159,7 +159,7 @@ func (c *ExactEvmSchemeV1) signAuthorization(
 	nonceBytes, _ := evm.HexToBytes(authorization.Nonce)
 
 	// Create message
-	message := map[string]interface{}{
+	message := map[string]any{
 		"from":        authorization.From,
 		"to":          authorization.To,
 		"value":       value,

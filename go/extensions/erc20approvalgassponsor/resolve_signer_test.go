@@ -15,13 +15,13 @@ type mockApprovalSigner struct {
 func (m *mockApprovalSigner) GetAddresses() []string {
 	return []string{"0x0000000000000000000000000000000000000001"}
 }
-func (m *mockApprovalSigner) ReadContract(_ context.Context, _ string, _ []byte, _ string, _ ...interface{}) (interface{}, error) {
+func (m *mockApprovalSigner) ReadContract(_ context.Context, _ string, _ []byte, _ string, _ ...any) (any, error) {
 	return big.NewInt(0), nil
 }
-func (m *mockApprovalSigner) VerifyTypedData(_ context.Context, _ string, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]interface{}, _ []byte) (bool, error) {
+func (m *mockApprovalSigner) VerifyTypedData(_ context.Context, _ string, _ evm.TypedDataDomain, _ map[string][]evm.TypedDataField, _ string, _ map[string]any, _ []byte) (bool, error) {
 	return true, nil
 }
-func (m *mockApprovalSigner) WriteContract(_ context.Context, _ string, _ []byte, _ string, _ []byte, _ ...interface{}) (string, error) {
+func (m *mockApprovalSigner) WriteContract(_ context.Context, _ string, _ []byte, _ string, _ []byte, _ ...any) (string, error) {
 	return "0xtx", nil
 }
 func (m *mockApprovalSigner) SendTransaction(_ context.Context, _ string, _ []byte) (string, error) {

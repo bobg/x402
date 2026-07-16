@@ -46,7 +46,7 @@ var _ x402.ExtensionAwareClient = (*BatchSettlementEvmScheme)(nil)
 func (c *BatchSettlementEvmScheme) CreatePaymentPayloadWithExtensions(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
-	extensions map[string]interface{},
+	extensions map[string]any,
 ) (types.PaymentPayload, error) {
 	result, err := c.CreatePaymentPayload(ctx, requirements)
 	if err != nil {
@@ -74,8 +74,8 @@ func (c *BatchSettlementEvmScheme) CreatePaymentPayloadWithExtensions(
 		}
 	}
 	if !isPermit2 && result.Payload != nil {
-		if dep, ok := result.Payload["deposit"].(map[string]interface{}); ok {
-			if auth, ok := dep["authorization"].(map[string]interface{}); ok {
+		if dep, ok := result.Payload["deposit"].(map[string]any); ok {
+			if auth, ok := dep["authorization"].(map[string]any); ok {
 				if _, has := auth["permit2Authorization"]; has {
 					isPermit2 = true
 				}
@@ -111,8 +111,8 @@ func (c *BatchSettlementEvmScheme) trySignEip2612Permit(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
 	result types.PaymentPayload,
-	extensions map[string]interface{},
-) (map[string]interface{}, error) {
+	extensions map[string]any,
+) (map[string]any, error) {
 	if extensions == nil {
 		return nil, nil
 	}
@@ -148,7 +148,7 @@ func (c *BatchSettlementEvmScheme) trySignEip2612Permit(
 	// not `requirements.Amount` (the per-request charge).
 	var depositAmount string
 	if result.Payload != nil {
-		if dep, ok := result.Payload["deposit"].(map[string]interface{}); ok {
+		if dep, ok := result.Payload["deposit"].(map[string]any); ok {
 			if amt, ok := dep["amount"].(string); ok && amt != "" {
 				depositAmount = amt
 			}
@@ -171,9 +171,9 @@ func (c *BatchSettlementEvmScheme) trySignEip2612Permit(
 	// `now + maxTimeoutSeconds` when the field isn't present.
 	deadline := ""
 	if result.Payload != nil {
-		if dep, ok := result.Payload["deposit"].(map[string]interface{}); ok {
-			if auth, ok := dep["authorization"].(map[string]interface{}); ok {
-				if permit2, ok := auth["permit2Authorization"].(map[string]interface{}); ok {
+		if dep, ok := result.Payload["deposit"].(map[string]any); ok {
+			if auth, ok := dep["authorization"].(map[string]any); ok {
+				if permit2, ok := auth["permit2Authorization"].(map[string]any); ok {
 					if d, ok := permit2["deadline"].(string); ok {
 						deadline = d
 					}
@@ -199,8 +199,8 @@ func (c *BatchSettlementEvmScheme) trySignEip2612Permit(
 		return nil, err
 	}
 
-	return map[string]interface{}{
-		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]interface{}{
+	return map[string]any{
+		eip2612gassponsor.EIP2612GasSponsoring.Key(): map[string]any{
 			"info": info,
 		},
 	}, nil
@@ -213,8 +213,8 @@ func (c *BatchSettlementEvmScheme) trySignEip2612Permit(
 func (c *BatchSettlementEvmScheme) trySignErc20Approval(
 	ctx context.Context,
 	requirements types.PaymentRequirements,
-	extensions map[string]interface{},
-) (map[string]interface{}, error) {
+	extensions map[string]any,
+) (map[string]any, error) {
 	if extensions == nil {
 		return nil, nil
 	}
@@ -250,8 +250,8 @@ func (c *BatchSettlementEvmScheme) trySignErc20Approval(
 		return nil, err
 	}
 
-	return map[string]interface{}{
-		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]interface{}{
+	return map[string]any{
+		erc20approvalgassponsor.ERC20ApprovalGasSponsoring.Key(): map[string]any{
 			"info": info,
 		},
 	}, nil

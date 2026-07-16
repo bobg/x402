@@ -16,7 +16,7 @@ import (
 type fakeFacilitator struct {
 	mu             sync.Mutex
 	settleCalls    int
-	settlePayloads []map[string]interface{}
+	settlePayloads []map[string]any
 	settleResp     *x402.SettleResponse
 	settleErr      error
 	verifyCalls    int
@@ -38,9 +38,9 @@ func (f *fakeFacilitator) Settle(_ context.Context, payloadBytes []byte, _ []byt
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.settleCalls++
-	var env map[string]interface{}
+	var env map[string]any
 	if json.Unmarshal(payloadBytes, &env) == nil {
-		if p, ok := env["payload"].(map[string]interface{}); ok {
+		if p, ok := env["payload"].(map[string]any); ok {
 			f.settlePayloads = append(f.settlePayloads, p)
 		}
 	}

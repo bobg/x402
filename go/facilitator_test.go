@@ -23,7 +23,7 @@ func (m *mockSchemeNetworkFacilitatorV1) CaipFamily() string {
 	return "test:*"
 }
 
-func (m *mockSchemeNetworkFacilitatorV1) GetExtra(_ Network) map[string]interface{} {
+func (m *mockSchemeNetworkFacilitatorV1) GetExtra(_ Network) map[string]any {
 	return nil
 }
 
@@ -62,7 +62,7 @@ func (m *mockSchemeNetworkFacilitator) CaipFamily() string {
 	return "test:*"
 }
 
-func (m *mockSchemeNetworkFacilitator) GetExtra(_ Network) map[string]interface{} {
+func (m *mockSchemeNetworkFacilitator) GetExtra(_ Network) map[string]any {
 	return nil
 }
 
@@ -198,7 +198,7 @@ func TestFacilitatorVerify(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "test",
 		},
 	}
@@ -244,7 +244,7 @@ func TestFacilitatorVerifyValidation(t *testing.T) {
 	invalidPayload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    invalidRequirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for facilitator API
@@ -261,7 +261,7 @@ func TestFacilitatorVerifyValidation(t *testing.T) {
 	validPayload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	validPayloadBytes, _ := json.Marshal(validPayload)
@@ -311,7 +311,7 @@ func TestFacilitatorVerifySchemeMismatch(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    mismatchedRequirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for facilitator API
@@ -370,7 +370,7 @@ func TestFacilitatorVerifyNetworkMismatch(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    mismatchedNetworkRequirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes
@@ -423,7 +423,7 @@ func TestFacilitatorSettle(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload: map[string]interface{}{
+		Payload: map[string]any{
 			"signature": "test",
 		},
 	}
@@ -474,7 +474,7 @@ func TestFacilitatorSettleVerifiesFirst(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes
@@ -574,7 +574,7 @@ func TestFacilitatorNetworkPatternMatching(t *testing.T) {
 	payload := types.PaymentPayload{
 		X402Version: 2,
 		Accepted:    requirements,
-		Payload:     map[string]interface{}{},
+		Payload:     map[string]any{},
 	}
 
 	// Marshal to bytes for facilitator API
