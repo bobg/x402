@@ -450,23 +450,3 @@ func TestWalletMatrix_Verify7702Detection_CodeRouting(t *testing.T) {
 		t.Log("Account is not ERC-7702 delegated (plain EOA or contract)")
 	}
 }
-
-// smartAccountClientSigner wraps a real signer but overrides Address()
-// to present a smart account address instead of the signing key's address.
-// This allows the owner key to sign payment authorizations where `from`
-// is the smart account address.
-type smartAccountClientSigner struct {
-	inner   evm.ClientEvmSigner
-	address string
-}
-
-func (s *smartAccountClientSigner) Address() string { return s.address }
-func (s *smartAccountClientSigner) SignTypedData(
-	ctx context.Context,
-	domain evm.TypedDataDomain,
-	types map[string][]evm.TypedDataField,
-	primaryType string,
-	message map[string]interface{},
-) ([]byte, error) {
-	return s.inner.SignTypedData(ctx, domain, types, primaryType, message)
-}

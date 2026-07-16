@@ -337,19 +337,3 @@ func fetchNexusVerifierDomain(ctx context.Context, signer *realFacilitatorEvmSig
 		Salt:              hexutil.Encode(salt[:]),
 	}, nil
 }
-
-// verifyIsValidSignature calls isValidSignature on-chain and checks for 0x1626ba7e.
-func verifyIsValidSignature(ctx context.Context, signer *realFacilitatorEvmSigner, accountAddr string, digest [32]byte, signature []byte) (bool, error) {
-	const isValidSigABI = `[{"name":"isValidSignature","type":"function","stateMutability":"view","inputs":[{"name":"hash","type":"bytes32"},{"name":"signature","type":"bytes"}],"outputs":[{"type":"bytes4"}]}]`
-	result, err := callContractAndDecode(ctx, signer.ethClient, accountAddr, []byte(isValidSigABI), "isValidSignature", digest, signature)
-	if err != nil {
-		return false, err
-	}
-	if b, ok := result.([]byte); ok && len(b) >= 4 {
-		return strings.EqualFold(hexutil.Encode(b[:4]), eip1271MagicValue), nil
-	}
-	if magic, ok := result.([4]byte); ok {
-		return strings.EqualFold(hexutil.Encode(magic[:]), eip1271MagicValue), nil
-	}
-	return false, fmt.Errorf("unexpected isValidSignature result type")
-}
